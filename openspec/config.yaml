@@ -1,32 +1,58 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  WILLAKUY es un piloto de consulta pública de convocatorias y oportunidades de
+  trabajo y prácticas de instituciones acordadas con DREA. La información nace
+  de publicaciones oficiales, es registrada y verificada manualmente por un
+  operador y siempre conserva enlace a la fuente. No se asume cobertura regional
+  completa, una API institucional ni operación institucional ya comprometida.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Horizonte: 13 semanas. Equipo: 5 personas con 6 horas semanales cada una. La
+  capacidad incluye coordinación, evidencia, aprendizaje, revisión y pruebas;
+  la asistencia de IA no sustituye esas actividades.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  Stack objetivo: Flutter web adaptable; FastAPI; PostgreSQL; SQLAlchemy y
+  Alembic; Firebase Auth únicamente para identidad administrativa. Arquitectura
+  de monolito modular, una API y una base PostgreSQL. Las reglas de autorización
+  y de negocio viven en el backend.
+
+  El núcleo del MVP es consulta pública, registro manual verificado, publicación,
+  filtros, detalle, vigencia y trazabilidad. La consulta natural se evalúa solo
+  después de estabilizar el núcleo y nunca inventa resultados ni interpreta PDFs.
+
+  Fuera del bootstrap: entidades y pantallas del dominio, autenticación Firebase,
+  LLM, OCR, RAG, WhatsApp, alertas, Firestore, Redis, microservicios, pgvector,
+  LangGraph, scraping, postulaciones y datos personales de postulantes.
+
+  Bootstrap se limita a estructura mínima, configuración por entorno, FastAPI con
+  /health/live y /health/ready, PostgreSQL con Docker Compose, base de Alembic,
+  cliente Flutter con conexión real al health, arranque documentado y CI básica.
+  Debe ser reproducible por otro integrante desde un clon limpio.
+
+rules:
+  proposal:
+    - Declarar alcance y no objetivos para evitar adelantar funciones del dominio.
+    - Distinguir decisiones técnicas de acuerdos institucionales pendientes.
+  specs:
+    - Redactar requisitos normativos y escenarios comprobables en formato WHEN/THEN.
+    - Incluir fallos de base de datos, configuración inválida y conexión del cliente.
+    - No convertir detalles internos reversibles en requisitos de producto.
+  design:
+    - Justificar decisiones y alternativas sin diseñar infraestructura especulativa.
+    - Separar con claridad el bootstrap de la arquitectura objetivo posterior.
+    - Prohibir secretos y respuestas simuladas en rutas o builds de producción.
+  tasks:
+    - Dividir el trabajo en unidades verificables de 30 a 90 minutos.
+    - Reservar tiempo explícito para pruebas, revisión y reproducción por un compañero.
+    - No incluir implementación anticipada de capacidades futuras.
+
+operations:
+  apply:
+    guidance:
+      - Leer propuesta, specs, diseño y tareas antes de editar código.
+      - Mantener el cambio dentro de su alcance y preservar trabajo no relacionado.
+      - No registrar secretos ni habilitar fixtures o bypasses en producción.
+      - Marcar una tarea completa solo después de ejecutar su verificación aplicable.
+  archive:
+    guidance:
+      - Archivar únicamente después de validar artefactos, tareas y evidencia de pruebas.
