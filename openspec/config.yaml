@@ -7,7 +7,7 @@ context: |
   La capacidad de referencia es cinco integrantes con seis horas semanales cada uno,
   incluyendo coordinación, pruebas, revisión y documentación; confirmar disponibilidad real.
 
-  Roles: Elio producto/requisitos; Juan Josué arquitectura/backend/datos;
+  Roles: Elio producto/requisitos y evaluación RAG en S1; Juan Josué arquitectura/backend/datos;
   Henry asistente/RAG/evaluación; Williams UX/Flutter; Jonathan infraestructura/CI/WhatsApp.
   Todos prueban su trabajo. Cada cambio tiene responsable y revisor distinto del autor.
 
@@ -17,16 +17,20 @@ context: |
   Los registros estructurados y su vigencia se consultan por SQL. RAG responde
   sobre documentos oficiales seleccionados con citas de documento, página y fuente.
   Corpus inicial acotado a PDFs con texto extraíble de convocatorias/prácticas;
-  Elio valida la muestra. OCR y acervo normativo general requieren cambio explícito.
+  Fixtures sintéticas versionadas permiten comenzar sin esperar muestras oficiales.
+  Validar autorización antes de usar corpus institucional. OCR requiere cambio explícito.
   Web permite demostrar pronto el flujo; Android, WhatsApp y caché mantienen la
   prioridad Debería del DEDS y se revisa su prioridad sin eliminarlos silenciosamente.
 
   Fuentes vigentes: docs/00-gestion/constitucion-mvp1.md,
   docs/00-gestion/sprint-01.md y
   docs/01-analisis-de-sistema/01-alcance-mvp1.md.
+  Overleaf/constitución externa quedan pendientes sin bloquear implementación.
+  OpenAPI, contrato RAG y mock de desarrollo están versionados; trabajar contra ellos.
   El DEDS v0.1 necesita actualizar su exclusión de RAG. La propuesta de la rama
   feat/bootstrap-willakuy contiene otros roles y alcance; no fusionarla sin reconciliar.
-  main fue inspeccionado: solo tiene estructura y herramientas, sin aplicación ni CI.
+  La base incluye planificación, contratos, fixtures y herramientas locales de desarrollo.
+  El backend, RAG con embeddings reales, Flutter y CI del producto siguen pendientes.
   Las rutas objetivo son tecnologia/backend, tecnologia/app, tecnologia/infra y
   tecnologia/rag; no describir componentes propuestos como instalados o funcionales.
 

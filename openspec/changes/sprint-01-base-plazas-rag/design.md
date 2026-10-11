@@ -2,9 +2,11 @@
 
 ## Context
 
-Ver `proposal.md` para motivación. La inspección encontró solo carpetas con
+Ver `proposal.md` para motivación. La inspección inicial encontró solo carpetas con
 `.gitkeep`, README e integraciones OpenSpec en main. No hay código, dependencias,
-contrato o CI que conservar o reutilizar. La propuesta antigua de bootstrap
+contrato o CI que conservar o reutilizar. La base compartida ahora añade contratos,
+fixtures y una herramienta HTTP local; el producto todavía no está implementado.
+La propuesta antigua de bootstrap
 contiene otros roles y alcance y no forma parte de esta base.
 
 La entrega es una integración pequeña entre cinco responsables, con referencia
@@ -35,7 +37,7 @@ Alternativa: API RAG independiente. Se descarta inicialmente por duplicar
 despliegue, contratos y operación. LangGraph tiene lugar en el asistente posterior,
 no es requisito de una operación de búsqueda de fragmentos.
 
-Contrato a versionar en `docs/api/openapi.yaml`, propiedad de Juan, revisión de
+Contrato inicial versionado en `docs/api/openapi.yaml`, propiedad de Juan, revisión de
 Williams y Henry para sus consumidores:
 
 | Operación | Contrato inicial |
@@ -55,7 +57,9 @@ evidencia es una ampliación al DEDS; no presentar puntuación como confianza fa
 
 PostgreSQL 16 con pgvector, seleccionado por compatibilidad durante implementación,
 mantiene plazas y corpus. Alembic es el único flujo de migraciones y Juan coordina
-su historia; Henry acuerda esquema de documentos, fragmentos y embeddings con él.
+su historia; Henry acuerda esquema de documentos, fragmentos y embeddings con él
+y entrega migraciones RAG en archivos propios. Juan entrega migraciones de plazas;
+coordinar IDs y down_revision antes de integrar en la única historia Alembic.
 
 Plaza mínima: ID, código, institución/UGEL, cargo, fecha de publicación, fecha de
 cierre, estado y URL de fuente. Se listan VIGENTE con cierre mayor o igual al día
@@ -135,6 +139,27 @@ Integrar PR base, contrato/entorno/migraciones, módulos consumidores y finalmen
 recorrido. Las ramas de S1 parten del commit base para compartir artefactos;
 sincronizan main después de cada dependencia. Nadie cambia contratos unilateralmente.
 
+### 7. Construcción paralela y evaluación de Elio
+
+Contrato HTTP y `docs/api/rag-interface.md` están en la base antes de implementar
+proveedores. Juan prueba su adaptador con un proveedor inyectado solo en tests;
+Henry implementa `willakuy_rag.retrieval` y `buscar` sin depender de FastAPI.
+Williams trabaja contra `tecnologia/infra/dev/mock_api.py` y después configura API real.
+El servidor de ejemplo vive fuera del producto, escucha únicamente en loopback,
+identifica todas sus respuestas como mock y nunca ejecuta embeddings/SQL.
+
+Elio implementa casos, evaluador y reporte en `tecnologia/rag/tests/evaluation/`,
+usando el mismo contrato de proveedor que el backend. Henry revisa evaluación;
+no duplican el motor. Elio prueba el evaluador con dobles controlados y después
+lo ejecuta con DB/modelo reales; ambos resultados quedan diferenciados.
+Las fixtures identificadas de `tecnologia/rag/tests/fixtures/` incluyen PDF,
+CSV y páginas conocidas. Nadie espera actualizar Overleaf ni conseguir documentos
+oficiales para construir su módulo. La autorización de datos del piloto sigue pendiente.
+
+Jonathan entrega DB en PR separado e inicia CI con herramientas ya existentes;
+añade comprobaciones de cada módulo al incorporarlo. La construcción puede ser
+paralela; aceptación de persistencia y del recorrido completo exige integración real.
+
 ## Risks / Trade-offs
 
 - [30 h no bastan para pulir todo] → priorizar los dos recorridos mínimos, coordinar
@@ -142,7 +167,7 @@ sincronizan main después de cada dependencia. Nadie cambia contratos unilateral
 - [Modelo local consume recursos o falla descarga] → probar una muestra pequeña,
   preservar verificaciones de artefactos y registrar requisitos concretos de entorno.
 - [Muestras institucionales no disponibles] → pruebas sintéticas identificadas permiten
-  desarrollo; la aceptación con datos oficiales sigue pendiente de Elio.
+  desarrollo; la validación con datos oficiales sigue pendiente para el piloto.
 - [Conflicto de migrations/Compose/tasks] → un propietario del archivo, acuerdo de
   interfaz y PR pequeños; cada autor modifica solo su sección del checklist.
 - [Confundir recuperación con respuesta respaldada] → UI de S1 muestra fragmentos;
@@ -150,7 +175,8 @@ sincronizan main después de cada dependencia. Nadie cambia contratos unilateral
 
 ## Migration Plan
 
-No hay datos ni implementación anteriores que migrar. Implementar en ramas cortas,
+No hay datos de producto ni implementación anteriores que migrar; fixtures y mock
+son herramientas de desarrollo. Implementar en ramas cortas,
 instalar dependencias fijadas, iniciar DB/API, aplicar migraciones e ingerir muestras.
 Otro integrante reproduce el procedimiento antes de aceptar. Si falla, detener solo
 los servicios del proyecto; conservar datos y logs útiles. No usar eliminación de

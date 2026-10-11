@@ -1,54 +1,62 @@
-# Sprint 01 — primer recorrido verificable
+# Sprint 01 — plazas y recuperación RAG
 
-## Objetivo
+## Objetivo común
 
-Desde un clon limpio, otro integrante puede iniciar API, PostgreSQL y Flutter,
-consultar una plaza importada y buscar un fragmento de un PDF con texto, recibiendo
-su página y fuente. Este sprint entrega recuperación real, no todavía generación
-de respuestas RAG; la generación se especificará en una entrega posterior del MVP1.
+Desde un clon limpio, iniciar API, PostgreSQL y Flutter, consultar una plaza
+importada y recuperar un fragmento de PDF con página y fuente mediante embeddings
+reales. Este incremento entrega recuperación; la generación de respuestas sigue
+siendo parte del MVP1 y se especifica por separado.
 
-Inicio y cierre: completar en planificación. Es un sprint semanal del equipo.
-Responsable de coordinar los artefactos OpenSpec: Juan, con Elio para alcance.
-Cambiar solo las casillas propias en `tasks.md`; coordinar contrato, Compose y
-migraciones antes de editar. No se exige que cada integrante implemente todo el cambio.
+Un sprint para los cinco. Inicio, cierre y disponibilidad: acordar en planificación.
+Juan coordina contratos y artefactos; cada autor prueba su módulo y marca solo
+sus tareas verificadas en `openspec/changes/sprint-01-base-plazas-rag/tasks.md`.
 
-## Backlog inicial y ramas
+## Reparto y ramas
 
-| ID local | Responsable | Entrega | Revisor | Rama preparada | Dependencia |
-|---|---|---|---|---|---|
-| S1-01 | Elio | Reconciliar DEDS/constitución y verificar muestra, fuentes y criterios | Henry | docs/s1-alcance-rag | Base compartida |
-| S1-02 | Jonathan | Entorno PostgreSQL/pgvector + API, instrucciones de arranque y CI | Juan | chore/s1-entorno-ci | Contrato y rutas con Juan |
-| S1-03 | Juan Josué | Contrato API, migraciones, importación mínima, listado/detalle y conexión RAG | Williams | feat/s1-api-plazas | Acuerdo de contrato; entorno para integrar |
-| S1-04 | Henry | Un PDF: extracción con páginas, chunks, embeddings y recuperación probada | Juan | feat/s1-rag-pdf | Muestra; interfaz de persistencia acordada con Juan |
-| S1-05 | Williams | Flutter mínimo con listado, detalle y búsqueda documental | Elio para UX; Juan para contrato | feat/s1-flutter-consulta | Contrato; endpoints reales para aceptar |
+| ID | Integrante | Entrega técnica | Rama | Revisor |
+|---|---|---|---|---|
+| S1-01 | Elio | Casos, evaluador y reporte de recuperación/citas | `test/s1-evaluacion-rag` | Henry |
+| S1-02 | Jonathan | PostgreSQL/pgvector, entorno reproducible y CI gradual | `chore/s1-entorno-ci` | Juan |
+| S1-03 | Juan Josué | Backend, plazas/importación, migraciones y adaptador RAG | `feat/s1-api-plazas` | Henry; Williams para contrato |
+| S1-04 | Henry | Motor RAG: extracción, chunks, embeddings, persistencia y búsqueda | `feat/s1-rag-pdf` | Juan |
+| S1-05 | Williams | Flutter: plazas/detalle y consulta de evidencia | `feat/s1-flutter-consulta` | Elio para UX; Juan para contrato |
 
-Son identificadores locales; no se han creado tickets Jira. Cada rama es la primera
-tarea del sprint, no una rama permanente de persona. Abrir PR pequeños y dividir
-si una rama supera tres días. Las tareas detalladas y verificaciones están en
-`openspec/changes/sprint-01-base-plazas-rag/tasks.md`.
+IDs locales, no tickets Jira. Ramas por tarea, no permanentes por persona.
+Dividir PR mayores de tres días. Elio conserva su responsabilidad de producto,
+pero en esta entrega desarrolla evaluación técnica. Actualizar el documento
+Overleaf y reconciliar la constitución externa queda pendiente; no es requisito
+para que nadie comience a programar. RAG permanece en el alcance y en el repositorio.
 
-## Orden de integración
+## Cómo avanzar sin esperar al compañero
 
-1. Confirmar que main contiene la base común del MVP1 con RAG.
-2. Elio confirma fuentes y Juan/Henry/Williams acuerdan entradas y salidas del contrato.
-   Jonathan puede preparar el entorno en paralelo.
-3. Integrar entorno, contrato y migraciones antes de los consumidores que dependen de ellos.
-   Henry puede avanzar en extracción y pruebas aisladas; Williams en widgets con dobles
-   de prueba hasta que lleguen endpoints. Esas pruebas no acreditan integración real.
-4. Rebasar o fusionar main actualizado en las ramas dependientes; ejecutar sus pruebas.
-   El rebase es local antes de publicar. En ramas ya publicadas preferir merge de main;
-   evitar force-push y coordinar cualquier cambio de historia.
-5. Demostrar el recorrido completo y registrar evidencia de otro integrante.
+La base compartida incluye:
 
-Las cinco ramas iniciales parten de la misma base y deben sincronizarse con main.
-Para nuevas tareas, partir de main actualizado. Todos los PR de S1 apuntan a main;
-fusionar cada entrega después de que estén integradas sus dependencias.
+- `docs/api/openapi.yaml`: cinco endpoints, schemas, errores y ejemplos.
+- `docs/api/rag-interface.md`: interfaz pública `willakuy_rag.retrieval`, método
+  asíncrono `buscar`, metadatos y errores; propiedad de migraciones.
+- `tecnologia/rag/tests/fixtures/`: PDF sintético de tres páginas, CSV, respuestas
+  de API y preguntas con páginas esperadas. No son datos institucionales.
+- `tecnologia/infra/dev/mock_api.py`: servidor HTTP local para desarrollo del cliente.
 
-## Cómo comenzar en una computadora propia
+Se puede comenzar inmediatamente con estos contratos. Los consumidores no deben
+esperar a que el autor termine el proveedor. Los cambios incompatibles necesitan
+revisión de sus consumidores; cada módulo evita editar archivos del otro.
 
-Cada integrante clona el repositorio completo en su computadora. Todos reciben
-las mismas reglas, documentos e integraciones; la rama selecciona la tarea que
-van a modificar. Cada uno usa sus propios accesos a GitHub y a su herramienta IA.
+| Integrante | Primer trabajo independiente | Comprobación final que requiere integración |
+|---|---|---|
+| Elio | Amplía preguntas y escribe el evaluador con un proveedor de prueba inyectado | Ejecutar reporte con motor/DB/modelo reales de Henry |
+| Juan | API de plazas y adaptador de búsqueda; doble RAG únicamente en tests | Conectar paquete real y comprobar migraciones desde cero |
+| Henry | Extracción, chunks, embeddings y repositorio RAG usando PDF compartido | Persistir/buscar con pgvector y migraciones integradas |
+| Williams | Flutter y estados de pantalla contra el mock HTTP | Repetir recorridos con API/DB/RAG reales |
+| Jonathan | DB en Compose y CI de OpenSpec/tests existentes | Incorporar servicios y jobs reales en cada PR de módulo |
+
+El trabajo de construcción es paralelo; la aceptación de extremo a extremo
+requiere unir componentes. Un mock no demuestra que RAG recupera evidencia real
+ni que la DB está disponible. No cerrar tareas de integración con pruebas aisladas.
+
+## Clonar y empezar
+
+Cada integrante trabaja en su propia computadora, con acceso de colaborador:
 
 ```bash
 git clone https://github.com/WillimasRusbelths/WILLAKUY.git
@@ -56,93 +64,134 @@ cd WILLAKUY
 git fetch origin
 ```
 
-Después ejecutar solo la línea que corresponde al integrante:
+Ejecutar solo la línea propia:
 
-| Integrante | Comando después de clonar | Sección de tasks.md |
+| Integrante | Comando | Sección de tasks.md |
 |---|---|---|
-| Elio | `git switch --track origin/docs/s1-alcance-rag` | S1-01, grupo 1 |
+| Elio | `git switch --track origin/test/s1-evaluacion-rag` | S1-01, grupo 1 |
 | Jonathan | `git switch --track origin/chore/s1-entorno-ci` | S1-02, grupo 3 |
 | Juan Josué | `git switch --track origin/feat/s1-api-plazas` | S1-03, grupo 2 |
 | Henry | `git switch --track origin/feat/s1-rag-pdf` | S1-04, grupo 4 |
 | Williams | `git switch --track origin/feat/s1-flutter-consulta` | S1-05, grupo 5 |
 
-Si la rama local ya existe, usar `git switch nombre-de-rama`. Si ya existe el clon,
-revisar `git status` y conservar cambios propios antes de cambiar de rama. GitHub
-requiere acceso de colaborador; no hace falta un fork para integrantes con permiso
-de escritura. Tras cambiar, verificar la rama con `git branch --show-current`.
-
-Antes de empezar o después de integrar una dependencia, con cambios propios
-confirmados o guardados:
+Con clon/rama existentes, revisar `git status`, conservar cambios propios y usar
+`git switch nombre-de-rama`. Elio empieza su nueva tarea en la rama de evaluación;
+la rama anterior `docs/s1-alcance-rag` se conserva como antecedente.
+Después de confirmar o guardar cambios, sincronizar al inicio y tras cada merge:
 
 ```bash
 git fetch origin
 git merge origin/main
 ```
 
-Si hay conflictos, revisar los archivos con sus responsables, conservar ambos
-trabajos cuando corresponda y ejecutar de nuevo las comprobaciones. No resolver
-con reset hard, force-push o copiando toda la rama de un compañero encima de la propia.
+Sin reset hard ni force-push. Ante conflictos, revisar con el responsable del archivo.
 
-## Qué hace exactamente cada integrante
+## API de ejemplo para empezar hoy
 
-### Elio — documentación y aceptación
+Desde la raíz, con Python 3.12, sin dependencias adicionales:
 
-1. Lee constitución, alcance y criterios del primer sprint; completa acuerdos del equipo.
-2. Actualiza el DEDS/Overleaf para incluir RAG, registrando los puntos que siguen pendientes.
-3. Consigue un cuadro de plazas y un PDF autorizado con fuente, título y página conocida;
-   entrega a Juan y Henry ejemplos y preguntas cuyo resultado pueda comprobarse.
-4. Revisa con Williams el recorrido mínimo de usuario y registra la aceptación.
+```bash
+python tecnologia/infra/dev/mock_api.py
+```
 
-Sus rutas principales son `docs/00-gestion/` y `docs/01-analisis-de-sistema/`.
-No programa el backend ni necesita inventar datos institucionales para cerrar tareas.
+En Windows se puede usar `py -3.12` en lugar de `python`.
+Escucha en `http://127.0.0.1:8010` y permite desarrollo Flutter web local.
+Ejemplo: `/api/v1/documentos/buscar?q=requisitos&limite=5`.
+La búsqueda devuelve un fragmento fijo de la página 2; no realiza RAG ni embeddings.
+Todas las respuestas llevan `X-Willakuy-Mode: mock-sintetico`.
+La salud también es simulada; no comprueba PostgreSQL.
 
-### Juan Josué — API, contratos y datos
+Detener con Ctrl+C y reiniciar para probar vacío o errores:
 
-1. Empieza por `docs/api/openapi.yaml` y acuerda entradas/salidas con Henry y Williams.
-2. Implementa FastAPI, configuración, salud y migraciones en `tecnologia/backend/`.
-3. Añade importación CSV mínima, catálogo, listado, filtro y detalle con fuente y vigencia.
-4. Cuando Henry entregue el paquete RAG, conecta la búsqueda documental y prueba endpoints.
+```bash
+python tecnologia/infra/dev/mock_api.py --scenario empty
+python tecnologia/infra/dev/mock_api.py --scenario unavailable
+```
 
-Coordina las migraciones con Henry y el entorno con Jonathan. Entrega tests y
-comandos reales de su módulo; no desarrolla por adelantado otros módulos.
+Ejecutar uno a la vez. Se puede cambiar el puerto con `--port 8011`.
+El mock usa fecha fija `2030-01-15`, no la fecha de la computadora.
+Williams configura esa URL únicamente para desarrollo; producción debe apuntar
+al backend real y nunca sustituir errores por fixtures. Las pruebas de backend y
+evaluación usan dobles inyectados en tests, no este servidor como proveedor real.
 
-### Henry — extracción y recuperación documental
+Comprobar la herramienta local:
 
-1. Acuerda con Juan el paquete importable y la persistencia; comienza extracción
-   por página con la muestra de Elio o un PDF sintético identificado.
-2. Divide texto en fragmentos conservando documento, versión, página y fuente.
-3. Configura embeddings reales e indexa/busca con PostgreSQL/pgvector.
-4. Comprueba que una pregunta de referencia recupera la página esperada y prueba
-   PDF inválido, corpus vacío, duplicados y fallos del modelo.
+```bash
+python -m unittest discover -s tecnologia/infra/dev -p 'test_*.py' -v
+```
 
-Trabaja en `tecnologia/rag/`. Esta sección entrega recuperación de evidencia;
-la generación de respuestas se especifica por separado después de evaluar recuperación.
+Este comando comprueba el mock, no la aplicación final.
 
-### Williams — Flutter y recorrido de consulta
+## Qué implementa cada uno
 
-1. Revisa el contrato con Juan y crea el proyecto Flutter en `tecnologia/app/`.
-2. Implementa listado, filtro y detalle de plaza con enlace a fuente.
-3. Implementa consulta documental y muestra fragmento, título, página y fuente.
-4. Prueba carga, vacío, error y reintento; después conecta y demuestra con API real.
+### Elio — evaluación del RAG
 
-Puede avanzar con dobles en tests mientras llegan endpoints. La aceptación exige
-datos de la API real. Elio revisa UX y Juan verifica contrato.
+1. Leer PDF y casos compartidos; ampliar preguntas con páginas y evidencia verificadas.
+2. Crear `tecnologia/rag/tests/evaluation/`: evaluador que recibe un proveedor
+   `buscar` conforme al contrato, sin importar detalles internos del motor.
+3. Medir documento/página correcta en top-5 y validez de citas; probar que detecta
+   fallos usando dobles controlados. Preparar comando y reporte reproducibles.
+4. Cuando se integre Henry, ejecutar el mismo evaluador con DB/modelo reales y
+   adjuntar resultados; revisar UX con Williams.
 
-### Jonathan — entorno e integración
+Elio edita evaluación/casos; Henry edita extracción, embeddings y búsqueda. No
+modificar fixtures compartidas incompatiblemente sin revisión. Preguntas sin
+respuesta permiten analizar distractores, no presuponen un umbral de abstención
+que aún no se ha acordado. La generación se evalúa cuando esté implementada.
 
-1. Coordina rutas y configuración con Juan y levanta primero PostgreSQL/pgvector.
-2. Integra la API cuando esté disponible y documenta instalación, migraciones e ingestas
-   en `tecnologia/infra/`, con configuración de ejemplo sin secretos.
-3. Prepara CI en `.github/workflows/` para las pruebas reales que entrega cada autor.
-4. Hace que otro integrante reproduzca arranque y consultas siguiendo la guía,
-   registra fallos y corrige instrucciones.
+### Juan Josué — backend y plazas
 
-Mantiene el entorno compartido; cada autor sigue siendo responsable de sus tests.
-Las fechas, seguimiento y demostración del sprint se coordinan con Elio.
+1. Implementar FastAPI/configuración y salud real de DB según OpenAPI.
+2. Crear Alembic y migraciones de plazas; acordar archivos RAG separados con Henry.
+3. Importar CSV compartido con reporte, idempotencia y validación; listado, filtro,
+   detalle, vigencia America/Lima y fuente. Fijar reloj en tests sintéticos.
+4. Implementar adaptador de búsqueda con proveedor inyectable; probar 422/503 y
+   metadatos con doble únicamente en tests. Conectar proveedor real al integrar.
 
-## Herramientas y preparación
+Rutas: `tecnologia/backend/`; coordina `docs/api/`. Las pruebas de plazas no
+necesitan RAG. Los datos de producción proceden de SQL, sin fixtures de fallback.
 
-Para OpenSpec, usar Node >=20.19.0 y la versión acordada:
+### Henry — motor RAG
+
+1. Crear paquete instalable `willakuy_rag`, extracción por página y fragmentación
+   usando PDF sintético; incluir rechazo de archivo inválido/sin texto.
+2. Fijar modelo multilingüe CPU real, revisión, dimensión y normalización;
+   producir embeddings reproducibles con manifiesto/lockfile.
+3. Crear repositorio documental y método `buscar`, conservar hash/página/fuente;
+   proponer migraciones RAG propias coordinadas con Alembic de Juan.
+4. Probar recuperación real, corpus vacío, duplicados, errores e incompatibilidad;
+   facilitar a Elio su proveedor público y a Jonathan comandos para CI.
+
+Rutas: `tecnologia/rag/` excepto evaluador de Elio. No necesita esperar ni la
+actualización de Overleaf ni la API de plazas para desarrollar el motor.
+
+### Williams — Flutter
+
+1. Crear Flutter web con versión/lockfile y URL configurable según contrato.
+2. Desarrollar listado/filtro/detalle y evidencia con título/página/fuente contra mock.
+3. Probar carga, vacío, errores y reintento con tests de widgets y escenarios locales.
+4. Cambiar URL a backend real y repetir ambos recorridos antes de aceptación.
+
+Ruta: `tecnologia/app/`. Renderizar fragmentos como texto; no presentar una
+respuesta fija del mock como prueba de recuperación real.
+
+### Jonathan — infraestructura y CI
+
+1. Entregar primero Compose de PostgreSQL 16/pgvector y ejemplo de configuración.
+   No referenciar una imagen/Dockerfile API inexistente para impedir arrancar la DB.
+2. Crear CI inicial para OpenSpec y tests de herramientas presentes en la base.
+3. Incorporar backend/RAG/Flutter y sus jobs reales al llegar cada PR; no declarar
+   tests exitosos si el módulo todavía no existe. Coordinar caché/modelo y recursos.
+4. Documentar arranque, migraciones e ingestas; hacer reproducir el recorrido por
+   otro integrante y registrar resultados/errores sin eliminar volúmenes silenciosamente.
+
+Rutas: `tecnologia/infra/` y `.github/workflows/`. Cada autor entrega sus tests.
+
+## SDD y herramientas
+
+Constitución, alcance y artefactos están versionados. El contrato inicial necesita
+revisión de sus consumidores; la planificación no equivale a código implementado
+ni aprobación institucional. La reconciliación documental externa sigue pendiente.
 
 ```bash
 npm install --global @fission-ai/openspec@1.14.1
@@ -150,62 +199,44 @@ openspec list --json
 openspec status --change sprint-01-base-plazas-rag --json
 ```
 
-En cloud usar el checkout existente y las instrucciones guardadas de arranque.
-No ejecutar openspec init: las cuatro integraciones ya están en Git.
-Pedir al agente únicamente la sección asignada del cambio activo.
+Node >=20.19.0. No ejecutar `openspec init`: las integraciones ya existen.
+Python/Docker/Flutter y comandos del producto se fijan en los PR de cada módulo.
+La herramienta IA de cada integrante se instala por separado.
 
-Las versiones y comandos de Python, Docker y Flutter se documentan con los primeros
-PR de implementación. Todavía no existen comandos de arranque del producto verificados.
-Elio puede comenzar con Git/OpenSpec; los demás preparan las herramientas de su
-módulo siguiendo las decisiones acordadas. Una integración de agente no instala
-automáticamente Claude Code, OpenCode, Antigravity o Flutter en cada computadora.
-
-## Petición al agente de cada integrante
-
-Copiar y sustituir nombre y sección, sin ampliar el sprint:
+Petición inicial al agente, sustituyendo nombre y sección:
 
 ```text
-Revisa rama, git status, AGENTS.md, openspec/config.yaml y todos los artefactos
-del cambio sprint-01-base-plazas-rag. Soy Henry y trabajaré únicamente en la
-sección S1-04 de tasks.md. Usa openspec-apply-change para esa sección.
-Comprueba sus dependencias y acuerda interfaces antes de modificar archivos
-compartidos. Implementa sus escenarios, ejecuta pruebas reales y registra evidencia.
-No marques tareas ajenas ni implementes otros sprints. No hagas commit, push,
-merge ni despliegue hasta que te lo pida después de revisar el diff.
+Revisa rama, git status, AGENTS.md, constitución, alcance, openspec/config.yaml
+ y todos los artefactos de sprint-01-base-plazas-rag. Soy Elio y trabajaré
+ únicamente en S1-01, grupo 1 de tasks.md. Usa openspec-apply-change para esa
+ sección. Lee OpenAPI, rag-interface.md y fixtures compartidas. Empieza por las
+ tareas independientes y usa dobles solo en tests. Respeta las rutas del otro
+ integrante. Ejecuta pruebas, registra evidencia y marca solo tareas propias
+ plenamente verificadas. No implementes otros sprints ni cambies contratos
+ incompatiblemente. No hagas commit/push/merge hasta que revise el diff y lo pida.
 ```
 
-Codex: `$openspec-apply-change`; Claude Code: `/opsx:apply`;
-Antigravity y OpenCode: `/opsx-apply`. Elegir una herramienta por sesión; todas
-leen el mismo cambio. No generar una propuesta nueva del mismo sprint por cada agente.
+Codex: `$openspec-apply-change`; Claude: `/opsx:apply`;
+Antigravity/OpenCode: `/opsx-apply`. Un único cambio común, no cinco propuestas.
 
-## Entrega de una tarea
+## Entrega e integración
 
-Revisar `git status` y el diff. Confirmar solo los archivos propios y las casillas
-cuya evidencia se ejecutó. Ejemplo para Henry después de revisar su entrega:
+Commits convencionales, PR pequeños a main con alcance, pruebas y pendientes.
+Cada autor selecciona sus archivos; no incluir cambios ajenos con `git add .`.
+Ejemplo de Elio después de revisar su diff:
 
 ```bash
-git add -- tecnologia/rag openspec/changes/sprint-01-base-plazas-rag/tasks.md
-git commit -m "feat(rag): recuperar fragmentos PDF con fuente y pagina"
+git add -- tecnologia/rag/tests/evaluation tecnologia/rag/tests/fixtures/evaluacion.json openspec/changes/sprint-01-base-plazas-rag/tasks.md
+git commit -m "test(rag): evaluar recuperacion y citas"
 git push
 ```
 
-Abrir PR desde la rama asignada hacia main y describir qué cambia, comandos/pruebas
-ejecutados y dependencias. El revisor de la tabla comprueba la entrega. Después de
-integrar, los demás actualizan sus ramas con main antes de consumir el cambio.
-Al terminar esta rama, la siguiente tarea usa una rama nueva desde main actualizado.
+Integrar primero DB y bases de módulos; después adaptadores/consumidores y
+recorrido real. Un PR independiente puede integrarse antes de que todo esté
+terminado si cumple sus criterios, sus pruebas pasan y otro integrante lo revisa.
+Sincronizar main tras cada merge. Archivar OpenSpec solo al completar integración,
+pruebas reales y revisión del equipo.
 
-## Aceptación y seguimiento
-
-- API comprueba conexión a la DB y comunica claramente indisponibilidad.
-- Un cuadro pequeño de prueba importa una plaza con fuente y el cliente muestra su detalle.
-- Un PDF conocido devuelve texto con página y URL verificables para una pregunta de referencia.
-- No se generan enlaces, plazas ni embeddings ficticios en rutas de producción.
-- Tests negativos cubren plaza no visible/vencida, PDF inválido o sin texto y fallo de servicios.
-- PR revisados; pruebas aplicables en verde; un compañero reproduce el recorrido.
-- Registro de cierre: commit, comandos, resultados, responsable de reproducción,
-  enlaces a evidencia y pendientes. Estado inicial de todas las tareas: pendientes.
-
-Cada persona planifica aproximadamente 4 h de entrega con pruebas/documentación,
-1 h de coordinación/revisión y 1 h de reserva. Son estimaciones iniciales. Si no
-alcanza, registrar qué criterio quedó pendiente y dividirlo; no marcar el sprint
-completo sin la demostración ni cambiar el objetivo silenciosamente.
+Cierre: commit, comandos, resultados, responsable de reproducción y pendientes.
+No declarar generación RAG terminada en este incremento. Las horas de las tareas
+son estimaciones; dividir trabajo si hace falta, sin marcar comportamiento no probado.

@@ -7,6 +7,21 @@ sin depender de procesos o configuración privada de otro integrante.
 
 ## ADDED Requirements
 
+### Requirement: Construcción independiente con contratos compartidos
+El repositorio SHALL versionar contrato HTTP, interfaz de recuperación y fixtures
+sintéticas identificadas antes de integrar proveedores. SHALL permitir probar
+consumidores aisladamente; dobles y mock local SHALL quedar fuera del producto.
+La actualización de Overleaf no SHALL bloquear construcción. La aceptación de
+recuperación y del recorrido completo SHALL ejecutar DB/modelo/API reales.
+
+#### Scenario: Proveedor todavía pendiente
+- **WHEN** un integrante construye cliente, adaptador o evaluador antes de que exista el motor
+- **THEN** usa el contrato y ejemplos compartidos para probar su componente sin presentar ese resultado como integración real
+
+#### Scenario: API de ejemplo identificada
+- **WHEN** se inicia el servidor de fixtures desde el clon
+- **THEN** escucha en loopback, identifica respuestas como sintéticas y permite comprobar casos normales, vacíos y fallos sin ejecutar SQL ni embeddings
+
 ### Requirement: Arranque desde un clon limpio
 El proyecto SHALL proporcionar instrucciones versionadas para iniciar API, base
 de datos y cliente web desde un clon limpio, con versiones de herramientas y

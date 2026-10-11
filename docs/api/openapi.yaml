@@ -1,0 +1,386 @@
+openapi: 3.1.0
+info:
+  title: WILLAKUY API - contrato inicial S1
+  version: 0.1.0
+  description: 'Contrato compartido pendiente de revision de consumidores. Ejemplos sinteticos,
+    no institucionales. Produccion consulta DB/modelo reales; mock solo para desarrollo local.
+    No se permite repetir parametros de consulta. Listado: estado VIGENTE y cierre >= fecha
+    actual America/Lima. El detalle refleja vigencia actual. CSV usa codigo+institucion como
+    identidad y publica true/false.'
+servers:
+- url: http://127.0.0.1:8000
+  description: Backend local objetivo; requiere implementacion
+- url: http://127.0.0.1:8010
+  description: Mock sintetico tecnologia/infra/dev/mock_api.py; no acredita DB/RAG
+paths:
+  /api/v1/salud:
+    get:
+      operationId: consultarSalud
+      parameters: []
+      responses:
+        '200':
+          description: Respuesta correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salud'
+              example:
+                estado: disponible
+        '503':
+          description: DB/modelo no disponible, sin resultados inventados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SERVICIO_NO_DISPONIBLE
+                mensaje: Ejemplo sintetico de error
+                id_solicitud: solicitud-demo
+  /api/v1/catalogos:
+    get:
+      operationId: consultarCatalogos
+      parameters: []
+      responses:
+        '200':
+          description: Respuesta correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalogos'
+              example:
+                ugels:
+                - UGEL-DEMO-A
+                - UGEL-DEMO-B
+        '503':
+          description: DB/modelo no disponible, sin resultados inventados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SERVICIO_NO_DISPONIBLE
+                mensaje: Ejemplo sintetico de error
+                id_solicitud: solicitud-demo
+  /api/v1/plazas:
+    get:
+      operationId: listarPlazas
+      parameters:
+      - name: ugel
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      responses:
+        '200':
+          description: Respuesta correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListadoPlazas'
+              example:
+                total: 2
+                pagina: 1
+                tamano: 20
+                plazas:
+                - id: demo-001
+                  codigo: DEMO-001
+                  institucion: Institución SINTÉTICA de prueba
+                  ugel: UGEL-DEMO-A
+                  cargo: Cargo SINTÉTICO de demostración
+                  fecha_publicacion: '2030-01-15'
+                  fecha_cierre: '2030-02-01'
+                  estado: VIGENTE
+                  fuente_url: https://example.org/fixtures/plazas.csv
+                - id: demo-002
+                  codigo: DEMO-002
+                  institucion: Institución SINTÉTICA de prueba
+                  ugel: UGEL-DEMO-B
+                  cargo: Cargo SINTÉTICO de demostración
+                  fecha_publicacion: '2030-01-15'
+                  fecha_cierre: '2030-02-01'
+                  estado: VIGENTE
+                  fuente_url: https://example.org/fixtures/plazas.csv
+        '503':
+          description: DB/modelo no disponible, sin resultados inventados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SERVICIO_NO_DISPONIBLE
+                mensaje: Ejemplo sintetico de error
+                id_solicitud: solicitud-demo
+        '422':
+          description: Entrada invalida o parametro repetido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ENTRADA_INVALIDA
+                mensaje: Ejemplo sintetico de error
+                id_solicitud: solicitud-demo
+  /api/v1/plazas/{id}:
+    get:
+      operationId: detallePlaza
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Respuesta correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plaza'
+              example:
+                id: demo-001
+                codigo: DEMO-001
+                institucion: Institución SINTÉTICA de prueba
+                ugel: UGEL-DEMO-A
+                cargo: Cargo SINTÉTICO de demostración
+                fecha_publicacion: '2030-01-15'
+                fecha_cierre: '2030-02-01'
+                estado: VIGENTE
+                fuente_url: https://example.org/fixtures/plazas.csv
+        '503':
+          description: DB/modelo no disponible, sin resultados inventados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SERVICIO_NO_DISPONIBLE
+                mensaje: Ejemplo sintetico de error
+                id_solicitud: solicitud-demo
+        '422':
+          description: Entrada invalida o parametro repetido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ENTRADA_INVALIDA
+                mensaje: Ejemplo sintetico de error
+                id_solicitud: solicitud-demo
+        '404':
+          description: ID inexistente o no publico
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: NO_ENCONTRADO
+                mensaje: Ejemplo sintetico de error
+                id_solicitud: solicitud-demo
+  /api/v1/documentos/buscar:
+    get:
+      operationId: buscarDocumentos
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+      - name: limite
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 5
+          default: 5
+      responses:
+        '200':
+          description: Respuesta correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusquedaDocumental'
+              example:
+                consulta: Que formulario se requiere para postular?
+                resultados:
+                - documento_id: doc-demo-001
+                  titulo: Convocatoria sintética de prueba
+                  version: 504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110
+                  fuente_url: https://example.org/fixtures/convocatoria-sintetica.pdf
+                  pagina: 2
+                  texto: Para postular se requiere el formulario DEMO-A y una copia del diploma.
+                  puntuacion: 0.9
+        '503':
+          description: DB/modelo no disponible, sin resultados inventados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SERVICIO_NO_DISPONIBLE
+                mensaje: Ejemplo sintetico de error
+                id_solicitud: solicitud-demo
+        '422':
+          description: Entrada invalida o parametro repetido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ENTRADA_INVALIDA
+                mensaje: Ejemplo sintetico de error
+                id_solicitud: solicitud-demo
+components:
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        codigo:
+          type: string
+        mensaje:
+          type: string
+        id_solicitud:
+          type: string
+      required:
+      - codigo
+      - mensaje
+      - id_solicitud
+    Salud:
+      type: object
+      additionalProperties: false
+      properties:
+        estado:
+          type: string
+          enum:
+          - disponible
+      required:
+      - estado
+    Catalogos:
+      type: object
+      additionalProperties: false
+      properties:
+        ugels:
+          type: array
+          items:
+            type: string
+      required:
+      - ugels
+    Plaza:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          minLength: 1
+        codigo:
+          type: string
+        institucion:
+          type: string
+        ugel:
+          type: string
+        cargo:
+          type: string
+        fecha_publicacion:
+          type: string
+          format: date
+        fecha_cierre:
+          type: string
+          format: date
+        estado:
+          type: string
+          enum:
+          - VIGENTE
+          - VENCIDA
+          - CERRADA
+        fuente_url:
+          type: string
+          format: uri
+      required:
+      - id
+      - codigo
+      - institucion
+      - ugel
+      - cargo
+      - fecha_publicacion
+      - fecha_cierre
+      - estado
+      - fuente_url
+    ListadoPlazas:
+      type: object
+      additionalProperties: false
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        pagina:
+          type: integer
+          minimum: 1
+        tamano:
+          type: integer
+          const: 20
+        plazas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plaza'
+          maxItems: 20
+      required:
+      - total
+      - pagina
+      - tamano
+      - plazas
+    Fragmento:
+      type: object
+      additionalProperties: false
+      properties:
+        documento_id:
+          type: string
+        titulo:
+          type: string
+        version:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        pagina:
+          type: integer
+          minimum: 1
+        texto:
+          type: string
+        fuente_url:
+          type: string
+          format: uri
+        puntuacion:
+          type: number
+          description: Similitud; no es probabilidad de veracidad.
+      required:
+      - documento_id
+      - titulo
+      - version
+      - pagina
+      - texto
+      - fuente_url
+      - puntuacion
+    BusquedaDocumental:
+      type: object
+      additionalProperties: false
+      properties:
+        consulta:
+          type: string
+        resultados:
+          type: array
+          items:
+            $ref: '#/components/schemas/Fragmento'
+          maxItems: 5
+      required:
+      - consulta
+      - resultados

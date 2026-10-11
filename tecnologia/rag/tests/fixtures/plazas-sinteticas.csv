@@ -1,0 +1,6 @@
+id,codigo,institucion,ugel,cargo,fecha_publicacion,fecha_cierre,estado,fuente_url,publica
+demo-001,DEMO-001,Institución SINTÉTICA de prueba,UGEL-DEMO-A,Cargo SINTÉTICO de demostración,2030-01-15,2030-02-01,VIGENTE,https://example.org/fixtures/plazas.csv,true
+demo-002,DEMO-002,Institución SINTÉTICA de prueba,UGEL-DEMO-B,Cargo SINTÉTICO de demostración,2030-01-15,2030-02-01,VIGENTE,https://example.org/fixtures/plazas.csv,true
+demo-vencida,DEMO-VENCIDA,Institución SINTÉTICA de prueba,UGEL-DEMO-A,Cargo SINTÉTICO de demostración,2029-01-01,2029-01-31,VENCIDA,https://example.org/fixtures/plazas.csv,true
+demo-privada,DEMO-PRIVADA,Institución SINTÉTICA de prueba,UGEL-DEMO-A,Cargo SINTÉTICO de demostración,2030-01-15,2030-02-01,VIGENTE,https://example.org/fixtures/plazas.csv,false
+demo-invalida,DEMO-INVALIDA,Institución SINTÉTICA de prueba,UGEL-DEMO-A,Cargo SINTÉTICO de demostración,2030-01-15,2030-02-01,VIGENTE,,true
