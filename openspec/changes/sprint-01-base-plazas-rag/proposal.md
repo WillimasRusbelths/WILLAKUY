@@ -2,7 +2,7 @@
 
 ## Why
 
-Quedan nueve semanas y main contiene herramientas y carpetas, pero ningún flujo
+main contiene herramientas y carpetas, pero ningún flujo
 ejecutable. El equipo necesita un primer recorrido integrado para que cinco
 integrantes avancen sobre contratos comunes y comprueben temprano plazas y RAG.
 
@@ -43,6 +43,6 @@ instrucciones de arranque y comprobaciones de CI. FastAPI y PostgreSQL/pgvector
 proveerán contratos compartidos; el modelo de embeddings se selecciona y registra
 antes de indexar. No se requiere LLM generativo para aceptar recuperación en S1.
 
-Los acuerdos de RAG y nueve semanas vienen del usuario. Corpus, proveedor, hosting
+El acuerdo de incorporar RAG al MVP1 viene del usuario. Corpus, proveedor, hosting
 y validación institucional no se presentan como aprobados; la muestra sintética
 permite probar el flujo mientras Elio confirma los documentos autorizados.

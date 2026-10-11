@@ -7,8 +7,8 @@ usuario prevalecen sobre estos documentos.
 
 ## Alcance y estado
 
-- MVP1 incluye plazas estructuradas y RAG documental; quedan nueve semanas.
-- Roles y calendario están en `docs/00-gestion/`. Un sprint es común a los cinco.
+- MVP1 incluye plazas estructuradas y RAG documental.
+- Roles y metodología están en `docs/00-gestion/`. Un sprint es común a los cinco.
 - `tecnologia/rag/` contiene el módulo RAG; se integra con el backend de
   `tecnologia/backend/`. Flutter vive en `tecnologia/app/` y despliegue en
   `tecnologia/infra/`. Son ubicaciones objetivo; la aplicación aún debe construirse.

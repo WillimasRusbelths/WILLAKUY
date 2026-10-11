@@ -2,8 +2,8 @@ schema: spec-driven
 
 context: |
   WILLAKUY MVP1 permite consultar plazas de trabajo y prácticas del piloto DREA.
-  El usuario confirmó que RAG pertenece al MVP1 y que quedan nueve semanas.
-  El equipo comparte nueve sprints semanales; no hay sprints independientes por persona.
+  El usuario confirmó que RAG pertenece al MVP1.
+  El equipo comparte el sprint; no hay sprints independientes por persona.
   La capacidad de referencia es cinco integrantes con seis horas semanales cada uno,
   incluyendo coordinación, pruebas, revisión y documentación; confirmar disponibilidad real.
 
@@ -19,10 +19,10 @@ context: |
   Corpus inicial acotado a PDFs con texto extraíble de convocatorias/prácticas;
   Elio valida la muestra. OCR y acervo normativo general requieren cambio explícito.
   Web permite demostrar pronto el flujo; Android, WhatsApp y caché mantienen la
-  prioridad Debería del DEDS y se revisa su calendario sin eliminarlos silenciosamente.
+  prioridad Debería del DEDS y se revisa su prioridad sin eliminarlos silenciosamente.
 
   Fuentes vigentes: docs/00-gestion/constitucion-mvp1.md,
-  docs/00-gestion/plan-9-semanas.md, docs/00-gestion/sprint-01.md y
+  docs/00-gestion/sprint-01.md y
   docs/01-analisis-de-sistema/01-alcance-mvp1.md.
   El DEDS v0.1 necesita actualizar su exclusión de RAG. La propuesta de la rama
   feat/bootstrap-willakuy contiene otros roles y alcance; no fusionarla sin reconciliar.

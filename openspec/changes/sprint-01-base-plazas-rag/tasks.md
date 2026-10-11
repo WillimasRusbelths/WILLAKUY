@@ -64,11 +64,11 @@ Se realiza dentro del tiempo de coordinación/revisión y reserva del equipo.
 
 - [ ] 6.1 Integrar PR revisados en orden base → contratos/entorno/migraciones → consumidores; sincronizar ramas sin force-push. Responsable: Juan; revisor: Jonathan. Dependencia: grupos 1–5. Evidencia: PR revisados, CI aplicable en verde y ninguna dependencia omitida.
 - [ ] 6.2 Reproducir desde otro clon los dos recorridos y los fallos de DB/PDF/API; registrar commit, comandos y resultados. Responsable: Jonathan; ejecuta/revisa: Henry con otro integrante disponible. Dependencia: 6.1. Evidencia: acta de reproducción en docs/00-gestion sin secretos ni aprobaciones ficticias.
-- [ ] 6.3 Demostrar el objetivo común, registrar pendientes reales y reestimar S2 con la capacidad observada. Responsable: Elio; revisor: equipo. Dependencia: 6.2. Evidencia: cierre de S1 con criterios cumplidos o pendientes y backlog de S2, sin declarar RAG generativo terminado.
+- [ ] 6.3 Demostrar el objetivo común, registrar pendientes reales y preparar el siguiente sprint con la capacidad observada. Responsable: Elio; revisor: equipo. Dependencia: 6.2. Evidencia: cierre de S1 con criterios cumplidos o pendientes y backlog siguiente, sin declarar RAG generativo terminado.
 
 ## Workflow follow-up
 
 - Archivar el cambio solo después de los PR integrados, evidencia y revisión del equipo.
-- Verificar las especificaciones consolidadas tras archivar antes de proponer cambios de S2.
-- Elio actualiza el documento Overleaf con la decisión RAG y el calendario de nueve semanas;
+- Verificar las especificaciones consolidadas tras archivar antes de proponer el siguiente cambio.
+- Elio actualiza el documento Overleaf con la decisión de incorporar RAG al MVP1;
   si no hay acceso al original, mantiene explícitamente pendiente la actualización externa.

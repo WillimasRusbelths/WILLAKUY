@@ -3,7 +3,7 @@
 ## Base y cambio
 
 El DEDS Overleaf v0.1 define plazas, asistente, Flutter y operación. La decisión
-posterior del usuario incorpora RAG al MVP1 y reduce el horizonte a nueve semanas.
+posterior del usuario incorpora RAG al MVP1.
 Elio actualiza la exclusión de RAG de §§1.2 y 10.3 y los requisitos, arquitectura,
 datos, evaluación y trazabilidad afectados. Este archivo registra la base del repo;
 no afirma que el PDF adjunto ya fue modificado ni que DREA aprobó el cambio.
@@ -19,7 +19,7 @@ no afirma que el PDF adjunto ya fue modificado ni que DREA aprobó el cambio.
 - Pruebas, despliegue reproducible, respaldo/restauración, manual y piloto.
 
 Android, WhatsApp, búsqueda libre, refinamiento y caché conservan la prioridad
-Debería del DEDS. Se planifican y revisan explícitamente en S4; cualquier recorte
+Debería del DEDS. Se priorizan y revisan explícitamente con el equipo; cualquier recorte
 se registra con Elio y los responsables. RAG no se elimina para recuperar capacidad
 sin una nueva decisión expresa de alcance.
 
@@ -55,8 +55,8 @@ Mantener los indicadores I1–I6 del DEDS para el asistente de plazas; no descri
 como una evaluación suficiente del RAG. Henry añade preguntas con evidencia esperada,
 preguntas sin respuesta, versiones contradictorias y contenido malicioso incrustado.
 Medirá recuperación de la página esperada, respaldo de afirmaciones, citas correctas,
-abstención, privacidad, costo y latencia. Las metas se fijan tras la línea base en S2,
-antes de aceptar generación RAG en S3.
+abstención, privacidad, costo y latencia. Las metas se fijan tras la línea base,
+antes de aceptar generación RAG.
 
 Henry y Juan seleccionan un modelo de embeddings multilingüe y registran versión,
 dimensión, checksum/revisión de artefactos cuando aplique y modo de ejecución.

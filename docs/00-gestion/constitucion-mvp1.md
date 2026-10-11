@@ -3,7 +3,7 @@
 ## Estado y procedencia
 
 Base operativa preparada a partir del DEDS v0.1 y de las decisiones expresas del
-usuario: RAG pertenece al MVP1 y quedan nueve semanas. Los roles se toman del DEDS.
+usuario: RAG pertenece al MVP1. Los roles se toman del DEDS.
 Esta base no acredita firma del equipo, aprobación del tutor o aprobación de DREA,
 ni reemplaza una constitución institucional que exista fuera del repositorio.
 Elio incorpora esa constitución y registra las diferencias antes del cierre de S1.
@@ -14,9 +14,9 @@ Elio incorpora esa constitución y registra las diferencias antes del cierre de 
 - Asistente que interpreta preguntas y utiliza registros reales del servicio de plazas.
 - RAG sobre un corpus acotado y verificado, con respuestas respaldadas por citas.
 - Un monolito modular, un backend y PostgreSQL; clientes Flutter y adaptadores externos.
-- Nueve sprints semanales compartidos. Fechas concretas se acuerdan al iniciar S1;
-  no se trasladan automáticamente las fechas ni los números de sprint del DEDS anterior.
-- Capacidad de referencia: 5 × 6 h = 30 h semanales, 270 h en nueve semanas.
+- Un sprint compartido con objetivo de equipo y tareas individuales. Fechas concretas
+  se acuerdan al planificar; no se copian automáticamente las del DEDS anterior.
+- Capacidad de referencia: 5 × 6 h = 30 h semanales.
   Son horas totales de equipo, no exclusivamente programación. Cada persona confirma
   sus horas disponibles en planificación.
 
@@ -44,7 +44,7 @@ cuando afecten compromisos institucionales.
 3. Referencia por persona: 4 h de entrega con pruebas y documentación, 1 h de
    coordinación/revisión y 1 h de reserva. Ajustar a disponibilidad real, sin horas ficticias.
 4. Ramas cortas por tarea, preferiblemente hasta tres días; dividir tareas mayores.
-   Las cinco ramas iniciales no son ramas permanentes de persona ni duran nueve semanas.
+   Las cinco ramas iniciales son ramas de la primera tarea, no ramas permanentes de persona.
 5. Un responsable del cambio OpenSpec coordina los artefactos compartidos. Cada autor
    modifica solo sus tareas y adjunta evidencia en el PR.
 
@@ -72,10 +72,10 @@ Un cambio de alcance modifica el backlog y la capacidad, no solo el prompt del a
 | ID local | Decisión | Procedencia | Acción pendiente |
 |---|---|---|---|
 | DEC-001 | Incluir RAG en MVP1 | Confirmación del usuario en este chat | Actualizar exclusiones y capítulos afectados del DEDS |
-| DEC-002 | Replanificar para nueve semanas | Confirmación del usuario | Fijar fechas y disponibilidad al iniciar S1 |
+| DEC-002 | Trabajar con un sprint compartido y tareas individuales | Organización acordada para el equipo | Fijar fechas y disponibilidad al iniciar S1 |
 | DEC-003 | Mantener roles del DEDS | Base de planificación actual | Revisión conjunta del equipo en S1 |
 | DEC-004 | Corpus inicial de PDFs con texto y pgvector en PostgreSQL | Propuesta técnica acotada | Elio valida corpus; Henry y Juan comprueban modelo y compatibilidad |
 
 Los IDs son registros locales, no tickets creados en Jira. La rama anterior
 `feat/bootstrap-willakuy` se conserva como referencia histórica y no se fusiona
-completa porque propone otro alcance, calendario y distribución de roles.
+completa porque propone otro alcance y distribución de roles.

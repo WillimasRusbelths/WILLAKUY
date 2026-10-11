@@ -61,7 +61,8 @@ Plaza mínima: ID, código, institución/UGEL, cargo, fecha de publicación, fec
 cierre, estado y URL de fuente. Se listan VIGENTE con cierre mayor o igual al día
 actual en America/Lima. Registro cerrado/vencido no se elimina y el detalle público
 muestra su estado; registro no público devuelve 404. El código de la muestra se
-combina con institución para evitar duplicados. S2 amplía formato y catálogos.
+combina con institución para evitar duplicados. La ampliación de formatos y catálogos
+se especifica en un cambio posterior.
 
 Documento: identidad, título, URL, hash del contenido, versión y marca activa.
 Fragmento: documento/versión, página física desde 1, orden, texto y vector con
@@ -74,7 +75,7 @@ operación. Validar el tamaño del índice y recursos antes de extender la muest
 ### 3. Dos CLI de ingesta, sin rutas de administración públicas
 
 Juan proporciona importación mínima CSV con reporte y transacción. CSV permite
-probar temprano datos estructurados; Excel y cuadros completos se trabajan en S2.
+probar temprano datos estructurados; Excel y cuadros completos se especifican después.
 Henry proporciona CLI PDF con metadatos explícitos. Solo procesa archivos locales
 seleccionados, no descarga URLs arbitrarias ni supone credenciales de DREA.
 
@@ -145,7 +146,7 @@ sincronizan main después de cada dependencia. Nadie cambia contratos unilateral
 - [Conflicto de migrations/Compose/tasks] → un propietario del archivo, acuerdo de
   interfaz y PR pequeños; cada autor modifica solo su sección del checklist.
 - [Confundir recuperación con respuesta respaldada] → UI de S1 muestra fragmentos;
-  S2 mide recuperación y S3 incorpora generación, citas y abstención.
+  la evaluación de recuperación precede a generación, citas y abstención.
 
 ## Migration Plan
 
@@ -159,5 +160,5 @@ volúmenes como solución silenciosa. Cualquier rollback de datos exige respaldo
 
 - Fecha real de inicio y disponibilidad semanal: Elio/Jonathan completan al planificar.
 - Corpus autorizado y enlaces: Elio confirma antes de usar muestras institucionales.
-- Proveedor de generación y hosting del piloto: se resuelven para S3/S6; no bloquean
+- Proveedor de generación y hosting del piloto: se resuelven antes de usarlos; no bloquean
   el contrato ni el recorrido local de recuperación de S1.
