@@ -17,7 +17,15 @@ Henry y Williams pendiente; los consumidores pueden desarrollar contra esta base
 y proponer ajustes compatibles. No acredita aceptación del producto.
 
 - [x] 0.1 Versionar contrato OpenAPI y contrato público RAG, fixtures sintéticas CSV/PDF con páginas conocidas y servidor HTTP local de ejemplos. Evidencia: contrato validado, PDF comprobado y pruebas HTTP de filtros, citas, entradas inválidas y errores; sin importar fixtures desde producción.
-- [ ] 0.2 Reasignar a Elio la evaluación del RAG, separar construcción aislada de integración y actualizar guía, tareas y ramas remotas sin perder trabajo ajeno. Evidencia: documentos consistentes y ramas verificadas en el remoto.
+- [x] 0.2 Reasignar a Elio la evaluación del RAG, separar construcción aislada de integración y actualizar guía, tareas y ramas remotas sin perder trabajo ajeno. Evidencia: documentos consistentes y ramas verificadas en el remoto.
+
+Evidencia de la base: OpenAPI 3.1 validado con openapi-spec-validator 0.7.2;
+14 ejemplos de respuestas validados por JSON Schema; tres páginas/texto/hash del
+PDF comprobados con pypdf; respuestas HTTP de cinco endpoints conformes al schema;
+cuatro tests del mock pasan y OpenSpec valida en modo estricto. main y las cinco
+ramas de tareas se publicaron con la misma base mediante push atómico sin force.
+La rama anterior de documentación de Elio se conserva. Revisión humana del contrato
+y pruebas del producto siguen pendientes; solo este grupo está completado.
 
 ## 1. S1-01 — Elio: evaluación del RAG
 
