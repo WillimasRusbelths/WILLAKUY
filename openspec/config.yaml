@@ -1,32 +1,57 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  WILLAKUY MVP1 permite consultar plazas de trabajo y prácticas del piloto DREA.
+  El usuario confirmó que RAG pertenece al MVP1.
+  El equipo comparte el sprint; no hay sprints independientes por persona.
+  La capacidad de referencia es cinco integrantes con seis horas semanales cada uno,
+  incluyendo coordinación, pruebas, revisión y documentación; confirmar disponibilidad real.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Roles: Elio producto/requisitos; Juan Josué arquitectura/backend/datos;
+  Henry asistente/RAG/evaluación; Williams UX/Flutter; Jonathan infraestructura/CI/WhatsApp.
+  Todos prueban su trabajo. Cada cambio tiene responsable y revisor distinto del autor.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  Stack objetivo: Flutter, Python 3.12/FastAPI, PostgreSQL 16, LangGraph y Docker Compose.
+  RAG será un módulo integrado al backend. pgvector en el mismo PostgreSQL es la
+  decisión inicial propuesta para vectores; validar compatibilidad al implementar.
+  Los registros estructurados y su vigencia se consultan por SQL. RAG responde
+  sobre documentos oficiales seleccionados con citas de documento, página y fuente.
+  Corpus inicial acotado a PDFs con texto extraíble de convocatorias/prácticas;
+  Elio valida la muestra. OCR y acervo normativo general requieren cambio explícito.
+  Web permite demostrar pronto el flujo; Android, WhatsApp y caché mantienen la
+  prioridad Debería del DEDS y se revisa su prioridad sin eliminarlos silenciosamente.
+
+  Fuentes vigentes: docs/00-gestion/constitucion-mvp1.md,
+  docs/00-gestion/sprint-01.md y
+  docs/01-analisis-de-sistema/01-alcance-mvp1.md.
+  El DEDS v0.1 necesita actualizar su exclusión de RAG. La propuesta de la rama
+  feat/bootstrap-willakuy contiene otros roles y alcance; no fusionarla sin reconciliar.
+  main fue inspeccionado: solo tiene estructura y herramientas, sin aplicación ni CI.
+  Las rutas objetivo son tecnologia/backend, tecnologia/app, tecnologia/infra y
+  tecnologia/rag; no describir componentes propuestos como instalados o funcionales.
+
+rules:
+  proposal:
+    - Delimitar una entrega verificable e indicar capacidades nuevas o modificadas.
+    - Registrar supuestos y distinguir acuerdos del usuario de aprobaciones institucionales.
+  specs:
+    - Usar requisitos normativos y escenarios WHEN/THEN comprobables, incluidos fallos.
+    - Exigir procedencia y páginas de evidencia documental y vigencia SQL para plazas.
+    - Distinguir recuperación de fragmentos de generación de respuestas RAG.
+  design:
+    - Elegir una solución mínima dentro del monolito y explicar dependencias entre integrantes.
+    - Registrar contratos, procedencia de datos, límites, fallos y decisiones pendientes.
+  tasks:
+    - Indicar identificador, responsable, revisor, dependencia y evidencia por tarea.
+    - Separar tareas pequeñas de implementación, pruebas e integración; estimaciones son orientativas.
+    - Marcar completada únicamente una tarea cuyo comportamiento se haya verificado.
+
+operations:
+  apply:
+    guidance:
+      - Leer AGENTS.md y los artefactos del cambio antes de editar; coordinar archivos compartidos.
+      - Cada integrante implementa su sección asignada y registra evidencia de pruebas reales.
+      - No adelantar otros sprints ni incluir secretos, mocks de producción o resultados inventados.
+  archive:
+    guidance:
+      - Archivar tras integración, escenarios verificados y actualización de documentación.
