@@ -6,7 +6,8 @@ Base operativa preparada a partir del DEDS v0.1 y de las decisiones expresas del
 usuario: RAG pertenece al MVP1. Los roles se toman del DEDS.
 Esta base no acredita firma del equipo, aprobación del tutor o aprobación de DREA,
 ni reemplaza una constitución institucional que exista fuera del repositorio.
-Elio incorpora esa constitución y registra las diferencias antes del cierre de S1.
+La incorporación de esa constitución y reconciliación con Overleaf quedan
+pendientes para una tarea documental posterior, sin bloquear implementación.
 
 ## Producto y decisiones vigentes
 
@@ -24,7 +25,7 @@ Elio incorpora esa constitución y registra las diferencias antes del cierre de 
 
 | Integrante | Responsabilidad | Revisión y colaboración |
 |---|---|---|
-| Elio | Producto, requisitos, backlog, fuentes y coordinación DREA | Revisa aceptación y UX; Henry mantiene trazabilidad con su revisión |
+| Elio | Producto y requisitos; en S1 casos y evaluador RAG | Revisa aceptación y UX; Henry mantiene trazabilidad con su revisión |
 | Juan Josué | Arquitectura, backend, SQL, importación y contratos | Revisa integración técnica; Williams revisa contrato y Henry su backend |
 | Henry | Asistente, RAG, evaluación y coordinación de calidad | Juan revisa integración y código RAG; Henry respalda infraestructura |
 | Williams | UX y Flutter web/Android | Elio revisa UX; Juan revisa contratos y conexión con API |
@@ -74,7 +75,8 @@ Un cambio de alcance modifica el backlog y la capacidad, no solo el prompt del a
 | DEC-001 | Incluir RAG en MVP1 | Confirmación del usuario en este chat | Actualizar exclusiones y capítulos afectados del DEDS |
 | DEC-002 | Trabajar con un sprint compartido y tareas individuales | Organización acordada para el equipo | Fijar fechas y disponibilidad al iniciar S1 |
 | DEC-003 | Mantener roles del DEDS | Base de planificación actual | Revisión conjunta del equipo en S1 |
-| DEC-004 | Corpus inicial de PDFs con texto y pgvector en PostgreSQL | Propuesta técnica acotada | Elio valida corpus; Henry y Juan comprueban modelo y compatibilidad |
+| DEC-004 | Corpus inicial de PDFs con texto y pgvector en PostgreSQL | Propuesta técnica acotada | Validar corpus oficial antes del piloto; Henry/Juan comprueban modelo y compatibilidad |
+| DEC-005 | Elio desarrolla evaluación RAG; construcción paralela con contratos/fixtures | Solicitud del usuario | Revisión de consumidores del contrato; aceptación integrada con servicios reales |
 
 Los IDs son registros locales, no tickets creados en Jira. La rama anterior
 `feat/bootstrap-willakuy` se conserva como referencia histórica y no se fusiona

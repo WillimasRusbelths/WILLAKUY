@@ -26,7 +26,10 @@ usuario prevalecen sobre estos documentos.
   salvo petición explícita. Cada integrante trabaja en su clon y en una rama corta.
 - Comprueba rama, estado local y remoto antes de editar. Conserva cambios ajenos.
 - Cada tarea tiene responsable, revisor distinto y un criterio de aceptación.
-  Implementa solo la sección asignada; ante dependencias incompletas informa el bloqueo.
+  Implementa solo la sección asignada; empieza por construcción independiente.
+  Lee docs/api/openapi.yaml y rag-interface.md; dobles solo en tests y mock HTTP
+  solo en desarrollo. Informa bloqueos de integración sin detener tareas aisladas.
+  Elio mantiene tests/evaluation y casos; Henry mantiene el motor RAG.
 - Coordina contrato OpenAPI, Compose, migraciones y tareas OpenSpec. No renombres
   interfaces compartidas sin revisar con sus consumidores.
 - No hagas push directo a main, force-push, borrado de ramas ni merge sin autorización.

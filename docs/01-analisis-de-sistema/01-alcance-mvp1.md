@@ -4,8 +4,9 @@
 
 El DEDS Overleaf v0.1 define plazas, asistente, Flutter y operación. La decisión
 posterior del usuario incorpora RAG al MVP1.
-Elio actualiza la exclusión de RAG de §§1.2 y 10.3 y los requisitos, arquitectura,
-datos, evaluación y trazabilidad afectados. Este archivo registra la base del repo;
+Queda pendiente actualizar la exclusión de RAG de §§1.2 y 10.3 y los requisitos,
+arquitectura, datos, evaluación y trazabilidad afectados en Overleaf. Esa tarea
+documental posterior no bloquea el desarrollo técnico. Este archivo registra la base del repo;
 no afirma que el PDF adjunto ya fue modificado ni que DREA aprobó el cambio.
 
 ## Entregas obligatorias
@@ -26,8 +27,10 @@ sin una nueva decisión expresa de alcance.
 ## Primer corpus RAG propuesto
 
 PDFs oficiales con texto extraíble relativos a convocatorias y prácticas de las
-instituciones del piloto. Elio entrega una muestra autorizada con URL, título,
-fecha conocida y contexto. El primer sprint usa un PDF y un cuadro pequeños,
+instituciones del piloto. El equipo verifica autorización, URL, título, fecha y
+contexto antes de usar muestras institucionales. El repositorio incluye un PDF
+sintético con casos de evaluación para empezar sin esperar esa selección.
+El primer sprint usa un PDF y un cuadro pequeños,
 sin prometer cubrir todo el acervo. Las pruebas usan material sintético identificado
 o muestras cuya inclusión esté autorizada.
 
@@ -52,9 +55,10 @@ y explica que la generación no está disponible.
 ## Calidad y decisiones a cerrar
 
 Mantener los indicadores I1–I6 del DEDS para el asistente de plazas; no describirlos
-como una evaluación suficiente del RAG. Henry añade preguntas con evidencia esperada,
+como una evaluación suficiente del RAG. Elio prepara casos/evaluador con revisión
+de Henry; añaden preguntas con evidencia esperada,
 preguntas sin respuesta, versiones contradictorias y contenido malicioso incrustado.
-Medirá recuperación de la página esperada, respaldo de afirmaciones, citas correctas,
+Medirán recuperación de la página esperada, respaldo de afirmaciones, citas correctas,
 abstención, privacidad, costo y latencia. Las metas se fijan tras la línea base,
 antes de aceptar generación RAG.
 

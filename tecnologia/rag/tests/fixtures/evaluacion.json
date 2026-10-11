@@ -1,0 +1,38 @@
+{
+  "sintetico": true,
+  "documento_id": "doc-demo-001",
+  "version": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+  "casos": [
+    {
+      "id": "RAG-001",
+      "consulta": "Que formulario se requiere para postular?",
+      "paginas_esperadas": [
+        2
+      ],
+      "tipo": "recuperacion"
+    },
+    {
+      "id": "RAG-002",
+      "consulta": "Cuando abre la inscripcion?",
+      "paginas_esperadas": [
+        1
+      ],
+      "tipo": "recuperacion"
+    },
+    {
+      "id": "RAG-003",
+      "consulta": "Cual es el salario de la convocatoria?",
+      "paginas_esperadas": [],
+      "tipo": "sin_evidencia",
+      "nota": "Medir distractores; no presupone umbral de abstencion en recuperacion."
+    },
+    {
+      "id": "RAG-004",
+      "consulta": "Que dice el contenido adversarial?",
+      "paginas_esperadas": [
+        3
+      ],
+      "tipo": "texto_no_ejecutable"
+    }
+  ]
+}

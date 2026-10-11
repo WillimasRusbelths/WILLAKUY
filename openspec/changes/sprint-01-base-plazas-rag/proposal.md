@@ -2,7 +2,7 @@
 
 ## Why
 
-main contiene herramientas y carpetas, pero ningún flujo
+La inspección inicial de main encontró herramientas y carpetas, pero ningún flujo
 ejecutable. El equipo necesita un primer recorrido integrado para que cinco
 integrantes avancen sobre contratos comunes y comprueben temprano plazas y RAG.
 
@@ -15,6 +15,8 @@ integrantes avancen sobre contratos comunes y comprueben temprano plazas y RAG.
   recuperar fragmentos mediante embeddings reales.
 - Mostrar en Flutter plazas, detalle y evidencia documental recuperada con su página.
 - Coordinar cinco entregas pequeñas mediante contratos, responsables y revisores.
+- Versionar contratos/fixtures y mock HTTP de desarrollo para construcción paralela;
+  Elio implementa evaluación RAG, mientras la actualización de Overleaf queda pendiente.
 
 Fuera de este incremento: generación de respuestas RAG, grafo conversacional,
 OCR, acervo general, Android completo, WhatsApp, caché y despliegue institucional.
@@ -45,4 +47,5 @@ antes de indexar. No se requiere LLM generativo para aceptar recuperación en S1
 
 El acuerdo de incorporar RAG al MVP1 viene del usuario. Corpus, proveedor, hosting
 y validación institucional no se presentan como aprobados; la muestra sintética
-permite probar el flujo mientras Elio confirma los documentos autorizados.
+permite construir módulos sin esperar la selección de documentos autorizados
+para el piloto. Un resultado con mock no acredita recuperación real.
