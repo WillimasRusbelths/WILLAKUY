@@ -33,9 +33,28 @@ Rama: `test/s1-evaluacion-rag`. Revisor: Henry. Referencia: recuperacion-documen
 y docs/api/rag-interface.md. Elio modifica evaluación, no el motor de Henry.
 
 - [ ] 1.1 Ampliar fixtures/evaluacion.json con preguntas, página y evidencia esperadas verificadas en el PDF compartido; distinguir casos recuperables, sin evidencia y texto adversarial. Dependencia: 0.1, sin esperar el motor RAG ni muestras oficiales. Evidencia: referencias comprobables y revisión de Henry. Estimación: 60 min.
-- [ ] 1.2 Crear evaluador en tecnologia/rag/tests/evaluation que recibe un proveedor buscar según rag-interface.md, calcula acierto de página/documento en top-5 y detecta citas incompletas o incompatibles. Dependencia: 0.1 y casos 1.1. Evidencia: tests del evaluador con doble que cubren acierto, fallo y versión/página/URL incorrectas; no confundirlos con métricas del RAG real. Estimación: 90 min.
-- [ ] 1.3 Añadir comando y formato de reporte reproducible con casos/resultados, versión de corpus/modelo y métricas; comprobar corpus vacío y preguntas sin evidencia sin inventar umbral de abstención. Dependencia: 1.2. Evidencia: comandos ejecutados con doble claramente etiquetado; el comando admite proveedor real sin cambiar casos ni evaluador. Estimación: 45 min.
+- [x] 1.2 Crear evaluador en tecnologia/rag/tests/evaluation que recibe un proveedor buscar según rag-interface.md, calcula acierto de página/documento en top-5 y detecta citas incompletas o incompatibles. Dependencia: 0.1 y casos 1.1. Evidencia: tests del evaluador con doble que cubren acierto, fallo y versión/página/URL incorrectas; no confundirlos con métricas del RAG real. Estimación: 90 min.
+- [x] 1.3 Añadir comando y formato de reporte reproducible con casos/resultados, versión de corpus/modelo y métricas; comprobar corpus vacío y preguntas sin evidencia sin inventar umbral de abstención. Dependencia: 1.2. Evidencia: comandos ejecutados con doble claramente etiquetado; el comando admite proveedor real sin cambiar casos ni evaluador. Estimación: 45 min.
 - [ ] 1.4 Ejecutar el mismo evaluador contra el paquete/DB/modelo reales de Henry y adjuntar reporte; revisar el recorrido de Williams. Dependencia solo para aceptación: 4.3/4.4 y 5.2/5.3. Evidencia: métricas reales separadas de tests del evaluador; incidencias verificables y revisión de Henry. Estimación: 45 min.
+
+### Evidencia de S1-01 (entrega independiente de Elio)
+
+- 1.1: implementación lista: 18 casos (12 recuperables, 3 sin evidencia y 3
+  adversariales), con páginas y pasajes comprobados contra el PDF y su SHA-256.
+  **La casilla sigue pendiente porque falta la revisión de Henry.**
+- 1.2: evaluador asíncrono y pruebas en `tecnologia/rag/tests/evaluation/`;
+  30 tests pasan, incluidos acierto/fallo, citas incompletas, documento/versión/
+  página/URL incorrectos, corpus vacío, indisponibilidad, timeout y CLI.
+- 1.3: comandos y formato en `tecnologia/rag/tests/evaluation/README.md`;
+  reportes JSON/Markdown en `evaluation/reports/`: referencia (salida 0), vacío
+  (salida 0) y fallos sembrados (salida 1 esperada). Son **dobles de prueba**,
+  no métricas reales de Henry. El proveedor real se inyecta como factoría importable.
+- 1.4: pendiente: `feat/s1-rag-pdf` continúa en la base `60932b4`, sin paquete,
+  DB ni modelo reales. Revisión estática del cliente de Williams y guion integrado
+  en `evaluation/integracion-pendiente.md`; no se atribuye ejecución Flutter real.
+- Registro de comandos/limitaciones en `evaluation/reports/verificacion.md`.
+  Solo 1.2/1.3 tienen comportamiento independiente verificado; el PR, la revisión
+  humana y la aceptación integrada siguen pendientes. No se cierra S1-01 ni S1.
 
 ## 2. S1-03 — Juan Josué: contratos, backend y datos
 

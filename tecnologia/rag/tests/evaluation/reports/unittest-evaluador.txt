@@ -1,0 +1,35 @@
+test_acierto_y_denominadores_sin_incluir_preguntas_sin_evidencia (test_evaluation.EvaluatorTests.test_acierto_y_denominadores_sin_incluir_preguntas_sin_evidencia) ... ok
+test_adversarial_preservado_como_datos (test_evaluation.EvaluatorTests.test_adversarial_preservado_como_datos) ... ok
+test_cambio_solo_espacios_permitido (test_evaluation.EvaluatorTests.test_cambio_solo_espacios_permitido) ... ok
+test_citas_incompletas_detectan_todos_los_campos (test_evaluation.EvaluatorTests.test_citas_incompletas_detectan_todos_los_campos) ... ok
+test_corpus_cargado_sin_resultados_es_fallo_recuperacion (test_evaluation.EvaluatorTests.test_corpus_cargado_sin_resultados_es_fallo_recuperacion) ... ok
+test_corpus_vacio_detecta_resultado_ficticio (test_evaluation.EvaluatorTests.test_corpus_vacio_detecta_resultado_ficticio) ... ok
+test_corpus_vacio_no_se_presenta_como_acierto_de_recuperacion (test_evaluation.EvaluatorTests.test_corpus_vacio_no_se_presenta_como_acierto_de_recuperacion) ... ok
+test_duplicados_identificados (test_evaluation.EvaluatorTests.test_duplicados_identificados) ... ok
+test_evidencia_en_quinta_posicion (test_evaluation.EvaluatorTests.test_evidencia_en_quinta_posicion) ... ok
+test_indisponibilidad_no_equivale_a_lista_vacia_ni_filtra_secretos (test_evaluation.EvaluatorTests.test_indisponibilidad_no_equivale_a_lista_vacia_ni_filtra_secretos) ... ok
+test_interfaz_envia_consulta_literal_y_limite_cinco (test_evaluation.EvaluatorTests.test_interfaz_envia_consulta_literal_y_limite_cinco) ... ok
+test_no_contar_sexto_y_reportar_exceso (test_evaluation.EvaluatorTests.test_no_contar_sexto_y_reportar_exceso) ... ok
+test_numero_pagina_invalido_y_booleano (test_evaluation.EvaluatorTests.test_numero_pagina_invalido_y_booleano) ... ok
+test_orden_descendente_exigido (test_evaluation.EvaluatorTests.test_orden_descendente_exigido) ... ok
+test_pagina_correcta_sin_pasaje_no_acredita_evidencia (test_evaluation.EvaluatorTests.test_pagina_correcta_sin_pasaje_no_acredita_evidencia) ... ok
+test_pagina_existente_pero_texto_de_otra_pagina (test_evaluation.EvaluatorTests.test_pagina_existente_pero_texto_de_otra_pagina) ... ok
+test_pagina_irrelevante_es_cita_valida_pero_falla_recuperacion (test_evaluation.EvaluatorTests.test_pagina_irrelevante_es_cita_valida_pero_falla_recuperacion) ... ok
+test_respuesta_no_lista_y_items_malformados (test_evaluation.EvaluatorTests.test_respuesta_no_lista_y_items_malformados) ... ok
+test_scores_invalidos_y_score_negativo_valido (test_evaluation.EvaluatorTests.test_scores_invalidos_y_score_negativo_valido) ... ok
+test_sin_evidencia_admite_distractores_validos_o_vacio (test_evaluation.EvaluatorTests.test_sin_evidencia_admite_distractores_validos_o_vacio) ... ok
+test_texto_inventado_y_negacion_no_se_normalizan (test_evaluation.EvaluatorTests.test_texto_inventado_y_negacion_no_se_normalizan) ... ok
+test_timeout_es_error_y_continua_casos (test_evaluation.EvaluatorTests.test_timeout_es_error_y_continua_casos) ... ok
+test_version_documento_titulo_url_incompatibles (test_evaluation.EvaluatorTests.test_version_documento_titulo_url_incompatibles) ... ok
+test_cli_importacion_fallida_no_genera_reporte_exitoso (test_evaluation.FixtureAndCliTests.test_cli_importacion_fallida_no_genera_reporte_exitoso) ... ok
+test_cli_no_disfraza_doble_como_real (test_evaluation.FixtureAndCliTests.test_cli_no_disfraza_doble_como_real) ... ok
+test_cli_reportes_y_codigos_de_salida (test_evaluation.FixtureAndCliTests.test_cli_reportes_y_codigos_de_salida) ... ok
+test_fixtures_corruptas_rechazadas (test_evaluation.FixtureAndCliTests.test_fixtures_corruptas_rechazadas) ... ok
+test_pdf_hash_paginas_y_evidencias_verificados (test_evaluation.FixtureAndCliTests.test_pdf_hash_paginas_y_evidencias_verificados) ... ok
+test_real_exige_versiones_y_modelo (test_evaluation.FixtureAndCliTests.test_real_exige_versiones_y_modelo) ... ok
+test_serializacion_reporte_no_omite_nan_y_objetos_invalidos (test_evaluation.FixtureAndCliTests.test_serializacion_reporte_no_omite_nan_y_objetos_invalidos) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 3.125s
+
+OK
