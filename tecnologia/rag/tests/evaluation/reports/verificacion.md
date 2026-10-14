@@ -13,13 +13,17 @@ Revisión humana de Henry: pendiente. No son resultados institucionales.
 | CLI con `doubles:vacio`, `--modo doble --corpus-estado vacio` | 18 consultas vacías correctas; salida 0; `doble-vacio.json/.md` |
 | CLI con `doubles:fallos`, `--modo doble` | 16 casos con incidencias detectadas; salida 1 esperada; `doble-fallos.json/.md` |
 | Búsqueda local del paquete `willakuy_rag` mediante `importlib.util.find_spec` | No instalado (`None`); rama de Henry sin implementación en el commit revisado |
-| `openspec validate --all --strict --no-interactive` | No ejecutable: `openspec: command not found` (127); no se declara validación OpenSpec aprobada |
+| `npm exec --yes --package @fission-ai/openspec@1.14.1 -- openspec validate --all --strict --no-interactive` | OpenSpec 1.14.1: 1 aprobado, 0 fallidos, salida 0; detalle en [openspec-validacion.md](openspec-validacion.md) |
 | Flutter del cliente Williams | No reejecutado; ejecutable no disponible. Se realizó revisión estática de archivos del commit `5ecd7f9` |
 
 Los comandos completos del evaluador están en el README y en
 `comando_argumentos` de cada JSON. Los porcentajes del doble oracular verifican
 cálculo y detección de errores; no acreditan calidad del buscador real.
 
-Antes de integrar, el equipo ejecuta OpenSpec 1.14.1, las pruebas del evaluador
-y las comprobaciones que correspondan al entorno integrado. CI remota no se
-presenta como ejecutada por estas comprobaciones locales.
+Actualización del 14/10/2026: se instaló y ejecutó OpenSpec 1.14.1 mediante npm,
+resolviendo la falta de CLI observada en la primera ejecución. La validación estricta
+pasó; no se modificó el motor RAG ni se sustituyó la revisión de Henry.
+
+Antes de integrar, el equipo reproduce las pruebas del evaluador y las comprobaciones
+que correspondan al entorno integrado. CI remota no se presenta como ejecutada
+por estas comprobaciones locales.

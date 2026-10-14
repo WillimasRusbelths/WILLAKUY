@@ -39,7 +39,8 @@ y docs/api/rag-interface.md. Elio modifica evaluación, no el motor de Henry.
 
 ### Entrega realizada por Elio
 
-**Código y documentación publicados:** [PR #3 — evaluación de recuperación y citas](https://github.com/WillimasRusbelths/WILLAKUY/pull/3), en borrador para revisión de Henry.  
+**Código y documentación publicados:** [PR #3 — evaluación de recuperación y citas](https://github.com/WillimasRusbelths/WILLAKUY/pull/3), en borrador para revisión de Henry.
+
 **Rama de trabajo:** `test/s1-evaluacion-rag`. **Commit de la entrega:** `038cf749ae9b797a75b9aedd50d9b213f49f96f7`.
 
 Esta sección de `main` registra y enlaza la entrega. El código sigue en la rama del
@@ -80,7 +81,7 @@ sin evidencia, sin inventar un umbral de abstención.
 | Reporte del doble de referencia | [Resumen Markdown](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-referencia.md) · [JSON completo](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-referencia.json) |
 | Reporte del doble de corpus vacío | [Resumen Markdown](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-vacio.md) · [JSON completo](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-vacio.json) |
 | Reporte con errores sembrados | [Resumen Markdown](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-fallos.md) · [JSON completo](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-fallos.json) |
-| Comprobaciones y limitaciones | [Registro de verificación](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/verificacion.md) |
+| Comprobaciones y limitaciones | [Registro de verificación](https://github.com/WillimasRusbelths/WILLAKUY/blob/test/s1-evaluacion-rag/tecnologia/rag/tests/evaluation/reports/verificacion.md) |
 | Metadatos que deberá completar el proveedor real | [metadata.real.example.json](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/metadata.real.example.json) |
 
 **Resultados ejecutados:** 30 pruebas propias y 4 pruebas existentes del mock aprobadas.
@@ -98,9 +99,15 @@ En la entrega se comprobó que `feat/s1-rag-pdf` seguía en `60932b4`, sin paque
 DB ni modelo RAG reales. Por eso no se ejecutó ni se atribuye un reporte real;
 la casilla 1.4 permanece abierta hasta disponer de 4.3/4.4 y la integración del cliente.
 
-**Pendientes:** revisión de Henry; ejecución con paquete/DB/modelo reales; recorrido
-integrado de Williams; validación OpenSpec (CLI no disponible en el entorno utilizado);
-revisión e integración del PR. No se declara terminado S1-01, el sprint ni RAG generativo.
+**Validación adicional completada (14/10/2026):** OpenSpec 1.14.1 validó el cambio
+en modo estricto: **1 aprobado, 0 fallidos**, salida 0.
+[Ver comando y evidencia de OpenSpec](https://github.com/WillimasRusbelths/WILLAKUY/blob/test/s1-evaluacion-rag/tecnologia/rag/tests/evaluation/reports/openspec-validacion.md).
+La falta de la herramienta quedó resuelta; esta validación comprueba los artefactos
+OpenSpec y no sustituye la integración con DB/modelo reales.
+
+**Pendientes externos a la construcción del evaluador:** revisión de Henry;
+ejecución con paquete/DB/modelo reales; recorrido integrado de Williams; revisión
+e integración del PR. No se declara terminado S1-01, el sprint ni RAG generativo.
 
 ## 2. S1-03 — Juan Josué: contratos, backend y datos
 
