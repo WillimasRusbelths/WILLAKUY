@@ -37,24 +37,70 @@ y docs/api/rag-interface.md. Elio modifica evaluación, no el motor de Henry.
 - [x] 1.3 Añadir comando y formato de reporte reproducible con casos/resultados, versión de corpus/modelo y métricas; comprobar corpus vacío y preguntas sin evidencia sin inventar umbral de abstención. Dependencia: 1.2. Evidencia: comandos ejecutados con doble claramente etiquetado; el comando admite proveedor real sin cambiar casos ni evaluador. Estimación: 45 min.
 - [ ] 1.4 Ejecutar el mismo evaluador contra el paquete/DB/modelo reales de Henry y adjuntar reporte; revisar el recorrido de Williams. Dependencia solo para aceptación: 4.3/4.4 y 5.2/5.3. Evidencia: métricas reales separadas de tests del evaluador; incidencias verificables y revisión de Henry. Estimación: 45 min.
 
-### Evidencia de S1-01 (entrega independiente de Elio)
+### Entrega realizada por Elio
 
-- 1.1: implementación lista: 18 casos (12 recuperables, 3 sin evidencia y 3
-  adversariales), con páginas y pasajes comprobados contra el PDF y su SHA-256.
-  **La casilla sigue pendiente porque falta la revisión de Henry.**
-- 1.2: evaluador asíncrono y pruebas en `tecnologia/rag/tests/evaluation/`;
-  30 tests pasan, incluidos acierto/fallo, citas incompletas, documento/versión/
-  página/URL incorrectos, corpus vacío, indisponibilidad, timeout y CLI.
-- 1.3: comandos y formato en `tecnologia/rag/tests/evaluation/README.md`;
-  reportes JSON/Markdown en `evaluation/reports/`: referencia (salida 0), vacío
-  (salida 0) y fallos sembrados (salida 1 esperada). Son **dobles de prueba**,
-  no métricas reales de Henry. El proveedor real se inyecta como factoría importable.
-- 1.4: pendiente: `feat/s1-rag-pdf` continúa en la base `60932b4`, sin paquete,
-  DB ni modelo reales. Revisión estática del cliente de Williams y guion integrado
-  en `evaluation/integracion-pendiente.md`; no se atribuye ejecución Flutter real.
-- Registro de comandos/limitaciones en `evaluation/reports/verificacion.md`.
-  Solo 1.2/1.3 tienen comportamiento independiente verificado; el PR, la revisión
-  humana y la aceptación integrada siguen pendientes. No se cierra S1-01 ni S1.
+**Código y documentación publicados:** [PR #3 — evaluación de recuperación y citas](https://github.com/WillimasRusbelths/WILLAKUY/pull/3), en borrador para revisión de Henry.  
+**Rama de trabajo:** `test/s1-evaluacion-rag`. **Commit de la entrega:** `038cf749ae9b797a75b9aedd50d9b213f49f96f7`.
+
+Esta sección de `main` registra y enlaza la entrega. El código sigue en la rama del
+PR hasta su revisión e integración; las casillas 1.2/1.3 indican construcción
+independiente verificada, no aceptación del sistema integrado.
+
+#### 1.1 — Casos y evidencias del PDF
+
+Se ampliaron a **18 casos**: 12 recuperables, 3 sin evidencia y 3 de texto adversarial.
+Cada caso recuperable incluye pregunta, página y pasaje esperado. Se verificaron
+las tres páginas del PDF sintético compartido y su SHA-256:
+`504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110`.
+
+Archivo: [evaluacion.json — los 18 casos](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/fixtures/evaluacion.json).
+**Implementación lista; revisión de Henry pendiente**, por eso 1.1 conserva su casilla abierta.
+
+#### 1.2 — Evaluador implementado y probado
+
+Recibe un proveedor asíncrono `buscar(consulta, limite=5)` según el contrato público.
+Mide acierto de documento, página y evidencia en top-5. Comprueba campos de cita,
+identidad documental, versión, página, URL y texto; detecta citas incompletas,
+texto inventado, duplicados, resultados fuera de orden y errores del proveedor.
+
+- [Código del evaluador — core.py](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/core.py).
+- [Pruebas del evaluador — test_evaluation.py](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/test_evaluation.py).
+- [Salida de las 30 pruebas aprobadas](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/unittest-evaluador.txt).
+
+#### 1.3 — Comando, reportes y reproducción
+
+Se añadió una CLI con proveedor inyectable, versiones de corpus/modelo y reportes
+JSON/Markdown por caso. Comprueba corpus vacío y registra distractores en preguntas
+sin evidencia, sin inventar un umbral de abstención.
+
+| Entregable | Acceso |
+|---|---|
+| Instalación, comandos y explicación de métricas | [README de evaluación](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/README.md) |
+| Comando ejecutable | [__main__.py](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/__main__.py) |
+| Reporte del doble de referencia | [Resumen Markdown](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-referencia.md) · [JSON completo](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-referencia.json) |
+| Reporte del doble de corpus vacío | [Resumen Markdown](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-vacio.md) · [JSON completo](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-vacio.json) |
+| Reporte con errores sembrados | [Resumen Markdown](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-fallos.md) · [JSON completo](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/doble-fallos.json) |
+| Comprobaciones y limitaciones | [Registro de verificación](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/reports/verificacion.md) |
+| Metadatos que deberá completar el proveedor real | [metadata.real.example.json](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/metadata.real.example.json) |
+
+**Resultados ejecutados:** 30 pruebas propias y 4 pruebas existentes del mock aprobadas.
+El doble de referencia obtuvo 15/15 aciertos de página/evidencia y 18/18 citas válidas;
+el corpus vacío devolvió 18/18 consultas vacías; el doble con fallos detectó 16 casos
+con incidencias y terminó con salida 1, como correspondía.
+
+**Son pruebas del evaluador con dobles, no métricas del RAG real.** Para ejecutar
+el código, usar la rama `test/s1-evaluacion-rag` y seguir su README.
+
+#### 1.4 — Integración real y revisión del recorrido
+
+Se preparó una [revisión estática del cliente de Williams y un guion de aceptación](https://github.com/WillimasRusbelths/WILLAKUY/blob/038cf749ae9b797a75b9aedd50d9b213f49f96f7/tecnologia/rag/tests/evaluation/integracion-pendiente.md).
+En la entrega se comprobó que `feat/s1-rag-pdf` seguía en `60932b4`, sin paquete,
+DB ni modelo RAG reales. Por eso no se ejecutó ni se atribuye un reporte real;
+la casilla 1.4 permanece abierta hasta disponer de 4.3/4.4 y la integración del cliente.
+
+**Pendientes:** revisión de Henry; ejecución con paquete/DB/modelo reales; recorrido
+integrado de Williams; validación OpenSpec (CLI no disponible en el entorno utilizado);
+revisión e integración del PR. No se declara terminado S1-01, el sprint ni RAG generativo.
 
 ## 2. S1-03 — Juan Josué: contratos, backend y datos
 
