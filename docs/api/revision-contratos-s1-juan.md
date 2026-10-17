@@ -1,15 +1,17 @@
 # Revisión de contratos S1 — Juan Josué
 
 Fecha: 2026-10-12. Rama: `feat/s1-api-plazas`.
-Estado: revisión técnica preparada; revisión de Williams y Henry pendiente.
-Este documento no acredita aprobación del equipo ni implementación del backend.
+Estado: conformidad de Williams comunicada por Juan en el chat;
+revisión de Henry pendiente. Implementación independiente del backend disponible
+en esta rama; aceptación integrada todavía pendiente.
 
 ## Objetivo y fuentes
 
 Preparar el punto 2 del trabajo individual de Juan: revisar entradas, respuestas,
 errores y dependencias antes de construir el backend. Corresponde a la parte
 documental de 2.1 en `openspec/changes/sprint-01-base-plazas-rag/tasks.md`.
-La tarea también exige implementación y tests de contrato, todavía pendientes.
+La tarea también exige implementación y tests de contrato; su avance posterior
+se registra al final de este documento.
 
 Fuentes operativas: `openapi.yaml`, `rag-interface.md`, constitución técnica,
 alcance y propuesta/diseño/specs/tareas de `sprint-01-base-plazas-rag`.
@@ -28,8 +30,8 @@ La presencia del contrato no significa que la API objetivo ya esté disponible.
 
 | Operación | Entrada | Respuesta correcta | Errores documentados |
 |---|---|---|---|
-| `/salud` | Sin parámetros definidos | 200, `{estado: disponible}`, tras consultar DB | 503 |
-| `/catalogos` | Sin parámetros definidos | 200, `{ugels: [...]}` | 503 |
+| `/salud` | Sin parámetros definidos | 200, `{estado: disponible}`, tras consultar DB | 422 por repetidos, 503 |
+| `/catalogos` | Sin parámetros definidos | 200, `{ugels: [...]}` | 422 por repetidos, 503 |
 | `/plazas` | `ugel` opcional; `pagina` entero >=1, defecto 1 | 200, `{total, pagina, tamano: 20, plazas}` | 422, 503 |
 | `/plazas/{id}` | ID de tipo string no vacío | 200, objeto `Plaza` | 404, 422, 503 |
 | `/documentos/buscar` | `q` obligatorio, 1–500 caracteres con al menos uno no blanco; `limite` entero 1–5, defecto 5 | 200, `{consulta, resultados}` | 422, 503 |
@@ -96,7 +98,8 @@ Dobles inyectados solo en tests; aceptación con paquete/DB/modelo reales.
 
 ## Diferencias y aclaraciones pendientes
 
-Las siguientes opciones son propuestas para revisión, no decisiones aprobadas.
+Registro de propuestas de la revisión inicial. Su aplicación tras la conformidad
+comunicada por Juan y los acuerdos de integración aún pendientes figuran al final.
 
 | Tema | Diferencia o vacío | Propuesta para S1 | Revisores |
 |---|---|---|---|
@@ -139,7 +142,7 @@ Estos son criterios pendientes, no pruebas ya ejecutadas:
 9. Respuestas conformes a OpenAPI, incluidos errores uniformes, campos
    obligatorios y ausencia de `publica` en HTTP.
 
-## Evidencia de esta revisión y siguiente paso
+## Evidencia de la revisión inicial
 
 - Inspección de OpenAPI, interfaz interna, diseño/specs/tareas, mock y fixtures.
 - Parseo YAML con claves únicas: sin errores, cinco rutas y 16 referencias
@@ -154,9 +157,36 @@ Estos son criterios pendientes, no pruebas ya ejecutadas:
   1.14.1. Reconciliar versión con Jonathan; esta ejecución no acredita usar 1.14.1.
 - No se ejecutaron tests del backend: el módulo aún no tiene implementación.
 
-Williams revisa HTTP y las decisiones que afectan Flutter; Henry revisa
-interfaz interna, metadatos, errores y migraciones. Registrar sus observaciones
-y decisiones con evidencia real cuando lleguen. No se contactó a compañeros.
-La casilla 2.1 permanece pendiente hasta cumplir revisión e implementación/tests.
-El siguiente trabajo independiente es diseñar la base mínima del backend usando
-el contrato actual; evitar cambios incompatibles hasta revisar con consumidores.
+## Implementación tras conformidad de Williams
+
+Juan informó: «Williams me dijo que está bien y que lo implemente». Se registra
+como conformidad comunicada por Juan, sin atribuir una revisión directa a este
+agente ni aprobación de Henry. No se enviaron mensajes a compañeros.
+
+Se implementaron los cinco endpoints en `tecnologia/backend/`, modelos públicos,
+validación/errores uniformes, importación CSV, consultas SQL y migración de plazas.
+Ver `tecnologia/backend/README.md` y
+`docs/02-arquitectura-software/backend-s1.md` para comandos y diseño.
+
+Aplicación de las aclaraciones al backend:
+
+- Orden por publicación descendente e ID; página sin filas conserva total.
+- UGEL vacía se trata como filtro literal; parámetros desconocidos únicos se
+  ignoran, preservando el comportamiento del mock sin añadir filtros.
+- Parámetros repetidos se rechazan en las cinco rutas. OpenAPI documenta ahora
+  422 también en salud/catalogos, completando su regla global preexistente.
+  No se modificó el mock compartido; Jonathan debe revisar esa diferencia.
+- `q` se valida sin reemplazar el texto de `consulta`; el motor administra su
+  normalización interna. Salida RAG inválida se trata como servicio indisponible
+  (503), sin completar metadatos ni devolver vacío como éxito.
+- Se mantiene identidad compuesta, fecha de cierre obligatoria y detalle público
+  histórico de S1. Estas reglas ya estaban en el contrato operativo.
+
+El adaptador recibe un proveedor inyectable y se prueba con dobles solo en tests.
+Su fábrica real se configura con `WILLAKUY_RAG_FACTORY` y debe acordarse con Henry,
+al igual que la gestión de recursos y las migraciones documentales. Este mecanismo
+no cambia su interfaz `buscar` ni crea un módulo RAG sustituto.
+
+Las comprobaciones finales y sus límites se registran en
+`docs/00-gestion/evidencia-backend-s1-juan.md`. Las casillas 2.1/2.2/2.4 siguen
+pendientes de revisión de Henry e integración; no se declara recuperación real.
