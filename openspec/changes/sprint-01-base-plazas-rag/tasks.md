@@ -132,10 +132,18 @@ Rama: `chore/s1-entorno-ci`. Revisor: Juan. Referencia: desarrollo-reproducible.
 
 Rama: `feat/s1-rag-pdf`. Revisor: Juan. Referencia: recuperacion-documental.
 
-- [ ] 4.1 Crear paquete willakuy_rag instalable y CLI de PDF con extracción por página, chunks y metadatos; respetar rag-interface.md e incluir tests de archivo inválido/sin texto y numeración de páginas. Dependencia: 0.1, no Elio ni backend; usar PDF sintético compartido. Evidencia: texto/página coinciden con PDF y no se simula OCR; guía de uso del módulo. Estimación: 60 min.
+- [x] 4.1 Crear paquete willakuy_rag instalable y CLI de PDF con extracción por página, chunks y metadatos; respetar rag-interface.md e incluir tests de archivo inválido/sin texto y numeración de páginas. Dependencia: 0.1, no Elio ni backend; usar PDF sintético compartido. Evidencia: texto/página coinciden con PDF y no se simula OCR; guía de uso del módulo. Estimación: 60 min.
 - [ ] 4.2 Verificar y fijar un modelo CPU multilingüe real, su revisión/dimensión y normalización; generar embeddings y registrar configuración con dependencias bloqueadas. Dependencia: 4.1. Evidencia: instalación/ejecución reproducible, vectores reales y prueba de incompatibilidad de modelo/dimensión. Estimación: 60 min.
 - [ ] 4.3 Implementar persistencia y recuperación hasta cinco resultados conforme a rag-interface.md; Henry entrega esquema/migraciones RAG en archivos propios coordinados con Juan y tests de reingesta/corpus vacío/fallo de embeddings. Construcción del repositorio aislada de FastAPI; integración requiere 4.2, Alembic 2.2 y DB 3.1. Evidencia: hash no duplica, resultados conservan documento/página/URL y paquete consumible por API. Estimación: 60 min.
 - [ ] 4.4 Ejecutar una prueba funcional con modelo y DB reales que encuentre la página esperada; comprobar texto malicioso como datos y documentar límites frente a generación RAG. Dependencia: 4.3. Evidencia: comandos/resultados del test y casos negativos, sin sustituirlo por un mock; facilitar ejecución de CI a Jonathan. Estimación: 60 min.
+
+Evidencia de Henry: `docs/00-gestion/entrega-henry-s1.md`. Paquete y CLI comprobados;
+35 pruebas unitarias y 8 con PostgreSQL 16/pgvector aprobadas. Migración RAG
+comprobada junto con la de Juan en archivos temporales, sin fusionar su rama.
+4.2–4.4 permanecen pendientes: red cloud bloquea la descarga E5 (CONNECT 403);
+dos pruebas de aceptación real fallan por ausencia del manifiesto. Las pruebas
+de persistencia usan vectores controlados solo en tests y no acreditan E5 real.
+La revisión de Juan y la integración por PR siguen pendientes.
 
 ## 5. S1-05 — Williams: cliente web mínimo
 
