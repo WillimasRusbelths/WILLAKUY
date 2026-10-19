@@ -1,5 +1,9 @@
 # Entrega de Williams — cliente Flutter S1
 
+> Registro histórico de la entrega independiente. El estado integrado, revisiones
+> y resultados definitivos están en [el cierre de S1](../00-gestion/cierre-s1.md).
+> Para ejecutar el proyecto usa [la guía vigente](../00-gestion/arranque-s1.md).
+
 Rama: `feat/s1-flutter-consulta`. Cambio: `sprint-01-base-plazas-rag`, grupo 5.
 Revisión pendiente: Elio para UX; Juan para contrato e integración.
 

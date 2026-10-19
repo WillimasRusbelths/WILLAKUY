@@ -1,5 +1,9 @@
 # Revisión de contratos S1 — Juan Josué
 
+> Registro histórico de la entrega independiente. El estado integrado, revisiones
+> y resultados definitivos están en [el cierre de S1](../00-gestion/cierre-s1.md).
+> Para ejecutar el proyecto usa [la guía vigente](../00-gestion/arranque-s1.md).
+
 Fecha: 2026-10-12. Rama: `feat/s1-api-plazas`.
 Estado: conformidad de Williams comunicada por Juan en el chat;
 revisión de Henry pendiente. Implementación independiente del backend disponible

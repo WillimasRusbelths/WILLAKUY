@@ -1,0 +1,84 @@
+{
+  "modo": "real",
+  "codigo_revision": "e9faf114896aed0f11fd196ef49a32c09bcb7268",
+  "working_tree_dirty": false,
+  "csv": {
+    "simulacion": false,
+    "aceptadas": 4,
+    "existentes": 0,
+    "rechazadas": 1,
+    "filas": [
+      {
+        "fila": 2,
+        "resultado": "aceptada",
+        "id": "demo-001"
+      },
+      {
+        "fila": 3,
+        "resultado": "aceptada",
+        "id": "demo-002"
+      },
+      {
+        "fila": 4,
+        "resultado": "aceptada",
+        "id": "demo-vencida"
+      },
+      {
+        "fila": 5,
+        "resultado": "aceptada",
+        "id": "demo-privada"
+      },
+      {
+        "fila": 6,
+        "resultado": "rechazada",
+        "motivo": "Campos invalidos: fuente_url"
+      }
+    ]
+  },
+  "checks": [
+    "evaluador_real_cargado",
+    "evaluador_real_vacio",
+    "pdf_invalido_rechazado",
+    "salud_sql_200",
+    "filtro_plaza",
+    "privada_404",
+    "filtro_vacio",
+    "consulta_invalida_422",
+    "db_caida_503_y_recuperacion_200",
+    "browser_caida_y_reintento"
+  ],
+  "ingesta_pdf": {
+    "documento_id": "doc-demo-001",
+    "version": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+    "paginas": 3,
+    "estado": "indexado",
+    "fragmentos": 3
+  },
+  "browser_http": [
+    {
+      "path": "/api/v1/catalogos",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/plazas?pagina=1",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/plazas/demo-001",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/catalogos",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/plazas?pagina=1&ugel=UGEL-DEMO-A",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/documentos/buscar?q=Qu%C3%A9+formulario+se+requiere+para+postular%3F&limite=5",
+      "status": 200
+    }
+  ],
+  "db_version": "16.12 (Debian 16.12-1.pgdg12+1)"
+}

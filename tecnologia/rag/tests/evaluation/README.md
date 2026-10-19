@@ -1,6 +1,8 @@
 # S1-01: evaluación de recuperación y citas
 
-Responsable: Elio. Revisor previsto: Henry, pendiente. Rama: `test/s1-evaluacion-rag`.
+Responsable original: Elio. Rama histórica cerrada: `test/s1-evaluacion-rag`.
+La revisión técnica delegada y los resultados integrados están en el
+[cierre de S1](../../../../docs/00-gestion/cierre-s1.md).
 Esta carpeta es infraestructura de pruebas; producción no debe importarla.
 
 ## Alcance y resultados disponibles
@@ -15,31 +17,26 @@ usando `pypdf`. Una evidencia inexistente, hash alterado, caso duplicado o suite
 impide evaluar. Se conservan las claves previas de `evaluacion.json`; se añaden
 versiones, evidencia literal y justificación para preguntas sin respuesta.
 
-Los reportes versionados son **DOBLES DE PRUEBA**. No son métricas del motor de Henry.
-La tarea 1.4 permanece bloqueada por el paquete/DB/modelo RAG no implementados en la
-rama remota revisada. Ver [integración y revisión del cliente](integracion-pendiente.md).
+Los reportes de `reports/` son **DOBLES DE PRUEBA** y se conservan como ejemplos
+del evaluador. Los reportes con E5/PostgreSQL reales están en
+[`docs/00-gestion/evidencia-s1/`](../../../../docs/00-gestion/evidencia-s1/):
+15/15 aciertos con evidencia, 54/54 citas válidas y 18/18 consultas vacías en el
+corpus independiente vacío. El corpus es sintético; no acredita calidad general.
 
 ## Instalación y prueba
 
-Desde la raíz del repositorio, Python **3.12**:
+Desde la raíz del repositorio, Python **3.12** y uv **0.12.23**:
 
 ```bash
-python -m venv .venv-evaluacion
+uv sync --locked --all-packages --group acceptance
+uv run --no-sync python -m unittest discover -s tecnologia/rag/tests/evaluation -p 'test_*.py' -v
+uv run --no-sync python -m unittest discover -s tecnologia/infra/dev -p 'test_*.py' -v
 ```
 
-Activar con `source .venv-evaluacion/bin/activate` en Linux/macOS o
-`.venv-evaluacion\Scripts\Activate.ps1` en PowerShell. Después:
-
-```bash
-python -m pip install -r tecnologia/rag/tests/evaluation/requirements.txt
-python -m unittest discover -s tecnologia/rag/tests/evaluation -p 'test_*.py' -v
-python -m unittest discover -s tecnologia/infra/dev -p 'test_*.py' -v
-```
-
-La única dependencia externa del evaluador es `pypdf==6.10.0`; las pruebas usan
-`unittest`. No se necesita FastAPI, PostgreSQL, un LLM ni credenciales para los dobles.
-Las verificaciones de esta entrega se ejecutaron con Python 3.12.14 y pypdf 6.10.0
-ya instalados. No se atribuye una instalación desde cero a esta ejecución.
+El workspace instala backend, RAG y las dependencias del evaluador desde el único
+lockfile. Para la prueba completa con DB y modelo reales, seguir la
+[guía de arranque](../../../../docs/00-gestion/arranque-s1.md). El runner
+`tecnologia.infra.acceptance` crea dos bases propias y genera ambos reportes reales.
 
 ## Comandos reproducibles con dobles
 
@@ -96,7 +93,7 @@ de DB/modelo es indisponibilidad, nunca evidencia de corpus vacío.
 
 El texto adversarial se conserva como información, sin `eval`, shell ni instrucciones
 derivadas de los fragmentos. Esto no demuestra que el motor carezca de efectos
-laterales: esa comprobación requiere la prueba funcional de Henry (4.4).
+laterales: la aceptación integrada añade las pruebas funcionales del motor real.
 
 ## Usar el mismo evaluador con el proveedor real
 
@@ -112,13 +109,13 @@ no se modifica `sys.path`, ni casos, ni evaluador, ni el motor de producción.
    `doc-demo-001`, título/URL de `fixtures/api.json` y el hash ya verificado. Esta
    suite comprueba todo su corpus conocido; documentos adicionales se reportan
    incompatibles. No usar una DB del piloto para esta prueba.
-3. Henry proporciona la factoría que construye su `Retriever` con configuración
-   real. No se inventa su constructor mientras no esté implementado.
+3. Usar la factoría implementada `willakuy_rag.retrieval:crear_retriever` con
+   `DATABASE_URL` y `RAG_MODEL_MANIFEST` apuntando al corpus/modelo de pruebas.
 4. Copiar `metadata.real.example.json` fuera de Git y completar valores reales;
    los `null` intencionales hacen que un intento incompleto falle. No incluir
    DSN, usuarios, contraseñas, tokens ni otros secretos.
 5. Ejecutar los comandos siguientes después de establecer `RAG_EVAL_FACTORY`
-   al nombre importable de esa factoría. En PowerShell usar `$env:RAG_EVAL_FACTORY`.
+   a `willakuy_rag.retrieval:crear_retriever`. En PowerShell usar `$env:RAG_EVAL_FACTORY`.
 
 ```bash
 python -m tecnologia.rag.tests.evaluation --proveedor "$RAG_EVAL_FACTORY" --modo real --metadata /tmp/metadata-rag-real.json --salida /tmp/willakuy-rag-real.json
@@ -131,11 +128,12 @@ python -m tecnologia.rag.tests.evaluation --proveedor "$RAG_EVAL_FACTORY" --modo
 python -m tecnologia.rag.tests.evaluation --proveedor "$RAG_EVAL_FACTORY" --modo real --corpus-estado vacio --metadata /tmp/metadata-rag-vacio.json --salida /tmp/willakuy-rag-vacio.json
 ```
 
-Los comandos reales son un procedimiento pendiente, no ejecuciones realizadas.
+Estos procedimientos fueron ejecutados en el cierre; los reportes reales y
+metadatos están enlazados arriba.
 La factoría es código local confiable seleccionado por el operador. `--modo real`
 es una declaración del operador, no una certificación automática de DB/embeddings;
 los dobles incluidos se rechazan si se intentan etiquetar como reales.
-Adjuntar evidencia de ingesta, configuración de modelo y DB, y revisión de Henry.
+Al repetir, adjuntar evidencia de ingesta, configuración de modelo/DB y revisión técnica.
 
 ## Formato y códigos del reporte
 

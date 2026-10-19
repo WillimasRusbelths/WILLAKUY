@@ -1,5 +1,8 @@
 # S1-01.4: integración real y revisión del cliente
 
+> Registro histórico anterior a la integración. Los bloqueos descritos se resolvieron
+> en S1; ver `docs/00-gestion/cierre-s1.md` y `docs/00-gestion/evidencia-s1/`.
+
 Inspección técnica realizada el 14 de octubre de 2026 UTC (13 de octubre en Lima).
 Es una revisión del código disponible, no una firma de Elio, Henry ni Williams.
 

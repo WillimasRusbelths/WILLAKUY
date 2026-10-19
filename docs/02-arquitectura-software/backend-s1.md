@@ -1,5 +1,9 @@
 # Diseño mínimo del backend S1
 
+> Registro histórico de la entrega independiente. El estado integrado, revisiones
+> y resultados definitivos están en [el cierre de S1](../00-gestion/cierre-s1.md).
+> Para ejecutar el proyecto usa [la guía vigente](../00-gestion/arranque-s1.md).
+
 Responsable: Juan Josué. Revisor del backend: Henry (pendiente).
 Contrato HTTP: conformidad de Williams comunicada por Juan en este chat.
 Este diseño describe la implementación de la rama de Juan; no acredita integración.
