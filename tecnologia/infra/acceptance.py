@@ -89,7 +89,15 @@ def browser_checks(page, web_url, api_url, *, with_model, screenshot):
     page.get_by_role("button", name="Buscar evidencia").click()
     if with_model:
         expect(page.get_by_label("Página 2", exact=False).first).to_be_visible(timeout=60000)
-        expect(page.get_by_label("formulario DEMO-A", exact=False).first).to_be_visible()
+        (screenshot.parent / "documentos-dom.html").write_text(page.content())
+        page.screenshot(path=str(screenshot.parent / "documentos.png"), full_page=True)
+        reference = page.get_by_role("group", name=re.compile("Convocatoria.*Página 2"))
+        expect(reference.get_by_role("textbox").first).to_have_value(
+            re.compile("formulario DEMO-A")
+        )
+        expect(reference.get_by_role("textbox").last).to_have_value(
+            "https://example.org/fixtures/convocatoria-sintetica.pdf"
+        )
         assert any(
             "/documentos/buscar" in response.url and response.status == 200
             for response in responses
