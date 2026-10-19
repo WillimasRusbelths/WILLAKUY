@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "willakuy-rag"
+version = "0.1.0"
+description = "Recuperación documental con procedencia y embeddings multilingües de WILLAKUY"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "pypdf==6.10.0",
+  "psycopg[binary]==3.3.6",
+  "pgvector==0.4.1",
+  "numpy==2.3.4",
+  "sentence-transformers==5.1.1",
+  "transformers==4.57.1",
+  "huggingface-hub==0.35.3",
+  "torch==2.8.0",
+]
+
+[project.scripts]
+willakuy-rag = "willakuy_rag.cli:main"
+
+[dependency-groups]
+dev = ["pytest==9.1.1", "ruff==0.17.1", "alembic==1.20.0", "sqlalchemy==2.0.55"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/willakuy_rag"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "postgres: requiere RAG_TEST_DATABASE_URL de PostgreSQL 16/pgvector dedicado",
+  "real_model: requiere RAG_TEST_MODEL_MANIFEST con pesos E5 reales verificados",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
