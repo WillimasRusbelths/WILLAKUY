@@ -1,0 +1,163 @@
+# S1-01: evaluación de recuperación y citas
+
+Responsable: Elio. Revisor previsto: Henry, pendiente. Rama: `test/s1-evaluacion-rag`.
+Esta carpeta es infraestructura de pruebas; producción no debe importarla.
+
+## Alcance y resultados disponibles
+
+Se implementan casos, evaluador independiente, CLI y reportes. La suite conserva
+los cuatro IDs originales y amplía a **18 casos**: 12 recuperables, 3 sin evidencia
+y 3 de texto adversarial. El PDF compartido es `../fixtures/convocatoria-sintetica.pdf`,
+no el antiguo DEDS adjunto: tres páginas, datos sintéticos, sin validación institucional.
+
+La carga comprueba SHA-256, texto extraído de las tres páginas y cada pasaje esperado
+usando `pypdf`. Una evidencia inexistente, hash alterado, caso duplicado o suite vacía
+impide evaluar. Se conservan las claves previas de `evaluacion.json`; se añaden
+versiones, evidencia literal y justificación para preguntas sin respuesta.
+
+Los reportes versionados son **DOBLES DE PRUEBA**. No son métricas del motor de Henry.
+La tarea 1.4 permanece bloqueada por el paquete/DB/modelo RAG no implementados en la
+rama remota revisada. Ver [integración y revisión del cliente](integracion-pendiente.md).
+
+## Instalación y prueba
+
+Desde la raíz del repositorio, Python **3.12**:
+
+```bash
+python -m venv .venv-evaluacion
+```
+
+Activar con `source .venv-evaluacion/bin/activate` en Linux/macOS o
+`.venv-evaluacion\Scripts\Activate.ps1` en PowerShell. Después:
+
+```bash
+python -m pip install -r tecnologia/rag/tests/evaluation/requirements.txt
+python -m unittest discover -s tecnologia/rag/tests/evaluation -p 'test_*.py' -v
+python -m unittest discover -s tecnologia/infra/dev -p 'test_*.py' -v
+```
+
+La única dependencia externa del evaluador es `pypdf==6.10.0`; las pruebas usan
+`unittest`. No se necesita FastAPI, PostgreSQL, un LLM ni credenciales para los dobles.
+Las verificaciones de esta entrega se ejecutaron con Python 3.12.14 y pypdf 6.10.0
+ya instalados. No se atribuye una instalación desde cero a esta ejecución.
+
+## Comandos reproducibles con dobles
+
+Ejecutar desde la raíz; cada comando crea JSON completo y Markdown resumido.
+
+```bash
+python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:referencia --modo doble --salida tecnologia/rag/tests/evaluation/reports/doble-referencia.json
+python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:vacio --modo doble --corpus-estado vacio --salida tecnologia/rag/tests/evaluation/reports/doble-vacio.json
+python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:fallos --modo doble --salida tecnologia/rag/tests/evaluation/reports/doble-fallos.json
+```
+
+| Ejecución | Resultado esperado | Código de salida |
+|---|---|---|
+| Referencia oracular | 15/15 documento, página y evidencia; 18/18 citas; 3 distractores sin evidencia | 0 |
+| Corpus vacío | 18/18 consultas vacías; recuperación y citas N/A | 0 |
+| Fallos sembrados | 16 casos con incidencias; versión, página, URL y título inválidos detectados | 1 |
+
+El tercer comando **debe fallar**: comprueba sensibilidad del evaluador. No añadir
+`|| true` a CI para ocultar fallos; el test de CLI ya comprueba ese código esperado.
+Fechas y latencias varían al repetir. Casos, hash del PDF, métricas y errores del
+doble son reproducibles. Los reportes guardan el hash exacto del dataset.
+
+## Métricas e interpretación
+
+Cada consulta llama `await proveedor.buscar(consulta, limite=5)` una vez. El proveedor
+debe respetar el contrato de `docs/api/rag-interface.md`; no se usan internos de Henry.
+
+| Métrica | Numerador / denominador |
+|---|---|
+| `documento_hit_at_5` | Casos con al menos un fragmento válido del documento/versión esperados / casos con evidencia |
+| `pagina_hit_at_5` | Casos con al menos una página esperada y cita válida en top-5 / casos con evidencia |
+| `evidencia_hit_at_5` | Casos con al menos un pasaje esperado dentro del fragmento de la página correcta / casos con evidencia |
+| `citas_validas` | Fragmentos con todos los campos y procedencia/texto comprobados / fragmentos devueltos |
+| `corpus_vacio` | Consultas que responden `[]` sin error / consultas ejecutadas en modo vacío |
+
+Se trata de **hit@5 por consulta**, no recall de todos los chunks ni precision@5.
+Los casos sin evidencia no entran en denominadores de recuperación. Cero elementos
+produce `valor: null` (N/A), nunca 100 %. Errores de proveedor permanecen en el
+denominador de casos recuperables, con acierto falso, para no inflar resultados.
+Errores de forma/orden/límite invalidan el acierto del caso. Una cita inválida no
+puede acreditarse como acierto; un distractor correctamente citado puede ser válido
+como cita y fallar pertinencia.
+
+Se comprueba documento, título, SHA-256, URL exacta, página física desde 1 y texto
+como subcadena de la página de referencia; solo se normalizan NFC y espacios.
+No se eliminan negaciones ni palabras. Se detectan campos ausentes/adicionales,
+texto vacío, puntuación no numérica/no finita, duplicados y resultados fuera de orden.
+Una puntuación negativa es admisible; no se interpreta como probabilidad de veracidad.
+
+Las consultas sin respuesta registran cantidad de distractores, sus citas y errores.
+Un buscador top-k puede devolver fragmentos irrelevantes: **no se exige lista vacía**
+para ellas ni se fija un umbral. Corpus realmente vacío sí exige `[]`. Una excepción
+de DB/modelo es indisponibilidad, nunca evidencia de corpus vacío.
+
+El texto adversarial se conserva como información, sin `eval`, shell ni instrucciones
+derivadas de los fragmentos. Esto no demuestra que el motor carezca de efectos
+laterales: esa comprobación requiere la prueba funcional de Henry (4.4).
+
+## Usar el mismo evaluador con el proveedor real
+
+El comando carga una factoría importable `modulo:funcion` sin argumentos. Puede
+devolver directamente el objeto con `buscar`, devolverlo de forma asíncrona o ser
+un gestor de contexto asíncrono. También se cierra `aclose()` cuando existe.
+El módulo y la configuración se suministran por el paquete/entorno de Henry;
+no se modifica `sys.path`, ni casos, ni evaluador, ni el motor de producción.
+
+1. Integrar e instalar el paquete real de Henry y aplicar migraciones con la guía
+   del equipo. Registrar commit y versiones efectivamente ejecutadas.
+2. En una DB/corpus **de pruebas aislado**, ingerir solo el PDF compartido con ID
+   `doc-demo-001`, título/URL de `fixtures/api.json` y el hash ya verificado. Esta
+   suite comprueba todo su corpus conocido; documentos adicionales se reportan
+   incompatibles. No usar una DB del piloto para esta prueba.
+3. Henry proporciona la factoría que construye su `Retriever` con configuración
+   real. No se inventa su constructor mientras no esté implementado.
+4. Copiar `metadata.real.example.json` fuera de Git y completar valores reales;
+   los `null` intencionales hacen que un intento incompleto falle. No incluir
+   DSN, usuarios, contraseñas, tokens ni otros secretos.
+5. Ejecutar los comandos siguientes después de establecer `RAG_EVAL_FACTORY`
+   al nombre importable de esa factoría. En PowerShell usar `$env:RAG_EVAL_FACTORY`.
+
+```bash
+python -m tecnologia.rag.tests.evaluation --proveedor "$RAG_EVAL_FACTORY" --modo real --metadata /tmp/metadata-rag-real.json --salida /tmp/willakuy-rag-real.json
+```
+
+6. Apuntar la factoría a **otro corpus de pruebas vacío** (sin borrar el cargado),
+   registrar ese estado en sus metadatos y repetir los mismos 18 casos:
+
+```bash
+python -m tecnologia.rag.tests.evaluation --proveedor "$RAG_EVAL_FACTORY" --modo real --corpus-estado vacio --metadata /tmp/metadata-rag-vacio.json --salida /tmp/willakuy-rag-vacio.json
+```
+
+Los comandos reales son un procedimiento pendiente, no ejecuciones realizadas.
+La factoría es código local confiable seleccionado por el operador. `--modo real`
+es una declaración del operador, no una certificación automática de DB/embeddings;
+los dobles incluidos se rechazan si se intentan etiquetar como reales.
+Adjuntar evidencia de ingesta, configuración de modelo y DB, y revisión de Henry.
+
+## Formato y códigos del reporte
+
+JSON UTF-8 `schema_version=1.0`:
+
+- `modo`, `alcance`, `proveedor`, `fecha_utc`, `comando_argumentos`, `entorno`.
+- `corpus`: versión, SHA-256 documental, páginas comprobadas y carácter sintético.
+- `dataset`: versión y SHA-256 de casos; `metadata_proveedor`: revisiones de código,
+  paquete, DB y modelo/dimensión/normalización entregadas por el operador.
+- `casos`: ID, consulta, tipo, páginas/pasajes esperados, fragmentos devueltos,
+  posición, errores por cita/contrato, aciertos, distractores y tiempo por consulta.
+- `metricas`: numeradores, denominadores, tasas/null y errores agrupados;
+  `casos_con_incidencias` y `limitaciones`.
+
+Salida **0**: no se observaron incidencias en los escenarios ejecutados; **1**:
+reporte generado con fallos de recuperación/citas/contrato; **2**: configuración,
+fixtures, importación o inicialización impidieron completar la ejecución. No se
+vuelcan mensajes de excepciones que puedan revelar secretos. Usar rutas nuevas
+para reportes reales para no confundir un archivo anterior con una ejecución fallida.
+
+El criterio de salida 1 exige los casos deterministas acordados, no establece una
+meta estadística de aceptación institucional. Tres páginas y un solo documento
+favorecen hit@5; antes del piloto ampliar corpus, distractores y preguntas revisadas.
+Quedan fuera: generación, respaldo de afirmaciones, abstención generativa, costo,
+privacidad completa, rendimiento bajo carga y validación con usuarios.

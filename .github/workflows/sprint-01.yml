@@ -1,0 +1,108 @@
+name: Sprint 01
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: s1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  specs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 20.19.0
+      - run: npm install --global @fission-ai/openspec@1.14.1
+      - name: Validar especificaciones y cambios
+        env:
+          OPENSPEC_TELEMETRY: "0"
+        run: openspec validate --all --strict --no-interactive
+
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16@sha256:33198da2828a14c30348d2ccb4750833d5ed9a44c88d840a0e523d7417120337
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local-ci-example
+          POSTGRES_DB: willakuy_ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d willakuy_ci_test"
+          --health-interval 3s --health-timeout 3s --health-retries 30
+    env:
+      WILLAKUY_TEST_ADMIN_URL: postgresql+psycopg://postgres:local-ci-example@127.0.0.1:5432/willakuy_ci_test
+      HF_HUB_DISABLE_XET: "1"
+      HF_HUB_VERBOSITY: error
+      FLUTTER_SUPPRESS_ANALYTICS: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: 0.12.23
+          enable-cache: true
+      - run: uv sync --locked --all-packages --group acceptance
+      - run: uv run --no-sync ruff check tecnologia
+      - run: uv run --no-sync ruff format --check tecnologia
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/willakuy-e5
+          key: e5-${{ runner.os }}-${{ hashFiles('tecnologia/rag/src/willakuy_rag/embeddings/model.json') }}
+      - name: Descargar y verificar la revisión fija de E5
+        run: |
+          uv run --no-sync willakuy-rag descargar-modelo --destino "$RUNNER_TEMP/willakuy-e5"
+          echo "RAG_MODEL_MANIFEST=$RUNNER_TEMP/willakuy-e5/willakuy-model.json" >> "$GITHUB_ENV"
+          echo "RAG_TEST_MODEL_MANIFEST=$RUNNER_TEMP/willakuy-e5/willakuy-model.json" >> "$GITHUB_ENV"
+      - name: Python, migraciones, PostgreSQL y modelo reales
+        run: uv run --no-sync python -m tecnologia.infra.test_python
+      - name: Herramientas de desarrollo existentes
+        run: uv run --no-sync python -m unittest discover -s tecnologia/infra/dev -p 'test_*.py' -v
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: 3.35.7
+          channel: stable
+          cache: true
+      - name: Analizar, probar y construir Flutter
+        working-directory: tecnologia/app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub --reporter expanded
+          flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BASE_URL=http://127.0.0.1:8000
+      - run: uv run --no-sync playwright install --with-deps chromium
+      - name: Recorridos completos con navegador y servicios reales
+        run: uv run --no-sync python -m tecnologia.infra.acceptance --output .artifacts/acceptance
+      - name: Construir contenedor de API
+        run: docker build -f tecnologia/infra/Dockerfile.api -t willakuy-api:s1 .
+      - name: Validar Compose
+        env:
+          POSTGRES_PASSWORD: local-ci-example
+          RAG_MODEL_DIR: ${{ runner.temp }}/willakuy-e5
+        run: docker compose -f tecnologia/infra/compose.yaml config --quiet
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: evidencia-s1
+          path: .artifacts/
+          include-hidden-files: true
+          if-no-files-found: ignore

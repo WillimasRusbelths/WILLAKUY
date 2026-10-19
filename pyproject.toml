@@ -1,0 +1,43 @@
+[project]
+name = "willakuy"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["willakuy-backend", "willakuy-rag"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["tecnologia/backend", "tecnologia/rag"]
+
+[tool.uv.sources]
+willakuy-backend = { workspace = true }
+willakuy-rag = { workspace = true }
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[dependency-groups]
+dev = [
+  "pytest==9.1.1", "ruff==0.17.1", "httpx==0.28.1", "pyyaml==6.0.3",
+  "jsonschema[format]==4.26.0", "openapi-spec-validator==0.7.2",
+]
+acceptance = ["playwright==1.62.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tecnologia/backend/tests", "tecnologia/rag/tests", "tecnologia/infra/tests"]
+addopts = "--import-mode=importlib"
+markers = [
+  "postgres: requiere bases PostgreSQL 16/pgvector de pruebas",
+  "real_model: requiere el modelo E5 real verificado",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]

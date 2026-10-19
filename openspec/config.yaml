@@ -30,7 +30,8 @@ context: |
   El DEDS v0.1 necesita actualizar su exclusión de RAG. La propuesta de la rama
   feat/bootstrap-willakuy contiene otros roles y alcance; no fusionarla sin reconciliar.
   La base incluye planificación, contratos, fixtures y herramientas locales de desarrollo.
-  El backend, RAG con embeddings reales, Flutter y CI del producto siguen pendientes.
+  El cliente Flutter web de S1 está implementado y probado contra contrato/mock.
+  Backend, RAG con embeddings reales, CI e integración real del cliente siguen pendientes.
   Las rutas objetivo son tecnologia/backend, tecnologia/app, tecnologia/infra y
   tecnologia/rag; no describir componentes propuestos como instalados o funcionales.
 
