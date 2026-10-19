@@ -1,0 +1,2 @@
+# Python 3.12. El evaluador usa stdlib; pypdf verifica hash, páginas y evidencia.
+pypdf==6.10.0
