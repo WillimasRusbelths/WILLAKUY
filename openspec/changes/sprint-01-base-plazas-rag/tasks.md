@@ -119,6 +119,13 @@ Referencias: consulta-plazas y desarrollo-reproducible; interfaz documental del 
 - [ ] 2.3 Implementar CLI CSV mínima y listado/filtro/detalle con vigencia America/Lima; entregar tests de fuente ausente, duplicados, vencidas, filtro vacío e ID no público. Dependencia: 2.2 y CSV sintético compartido 0.1, no la entrega de Elio. Evidencia: tests unitarios/integración y reingesta sin duplicación con reloj fijo; README del módulo con comandos exactos. Estimación: 90 min.
 - [ ] 2.4 Implementar endpoint documental mediante proveedor inyectable según rag-interface.md; probar adaptador con doble solo en tests desde el inicio. Construcción: 0.1, sin esperar a Henry; aceptación integrada: 4.3. Evidencia: validación 422, traducción 503 y respuesta real con página esperada; sin datos hardcodeados en producción. Estimación: 45 min.
 
+Avance de Juan: backend independiente implementado en `tecnologia/backend/`;
+48 pruebas pasan, incluidas migraciones y consultas con PostgreSQL 18.4 real.
+Williams dio conformidad al contrato según lo comunicado por Juan en el chat.
+Evidencia, comandos y límites: `docs/00-gestion/evidencia-backend-s1-juan.md`.
+Las casillas quedan pendientes por revisión de Henry, migraciones/proveedor RAG
+reales y reproducción en PostgreSQL 16/pgvector con el entorno de Jonathan.
+
 ## 3. S1-02 — Jonathan: entorno y comprobaciones
 
 Rama: `chore/s1-entorno-ci`. Revisor: Juan. Referencia: desarrollo-reproducible.

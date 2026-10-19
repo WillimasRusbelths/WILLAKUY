@@ -1,0 +1,234 @@
+import csv
+import os
+import subprocess
+import sys
+from datetime import UTC, date, datetime
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, func, inspect, select, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from willakuy_backend import plazas
+from willakuy_backend.api import create_app
+from willakuy_backend.config import Settings
+from willakuy_backend.db import PlazaRegistro
+from willakuy_backend.importador import importar_csv
+
+BACKEND = Path(__file__).resolve().parents[1]
+FIXTURES = BACKEND.parent / "rag/tests/fixtures"
+pytestmark = pytest.mark.postgres
+
+
+@pytest.fixture(scope="module")
+def engine():
+    url = os.environ.get("WILLAKUY_TEST_DATABASE_URL")
+    if not url:
+        pytest.fail("Configure WILLAKUY_TEST_DATABASE_URL con una DB dedicada que termine en _test")
+    parsed = make_url(url)
+    if parsed.drivername != "postgresql+psycopg" or not parsed.database.endswith("_test"):
+        pytest.fail("Se exige una DB PostgreSQL dedicada con nombre terminado en _test")
+    engine = create_engine(url)
+    with engine.connect() as conn:
+        tablas = inspect(conn).get_table_names()
+        if tablas:
+            pytest.fail("La DB de integracion debe estar vacia; no se borran tablas existentes")
+    # Migrar de cero usando el mismo entrypoint y configuracion del operador.
+    entorno = os.environ | {"DATABASE_URL": url}
+    resultado = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "alembic",
+            "upgrade",
+            "head",
+        ],
+        cwd=BACKEND,
+        env=entorno,
+        capture_output=True,
+        text=True,
+    )
+    assert resultado.returncode == 0, "Fallo la migracion desde DB limpia"
+    with engine.connect() as conn:
+        assert set(inspect(conn).get_table_names()) == {"plaza", "alembic_version"}
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0001_plazas"
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def db(engine):
+    # Solo vacia la tabla creada por esta suite en su DB dedicada.
+    with engine.begin() as conn:
+        conn.execute(text("TRUNCATE TABLE plaza"))
+    yield engine
+
+
+@pytest.fixture
+def pgclient(db):
+    settings = Settings(os.environ["WILLAKUY_TEST_DATABASE_URL"])
+    app = create_app(settings)
+    app.dependency_overrides[plazas.hoy_lima] = lambda: date(2030, 1, 15)
+    with TestClient(app) as client:
+        yield client
+
+
+def cargar(db):
+    with Session(db) as session:
+        return importar_csv(session, FIXTURES / "plazas-sinteticas.csv")
+
+
+def escribir_csv(tmp_path, filas):
+    with (FIXTURES / "plazas-sinteticas.csv").open(encoding="utf-8", newline="") as stream:
+        plantilla = list(csv.DictReader(stream))
+    path = tmp_path / "plazas.csv"
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=plantilla[0].keys())
+        writer.writeheader()
+        writer.writerows(filas(plantilla))
+    return path
+
+
+def test_migracion_y_salud(pgclient, assert_schema):
+    response = pgclient.get("/api/v1/salud")
+    assert response.status_code == 200
+    assert_schema(response.json(), "Salud")
+
+
+def test_importacion_repetida_y_fuente(db):
+    reporte = cargar(db)
+    assert (reporte["aceptadas"], reporte["existentes"], reporte["rechazadas"]) == (4, 0, 1)
+    assert reporte["filas"][-1] == {
+        "fila": 6,
+        "resultado": "rechazada",
+        "motivo": "Campos invalidos: fuente_url",
+    }
+    reporte = cargar(db)
+    assert (reporte["aceptadas"], reporte["existentes"], reporte["rechazadas"]) == (0, 4, 1)
+    with Session(db) as session:
+        assert session.scalar(select(func.count()).select_from(PlazaRegistro)) == 4
+        assert session.get(PlazaRegistro, "demo-invalida") is None
+
+
+def test_listado_filtros_privacidad_y_detalle(db, pgclient, assert_schema):
+    cargar(db)
+    response = pgclient.get("/api/v1/plazas")
+    assert response.status_code == 200
+    assert_schema(response.json(), "ListadoPlazas")
+    assert [p["id"] for p in response.json()["plazas"]] == ["demo-001", "demo-002"]
+    assert response.json()["total"] == 2
+    assert all("publica" not in plaza for plaza in response.json()["plazas"])
+    assert pgclient.get("/api/v1/catalogos").json() == {"ugels": ["UGEL-DEMO-A", "UGEL-DEMO-B"]}
+    filtrada = pgclient.get("/api/v1/plazas?ugel=UGEL-DEMO-A").json()
+    assert filtrada["total"] == 1 and filtrada["plazas"][0]["id"] == "demo-001"
+    for ugel in ["no-existe", "", "' OR 1=1 --"]:
+        assert pgclient.get("/api/v1/plazas", params={"ugel": ugel}).json()["total"] == 0
+    pagina = pgclient.get("/api/v1/plazas?pagina=2").json()
+    assert pagina == {"total": 2, "pagina": 2, "tamano": 20, "plazas": []}
+    for identificador in ["demo-001", "demo-vencida"]:
+        response = pgclient.get(f"/api/v1/plazas/{identificador}")
+        assert response.status_code == 200
+        assert_schema(response.json(), "Plaza")
+        assert response.json()["id"] == identificador
+    for identificador in ["demo-privada", "no-existe"]:
+        response = pgclient.get(f"/api/v1/plazas/{identificador}")
+        assert response.status_code == 404
+        assert_schema(response.json(), "Error")
+
+
+def test_vigencia_en_limite_y_cerrada(db, pgclient):
+    cargar(db)
+    with Session(db) as session, session.begin():
+        uno = session.get(PlazaRegistro, "demo-001")
+        uno.fecha_publicacion = date(2030, 1, 1)
+        uno.fecha_cierre = date(2030, 1, 15)
+        dos = session.get(PlazaRegistro, "demo-002")
+        dos.fecha_publicacion = date(2030, 1, 1)
+        dos.fecha_cierre = date(2030, 1, 14)
+        vencida = session.get(PlazaRegistro, "demo-vencida")
+        vencida.estado = "CERRADA"
+    assert [p["id"] for p in pgclient.get("/api/v1/plazas").json()["plazas"]] == ["demo-001"]
+    assert pgclient.get("/api/v1/plazas/demo-002").json()["estado"] == "VENCIDA"
+    assert pgclient.get("/api/v1/plazas/demo-vencida").json()["estado"] == "CERRADA"
+
+
+def test_paginacion_y_orden_estables(db, pgclient, tmp_path):
+    archivo = escribir_csv(
+        tmp_path,
+        lambda datos: [
+            datos[0]
+            | {
+                "id": f"p-{i:02}",
+                "codigo": f"C-{i:02}",
+                "fecha_publicacion": "2030-01-14" if i < 2 else "2030-01-15",
+            }
+            for i in range(23)
+        ],
+    )
+    with Session(db) as session:
+        importar_csv(session, archivo)
+    primera = pgclient.get("/api/v1/plazas").json()
+    segunda = pgclient.get("/api/v1/plazas?pagina=2").json()
+    assert primera["total"] == segunda["total"] == 23
+    assert len(primera["plazas"]) == 20 and len(segunda["plazas"]) == 3
+    ids = [p["id"] for p in primera["plazas"] + segunda["plazas"]]
+    assert ids == [f"p-{i:02}" for i in range(2, 23)] + ["p-00", "p-01"]
+
+
+def test_simulacion_y_duplicada_en_archivo(db, tmp_path):
+    archivo = escribir_csv(tmp_path, lambda datos: [datos[0], datos[0]])
+    with Session(db) as session:
+        reporte = importar_csv(session, archivo, simulacion=True)
+    assert (reporte["aceptadas"], reporte["existentes"]) == (1, 1)
+    with Session(db) as session:
+        assert session.scalar(select(func.count()).select_from(PlazaRegistro)) == 0
+
+
+def test_actualizacion_no_borra_y_colision_rechazada(db, tmp_path):
+    cargar(db)
+    archivo = escribir_csv(
+        tmp_path,
+        lambda datos: [
+            datos[0] | {"estado": "CERRADA"},
+            datos[1] | {"id": "demo-001"},
+            datos[1] | {"publica": "yes"},
+            datos[1] | {"fecha_cierre": "2020-01-01"},
+        ],
+    )
+    with Session(db) as session:
+        reporte = importar_csv(session, archivo)
+    assert reporte["existentes"] == 1 and reporte["rechazadas"] == 3
+    with Session(db) as session:
+        assert session.get(PlazaRegistro, "demo-001").estado == "CERRADA"
+        assert session.scalar(select(func.count()).select_from(PlazaRegistro)) == 4
+
+
+def test_error_de_db_revierte_transaccion(db, tmp_path, monkeypatch):
+    archivo = escribir_csv(tmp_path, lambda datos: datos[:2])
+    with Session(db) as session:
+        flush_real = session.flush
+
+        def fallar_al_segundo(*args, **kwargs):
+            if any(p.id == "demo-002" for p in session.new):
+                raise IntegrityError("no imprimir", {}, Exception("secreto"))
+            return flush_real(*args, **kwargs)
+
+        monkeypatch.setattr(session, "flush", fallar_al_segundo)
+        with pytest.raises(IntegrityError):
+            importar_csv(session, archivo)
+    with Session(db) as session:
+        assert session.scalar(select(func.count()).select_from(PlazaRegistro)) == 0
+
+
+def test_hoy_usa_lima(monkeypatch):
+    class Reloj:
+        @classmethod
+        def now(cls, tz):
+            # En UTC ya es 16; en Lima sigue siendo 15.
+            return datetime(2030, 1, 16, 2, tzinfo=UTC).astimezone(tz)
+
+    monkeypatch.setattr(plazas, "datetime", Reloj)
+    assert plazas.hoy_lima() == date(2030, 1, 15)

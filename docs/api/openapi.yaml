@@ -9,7 +9,7 @@ info:
     identidad y publica true/false.'
 servers:
 - url: http://127.0.0.1:8000
-  description: Backend local objetivo; requiere implementacion
+  description: Backend FastAPI local; requiere instalacion, configuracion y arranque
 - url: http://127.0.0.1:8010
   description: Mock sintetico tecnologia/infra/dev/mock_api.py; no acredita DB/RAG
 paths:
@@ -18,6 +18,16 @@ paths:
       operationId: consultarSalud
       parameters: []
       responses:
+        '422':
+          description: Parametro de consulta repetido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ENTRADA_INVALIDA
+                mensaje: Parametro repetido
+                id_solicitud: solicitud-demo
         '200':
           description: Respuesta correcta
           content:
@@ -41,6 +51,16 @@ paths:
       operationId: consultarCatalogos
       parameters: []
       responses:
+        '422':
+          description: Parametro de consulta repetido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ENTRADA_INVALIDA
+                mensaje: Parametro repetido
+                id_solicitud: solicitud-demo
         '200':
           description: Respuesta correcta
           content:
