@@ -1,0 +1,13 @@
+.git
+.env
+**/.env
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.dart_tool
+**/build
+**/logs
+**/node_modules
+*.pdf
+*.bundle

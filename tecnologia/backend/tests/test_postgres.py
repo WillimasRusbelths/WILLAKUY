@@ -11,7 +11,6 @@ from sqlalchemy import create_engine, func, inspect, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-
 from willakuy_backend import plazas
 from willakuy_backend.api import create_app
 from willakuy_backend.config import Settings
@@ -53,8 +52,22 @@ def engine():
     )
     assert resultado.returncode == 0, "Fallo la migracion desde DB limpia"
     with engine.connect() as conn:
-        assert set(inspect(conn).get_table_names()) == {"plaza", "alembic_version"}
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0001_plazas"
+        assert set(inspect(conn).get_table_names()) == {
+            "plaza",
+            "alembic_version",
+            "rag_corpus",
+            "rag_documento",
+            "rag_fragmento",
+        }
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0002_corpus_rag"
+    comprobacion = subprocess.run(
+        [sys.executable, "-m", "alembic", "check"],
+        cwd=BACKEND,
+        env=entorno,
+        capture_output=True,
+        text=True,
+    )
+    assert comprobacion.returncode == 0, "Autogenerate no debe eliminar las tablas RAG"
     yield engine
     engine.dispose()
 

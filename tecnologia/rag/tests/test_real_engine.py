@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
 from willakuy_rag.config import Settings
 from willakuy_rag.retrieval import Retriever
 

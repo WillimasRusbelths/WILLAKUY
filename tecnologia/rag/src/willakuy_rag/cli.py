@@ -20,7 +20,8 @@ def main(argv=None) -> int:
     )
     model.add_argument("--destino", type=Path, required=True)
     model.add_argument(
-        "--revision", help="SHA de Hugging Face; si se omite, resuelve y fija main una vez."
+        "--revision",
+        help="SHA de Hugging Face; por defecto usa la revisión versionada en model.json.",
     )
     for name in ["extraer", "ingerir"]:
         command = commands.add_parser(name)

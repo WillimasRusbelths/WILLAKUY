@@ -5,7 +5,6 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator, FormatChecker
-
 from willakuy_backend.api import create_app
 from willakuy_backend.config import Settings
 

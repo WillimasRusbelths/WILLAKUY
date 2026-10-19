@@ -3,7 +3,6 @@ import json
 
 import pytest
 from openapi_spec_validator import validate
-
 from willakuy_backend.api import get_rag_loader
 from willakuy_backend.config import Settings
 from willakuy_backend.rag import ProveedorRag, ServicioRagNoDisponible, cargar_proveedor

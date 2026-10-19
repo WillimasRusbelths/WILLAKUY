@@ -217,6 +217,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Evidencias locales de aceptación; los reportes revisados viven en docs/.
+/.artifacts/
+
 # Flutter: artefactos locales; versionar pubspec.lock del cliente.
 tecnologia/app/.dart_tool/
 tecnologia/app/.flutter-plugins

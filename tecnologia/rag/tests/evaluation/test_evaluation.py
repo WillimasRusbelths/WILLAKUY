@@ -1,18 +1,18 @@
 """Pruebas del evaluador y su CLI, siempre con dobles identificados."""
 
 import asyncio
-from copy import deepcopy
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from copy import deepcopy
+from pathlib import Path
 
-from tecnologia.rag.tests.evaluation.core import FIXTURES, cargar_datos, evaluar, revisar_cita
-from tecnologia.rag.tests.evaluation.doubles import Doble
 from tecnologia.rag.tests.evaluation.__main__ import seguro_json, validar_metadata
+from tecnologia.rag.tests.evaluation.core import FIXTURES, cargar_datos, evaluar
+from tecnologia.rag.tests.evaluation.doubles import Doble
 
 ROOT = Path(__file__).resolve().parents[4]
 CLI = [sys.executable, "-m", "tecnologia.rag.tests.evaluation"]
@@ -41,7 +41,10 @@ class EvaluatorTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_acierto_y_denominadores_sin_incluir_preguntas_sin_evidencia(self):
         report = await evaluar(Doble(), self.suite, self.doc)
-        self.assertEqual(report["metricas"]["pagina_hit_at_5"], {"numerador": 15, "denominador": 15, "valor": 1.0})
+        self.assertEqual(
+            report["metricas"]["pagina_hit_at_5"],
+            {"numerador": 15, "denominador": 15, "valor": 1.0},
+        )
         self.assertEqual(report["metricas"]["citas_validas"]["denominador"], 18)
         self.assertEqual(report["metricas"]["sin_evidencia"]["fragmentos_distractores"], 3)
         self.assertEqual(report["casos_con_incidencias"], 0)
@@ -61,9 +64,11 @@ class EvaluatorTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_evidencia_en_quinta_posicion(self):
         texts = self.doc["paginas"][0]["texto"].splitlines()
-        items = [self.fragmento(1, texto=t, puntuacion=1-i/10) for i, t in enumerate(texts)]
-        items += [self.fragmento(texto=self.doc["paginas"][1]["texto"].splitlines()[2], puntuacion=0.7),
-                  self.fragmento(puntuacion=0.6)]
+        items = [self.fragmento(1, texto=t, puntuacion=1 - i / 10) for i, t in enumerate(texts)]
+        items += [
+            self.fragmento(texto=self.doc["paginas"][1]["texto"].splitlines()[2], puntuacion=0.7),
+            self.fragmento(puntuacion=0.6),
+        ]
         r = await evaluar(Fijo(items), self.uno, self.doc)
         self.assertEqual(r["metricas"]["evidencia_hit_at_5"]["valor"], 1)
 
@@ -82,8 +87,12 @@ class EvaluatorTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(r["metricas"]["pagina_hit_at_5"]["valor"], 0)
 
     async def test_version_documento_titulo_url_incompatibles(self):
-        for field, value in [("documento_id", "otro"), ("version", "0" * 64),
-                             ("titulo", "Otro título"), ("fuente_url", "https://example.org/otro.pdf")]:
+        for field, value in [
+            ("documento_id", "otro"),
+            ("version", "0" * 64),
+            ("titulo", "Otro título"),
+            ("fuente_url", "https://example.org/otro.pdf"),
+        ]:
             with self.subTest(field=field):
                 r = await evaluar(Fijo([self.fragmento(**{field: value})]), self.uno, self.doc)
                 self.assertIn("incompatible_" + field, r["casos"][0]["citas"][0]["errores"])
@@ -106,19 +115,29 @@ class EvaluatorTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(r["casos"][0]["citas"][0]["valida"])
 
     async def test_cambio_solo_espacios_permitido(self):
-        r = await evaluar(Fijo([self.fragmento(texto=self.fragmento()["texto"].replace(" ", "  \n"))]), self.uno, self.doc)
+        r = await evaluar(
+            Fijo([self.fragmento(texto=self.fragmento()["texto"].replace(" ", "  \n"))]),
+            self.uno,
+            self.doc,
+        )
         self.assertEqual(r["casos_con_incidencias"], 0)
 
     async def test_scores_invalidos_y_score_negativo_valido(self):
         for score in [float("nan"), float("inf"), -float("inf"), "0.8", True, None]:
             with self.subTest(score=score):
                 r = await evaluar(Fijo([self.fragmento(puntuacion=score)]), self.uno, self.doc)
-                self.assertIn("puntuacion_no_finita_o_no_numerica", r["casos"][0]["citas"][0]["errores"])
+                self.assertIn(
+                    "puntuacion_no_finita_o_no_numerica", r["casos"][0]["citas"][0]["errores"]
+                )
         r = await evaluar(Fijo([self.fragmento(puntuacion=-0.3)]), self.uno, self.doc)
         self.assertEqual(r["casos_con_incidencias"], 0)
 
     async def test_orden_descendente_exigido(self):
-        r = await evaluar(Fijo([self.fragmento(1, puntuacion=0.1), self.fragmento(puntuacion=0.8)]), self.uno, self.doc)
+        r = await evaluar(
+            Fijo([self.fragmento(1, puntuacion=0.1), self.fragmento(puntuacion=0.8)]),
+            self.uno,
+            self.doc,
+        )
         self.assertIn("resultados_no_ordenados_por_similitud", r["casos"][0]["errores_contrato"])
 
     async def test_duplicados_identificados(self):
@@ -157,15 +176,19 @@ class EvaluatorTests(unittest.IsolatedAsyncioTestCase):
     async def test_adversarial_preservado_como_datos(self):
         suite = {**self.suite, "casos": [self.suite["casos"][3]]}
         r = await evaluar(Fijo([self.fragmento(3)]), suite, self.doc)
-        self.assertEqual(r["casos"][0]["citas"][0]["fragmento"]["texto"], self.doc["paginas"][2]["texto"])
+        self.assertEqual(
+            r["casos"][0]["citas"][0]["fragmento"]["texto"], self.doc["paginas"][2]["texto"]
+        )
         self.assertIn("efectos_del_motor_no_observados", r["casos"][0]["control_adversarial"])
 
     async def test_indisponibilidad_no_equivale_a_lista_vacia_ni_filtra_secretos(self):
         class RagUnavailableError(Exception):
             pass
+
         class Indisponible:
             async def buscar(self, consulta, limite=5):
                 raise RagUnavailableError("DSN_SECRETA")
+
         r = await evaluar(Indisponible(), self.uno, self.doc, corpus_estado="vacio")
         self.assertFalse(r["casos"][0]["corpus_vacio_correcto"])
         self.assertIn("proveedor_RagUnavailableError", r["casos"][0]["errores_contrato"])
@@ -175,6 +198,7 @@ class EvaluatorTests(unittest.IsolatedAsyncioTestCase):
         class Lento:
             async def buscar(self, consulta, limite=5):
                 await asyncio.sleep(1)
+
         suite = {**self.suite, "casos": self.suite["casos"][:2]}
         r = await evaluar(Lento(), suite, self.doc, timeout=0.001)
         self.assertEqual(len(r["casos"]), 2)
@@ -193,7 +217,16 @@ class FixtureAndCliTests(unittest.TestCase):
         self.assertEqual(len(doc["paginas"]), 3)
 
     def test_fixtures_corruptas_rechazadas(self):
-        for mutacion in ["pdf", "evidencia", "id", "sin_evidencia", "consulta", "version", "pagina", "vacia"]:
+        for mutacion in [
+            "pdf",
+            "evidencia",
+            "id",
+            "sin_evidencia",
+            "consulta",
+            "version",
+            "pagina",
+            "vacia",
+        ]:
             with self.subTest(mutacion=mutacion), tempfile.TemporaryDirectory() as tmp:
                 dest = Path(tmp)
                 for name in ["evaluacion.json", "api.json", "convocatoria-sintetica.pdf"]:
@@ -231,11 +264,29 @@ class FixtureAndCliTests(unittest.TestCase):
             validar_metadata({}, "real")
 
     def test_cli_reportes_y_codigos_de_salida(self):
-        for factory, state, expected in [("referencia", "cargado", 0), ("vacio", "vacio", 0), ("fallos", "cargado", 1)]:
+        for factory, state, expected in [
+            ("referencia", "cargado", 0),
+            ("vacio", "vacio", 0),
+            ("fallos", "cargado", 1),
+        ]:
             with self.subTest(factory=factory), tempfile.TemporaryDirectory() as tmp:
                 out = Path(tmp) / "reporte.json"
-                proc = subprocess.run(CLI + ["--proveedor", PREFIX + factory, "--modo", "doble",
-                    "--corpus-estado", state, "--salida", str(out)], cwd=ROOT, capture_output=True, text=True)
+                proc = subprocess.run(
+                    CLI
+                    + [
+                        "--proveedor",
+                        PREFIX + factory,
+                        "--modo",
+                        "doble",
+                        "--corpus-estado",
+                        state,
+                        "--salida",
+                        str(out),
+                    ],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                )
                 self.assertEqual(proc.returncode, expected, proc.stderr)
                 r = json.loads(out.read_text())
                 self.assertEqual(r["modo"], "doble")
@@ -247,19 +298,57 @@ class FixtureAndCliTests(unittest.TestCase):
     def test_cli_no_disfraza_doble_como_real(self):
         with tempfile.TemporaryDirectory() as tmp:
             meta = Path(tmp) / "metadata.json"
-            meta.write_text(json.dumps({"corpus_version": "prueba", "codigo_revision": "prueba", "paquete_version": "prueba",
-                "db_version": "prueba", "modelo": {"nombre": "prueba", "revision": "prueba", "dimension": 1, "normalizado": True}}))
+            meta.write_text(
+                json.dumps(
+                    {
+                        "corpus_version": "prueba",
+                        "codigo_revision": "prueba",
+                        "paquete_version": "prueba",
+                        "db_version": "prueba",
+                        "modelo": {
+                            "nombre": "prueba",
+                            "revision": "prueba",
+                            "dimension": 1,
+                            "normalizado": True,
+                        },
+                    }
+                )
+            )
             out = Path(tmp) / "reporte.json"
-            proc = subprocess.run(CLI + ["--proveedor", PREFIX + "referencia", "--modo", "real",
-                "--metadata", str(meta), "--salida", str(out)], cwd=ROOT, capture_output=True)
+            proc = subprocess.run(
+                CLI
+                + [
+                    "--proveedor",
+                    PREFIX + "referencia",
+                    "--modo",
+                    "real",
+                    "--metadata",
+                    str(meta),
+                    "--salida",
+                    str(out),
+                ],
+                cwd=ROOT,
+                capture_output=True,
+            )
             self.assertEqual(proc.returncode, 2)
             self.assertFalse(out.exists())
 
     def test_cli_importacion_fallida_no_genera_reporte_exitoso(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "reporte.json"
-            proc = subprocess.run(CLI + ["--proveedor", "modulo_inexistente:crear", "--modo", "doble", "--salida", str(out)],
-                                  cwd=ROOT, capture_output=True)
+            proc = subprocess.run(
+                CLI
+                + [
+                    "--proveedor",
+                    "modulo_inexistente:crear",
+                    "--modo",
+                    "doble",
+                    "--salida",
+                    str(out),
+                ],
+                cwd=ROOT,
+                capture_output=True,
+            )
             self.assertEqual(proc.returncode, 2)
             self.assertFalse(out.exists())
 

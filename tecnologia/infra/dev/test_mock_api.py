@@ -55,12 +55,16 @@ class MockApiTests(unittest.TestCase):
         self.assertIn(fragment["texto"], metadata["paginas"][1]["texto"])
 
     def test_invalid_inputs_and_missing_route(self):
-        for path in ["/api/v1/plazas?pagina=0", "/api/v1/plazas?pagina=x",
-                     "/api/v1/plazas?pagina=1&pagina=2",
-                     "/api/v1/documentos/buscar", "/api/v1/documentos/buscar?q=%20",
-                     "/api/v1/documentos/buscar?q=x&limite=6",
-                     "/api/v1/documentos/buscar?q=x&limite=no",
-                     "/api/v1/documentos/buscar?q=" + "x" * 501]:
+        for path in [
+            "/api/v1/plazas?pagina=0",
+            "/api/v1/plazas?pagina=x",
+            "/api/v1/plazas?pagina=1&pagina=2",
+            "/api/v1/documentos/buscar",
+            "/api/v1/documentos/buscar?q=%20",
+            "/api/v1/documentos/buscar?q=x&limite=6",
+            "/api/v1/documentos/buscar?q=x&limite=no",
+            "/api/v1/documentos/buscar?q=" + "x" * 501,
+        ]:
             with self.subTest(path=path):
                 error = self.get(path, 422)
                 self.assertEqual(error["codigo"], "ENTRADA_INVALIDA")
@@ -73,8 +77,7 @@ class MockApiTests(unittest.TestCase):
         self.assertEqual(self.get("/api/v1/documentos/buscar?q=x")["resultados"], [])
         self.get("/api/v1/plazas/demo-001", 404)
         self.server.scenario = "unavailable"
-        for path in ["/api/v1/salud", "/api/v1/plazas",
-                     "/api/v1/documentos/buscar?q=x"]:
+        for path in ["/api/v1/salud", "/api/v1/plazas", "/api/v1/documentos/buscar?q=x"]:
             self.assertEqual(self.get(path, 503)["codigo"], "SERVICIO_NO_DISPONIBLE")
 
 

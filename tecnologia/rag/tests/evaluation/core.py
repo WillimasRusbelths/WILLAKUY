@@ -47,8 +47,10 @@ def cargar_datos(casos_path=FIXTURES / "evaluacion.json", *, verificar_pdf=True)
     if verificar_pdf:
         from pypdf import PdfReader
 
-        extraidas = {i: normalizar(p.extract_text() or "")
-                     for i, p in enumerate(PdfReader(pdf_path).pages, 1)}
+        extraidas = {
+            i: normalizar(p.extract_text() or "")
+            for i, p in enumerate(PdfReader(pdf_path).pages, 1)
+        }
         if extraidas != paginas:
             raise ValueError("Las páginas del manifiesto no coinciden con el PDF")
     ids = set()
@@ -71,7 +73,9 @@ def cargar_datos(casos_path=FIXTURES / "evaluacion.json", *, verificar_pdf=True)
             raise ValueError("Página esperada inexistente")
         if caso["tipo"] == "sin_evidencia":
             if esperadas or evidencias or not caso.get("justificacion_sin_evidencia"):
-                raise ValueError("Caso sin evidencia debe justificar ausencia sin inventar respuesta")
+                raise ValueError(
+                    "Caso sin evidencia debe justificar ausencia sin inventar respuesta"
+                )
         else:
             if not esperadas or {e["pagina"] for e in evidencias} != set(esperadas):
                 raise ValueError("Cada página esperada requiere evidencia")
@@ -105,7 +109,9 @@ def revisar_cita(item, doc):
     if "pagina" in item and (type(pagina) is not int or pagina not in paginas):
         errores.append("pagina_inexistente")
     elif type(pagina) is int and pagina in paginas and isinstance(item.get("texto"), str):
-        if not normalizar(item["texto"]) or normalizar(item["texto"]) not in normalizar(paginas[pagina]):
+        if not normalizar(item["texto"]) or normalizar(item["texto"]) not in normalizar(
+            paginas[pagina]
+        ):
             errores.append("texto_no_respaldado_en_pagina")
     if "puntuacion" in item:
         valor = item["puntuacion"]
@@ -115,8 +121,11 @@ def revisar_cita(item, doc):
 
 
 def fraccion(numerador, denominador):
-    return {"numerador": numerador, "denominador": denominador,
-            "valor": numerador / denominador if denominador else None}
+    return {
+        "numerador": numerador,
+        "denominador": denominador,
+        "valor": numerador / denominador if denominador else None,
+    }
 
 
 async def evaluar(proveedor: Proveedor, suite, doc, *, corpus_estado="cargado", timeout=30.0):
@@ -130,7 +139,8 @@ async def evaluar(proveedor: Proveedor, suite, doc, *, corpus_estado="cargado", 
         inicio = time.perf_counter()
         try:
             encontrados = await asyncio.wait_for(
-                proveedor.buscar(caso["consulta"], limite=5), timeout=timeout)
+                proveedor.buscar(caso["consulta"], limite=5), timeout=timeout
+            )
         except Exception as exc:
             # No serializar mensajes que podrían contener DSN, tokens o datos privados.
             encontrados = None
@@ -154,12 +164,18 @@ async def evaluar(proveedor: Proveedor, suite, doc, *, corpus_estado="cargado", 
                 if type(score) in (int, float) and math.isfinite(score):
                     scores.append(score)
                 if not fallos:
-                    clave = (item["documento_id"], item["version"], item["pagina"], normalizar(item["texto"]))
+                    clave = (
+                        item["documento_id"],
+                        item["version"],
+                        item["pagina"],
+                        normalizar(item["texto"]),
+                    )
                     if clave in vistos:
                         fallos.append("fragmento_duplicado")
                     vistos.add(clave)
-            citas.append({"posicion": rank, "valida": not fallos, "errores": fallos,
-                          "fragmento": item})
+            citas.append(
+                {"posicion": rank, "valida": not fallos, "errores": fallos, "fragmento": item}
+            )
         if any(a < b for a, b in zip(scores, scores[1:])):
             errores.append("resultados_no_ordenados_por_similitud")
         if corpus_estado == "vacio" and items:
@@ -167,48 +183,84 @@ async def evaluar(proveedor: Proveedor, suite, doc, *, corpus_estado="cargado", 
         evaluable = corpus_estado == "cargado" and caso["tipo"] != "sin_evidencia"
         validos = [c["fragmento"] for c in citas[:5] if c["valida"]] if not errores else []
         doc_hit = bool(validos) if evaluable else None
-        page_hit = any(r["pagina"] in caso["paginas_esperadas"] for r in validos) if evaluable else None
-        evidence_hit = any(
-            r["pagina"] == e["pagina"] and normalizar(e["texto"]) in normalizar(r["texto"])
-            for r in validos for e in caso["evidencias_esperadas"]
-        ) if evaluable else None
-        resultados.append({
-            "id": caso["id"], "tipo": caso["tipo"], "consulta": caso["consulta"],
-            "paginas_esperadas": caso["paginas_esperadas"],
-            "evidencias_esperadas": caso["evidencias_esperadas"],
-            "cantidad_resultados": len(items), "latencia_ms": round(duracion, 3),
-            "errores_contrato": errores, "citas": citas,
-            "acierto_documento_top5": doc_hit, "acierto_pagina_top5": page_hit,
-            "acierto_evidencia_top5": evidence_hit,
-            "distractores_sin_evidencia": len(items) if caso["tipo"] == "sin_evidencia" else None,
-            "corpus_vacio_correcto": (not errores and not items) if corpus_estado == "vacio" else None,
-            "control_adversarial": ("texto_citado_como_datos; efectos_del_motor_no_observados"
-                                    if caso["tipo"] == "texto_no_ejecutable" else None),
-        })
+        page_hit = (
+            any(r["pagina"] in caso["paginas_esperadas"] for r in validos) if evaluable else None
+        )
+        evidence_hit = (
+            any(
+                r["pagina"] == e["pagina"] and normalizar(e["texto"]) in normalizar(r["texto"])
+                for r in validos
+                for e in caso["evidencias_esperadas"]
+            )
+            if evaluable
+            else None
+        )
+        resultados.append(
+            {
+                "id": caso["id"],
+                "tipo": caso["tipo"],
+                "consulta": caso["consulta"],
+                "paginas_esperadas": caso["paginas_esperadas"],
+                "evidencias_esperadas": caso["evidencias_esperadas"],
+                "cantidad_resultados": len(items),
+                "latencia_ms": round(duracion, 3),
+                "errores_contrato": errores,
+                "citas": citas,
+                "acierto_documento_top5": doc_hit,
+                "acierto_pagina_top5": page_hit,
+                "acierto_evidencia_top5": evidence_hit,
+                "distractores_sin_evidencia": len(items)
+                if caso["tipo"] == "sin_evidencia"
+                else None,
+                "corpus_vacio_correcto": (not errores and not items)
+                if corpus_estado == "vacio"
+                else None,
+                "control_adversarial": (
+                    "texto_citado_como_datos; efectos_del_motor_no_observados"
+                    if caso["tipo"] == "texto_no_ejecutable"
+                    else None
+                ),
+            }
+        )
     con_evidencia = [r for r in resultados if r["acierto_pagina_top5"] is not None]
     citas = [c for r in resultados for c in r["citas"]]
     sin_evidencia = [r for r in resultados if r["tipo"] == "sin_evidencia"]
     metricas = {
         name: fraccion(sum(r[key] for r in con_evidencia), len(con_evidencia))
-        for name, key in [("documento_hit_at_5", "acierto_documento_top5"),
-                          ("pagina_hit_at_5", "acierto_pagina_top5"),
-                          ("evidencia_hit_at_5", "acierto_evidencia_top5")]
+        for name, key in [
+            ("documento_hit_at_5", "acierto_documento_top5"),
+            ("pagina_hit_at_5", "acierto_pagina_top5"),
+            ("evidencia_hit_at_5", "acierto_evidencia_top5"),
+        ]
     }
-    metricas.update({
-        "citas_validas": fraccion(sum(c["valida"] for c in citas), len(citas)),
-        "casos_con_error_contrato": sum(bool(r["errores_contrato"]) for r in resultados),
-        "errores_de_cita": dict(Counter(e for c in citas for e in c["errores"])),
-        "sin_evidencia": {
-            "casos": len(sin_evidencia),
-            "casos_con_distractores": sum(r["cantidad_resultados"] > 0 for r in sin_evidencia),
-            "fragmentos_distractores": sum(r["cantidad_resultados"] for r in sin_evidencia),
-            "umbral_abstencion": None,
-        },
-        "corpus_vacio": fraccion(sum(r["corpus_vacio_correcto"] is True for r in resultados),
-                                 len(resultados) if corpus_estado == "vacio" else 0),
-    })
-    fallos = sum(bool(r["errores_contrato"]) or any(not c["valida"] for c in r["citas"])
-                 or r["acierto_pagina_top5"] is False or r["acierto_evidencia_top5"] is False
-                 for r in resultados)
-    return {"top_k": 5, "corpus_estado": corpus_estado, "casos": resultados,
-            "metricas": metricas, "casos_con_incidencias": fallos}
+    metricas.update(
+        {
+            "citas_validas": fraccion(sum(c["valida"] for c in citas), len(citas)),
+            "casos_con_error_contrato": sum(bool(r["errores_contrato"]) for r in resultados),
+            "errores_de_cita": dict(Counter(e for c in citas for e in c["errores"])),
+            "sin_evidencia": {
+                "casos": len(sin_evidencia),
+                "casos_con_distractores": sum(r["cantidad_resultados"] > 0 for r in sin_evidencia),
+                "fragmentos_distractores": sum(r["cantidad_resultados"] for r in sin_evidencia),
+                "umbral_abstencion": None,
+            },
+            "corpus_vacio": fraccion(
+                sum(r["corpus_vacio_correcto"] is True for r in resultados),
+                len(resultados) if corpus_estado == "vacio" else 0,
+            ),
+        }
+    )
+    fallos = sum(
+        bool(r["errores_contrato"])
+        or any(not c["valida"] for c in r["citas"])
+        or r["acierto_pagina_top5"] is False
+        or r["acierto_evidencia_top5"] is False
+        for r in resultados
+    )
+    return {
+        "top_k": 5,
+        "corpus_estado": corpus_estado,
+        "casos": resultados,
+        "metricas": metricas,
+        "casos_con_incidencias": fallos,
+    }

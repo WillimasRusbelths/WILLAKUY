@@ -4,15 +4,15 @@ import json
 from dataclasses import replace
 
 import pytest
-from conftest import FIXTURES, TestOnlyEncoder, WordTokenizer
 from pypdf import PdfWriter
-
 from willakuy_rag.chunking import split_pages
 from willakuy_rag.cli import main
 from willakuy_rag.config import Settings
 from willakuy_rag.ingestion import Page, extract_pdf
 from willakuy_rag.retrieval import Retriever, crear_retriever
 from willakuy_rag.utils import PdfIngestionError, RagUnavailableError
+
+from .conftest import FIXTURES, TestOnlyEncoder, WordTokenizer
 
 
 def test_pdf_preserves_physical_pages_text_and_sha(pdf_path, pdf_metadata):
