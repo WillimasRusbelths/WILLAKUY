@@ -10,8 +10,8 @@ usuario prevalecen sobre estos documentos.
 - MVP1 incluye plazas estructuradas y RAG documental.
 - Roles y metodología están en `docs/00-gestion/`. Un sprint es común a los cinco.
 - `tecnologia/rag/` contiene el módulo RAG; se integra con el backend de
-  `tecnologia/backend/`. Flutter vive en `tecnologia/app/` y despliegue en
-  `tecnologia/infra/`. Son ubicaciones objetivo; la aplicación aún debe construirse.
+  `tecnologia/backend/`. Flutter vive en `tecnologia/app/` y el entorno reproducible en
+  `tecnologia/infra/`. S1 está implementado y probado con API/DB/modelo reales.
 - El primer sprint entrega recuperación documental con páginas y una consulta de
   plazas. La generación de respuestas RAG se incorpora y evalúa después.
 - No copiar el alcance ni los roles de `feat/bootstrap-willakuy`: contradicen la
@@ -50,9 +50,13 @@ usuario prevalecen sobre estos documentos.
 - Actualmente se puede comprobar la planificación con OpenSpec 1.14.1:
   `openspec list --json`, `openspec doctor --json`,
   `openspec validate --all --strict --no-interactive`.
-- Para el primer sprint: `openspec status --change sprint-01-base-plazas-rag --json`.
+- El cierre S1 está en `docs/00-gestion/cierre-s1.md`; sus artefactos quedan en
+  `openspec/changes/archive/2026-10-19-sprint-01-base-plazas-rag/`. Para nuevo trabajo,
+  consultar `openspec list --json` y proponer un cambio; no editar S1 archivado.
   La existencia de artefactos no significa implementación ni aprobación del equipo.
-- Ejecuta pruebas del backend, Flutter y servicios cuando se hayan implementado,
-  usando los comandos documentados por sus manifiestos. No declares que pasaron
+- Backend y RAG comparten el workspace/lockfile de la raíz. La guía vigente es
+  `docs/00-gestion/arranque-s1.md`; el runner `tecnologia.infra.test_python` exige
+  DB/modelo reales y crea sus propias bases temporales. Ejecuta además análisis,
+  pruebas Flutter y aceptación cuando el cambio afecte esos recorridos. No declares que pasaron
   pruebas inexistentes ni sustituyas un fallo funcional por una comprobación trivial.
 - Ningún checkbox completado o cero pruebas sustituye evidencia de comportamiento.

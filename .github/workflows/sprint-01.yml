@@ -91,7 +91,23 @@ jobs:
           flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BASE_URL=http://127.0.0.1:8000
       - run: uv run --no-sync playwright install --with-deps chromium
       - name: Recorridos completos con navegador y servicios reales
-        run: uv run --no-sync python -m tecnologia.infra.acceptance --output .artifacts/acceptance
+        run: |
+          uv run --no-sync python - <<'PY'
+          import sys
+          import traceback
+
+          from tecnologia.infra.acceptance import main
+
+          sys.argv = ["acceptance", "--output", ".artifacts/acceptance"]
+          try:
+              main()
+          except Exception:
+              # El recorrido solo usa fixtures sintéticas. Mantener el error
+              # visible en Checks incluso si no puede descargarse el log.
+              details = traceback.format_exc().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::error title=Falló la aceptación real::{details}", flush=True)
+              raise
+          PY
       - name: Construir contenedor de API
         run: docker build -f tecnologia/infra/Dockerfile.api -t willakuy-api:s1 .
       - name: Validar Compose

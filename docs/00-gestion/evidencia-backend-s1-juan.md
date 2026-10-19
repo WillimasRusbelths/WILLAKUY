@@ -1,5 +1,9 @@
 # Evidencia de implementación independiente — backend S1 de Juan
 
+> Registro histórico de la entrega independiente. El estado integrado, revisiones
+> y resultados definitivos están en [el cierre de S1](../00-gestion/cierre-s1.md).
+> Para ejecutar el proyecto usa [la guía vigente](../00-gestion/arranque-s1.md).
+
 Rama: `feat/s1-api-plazas`. Autor: Juan Josué, con asistencia de Codex.
 Base de trabajo: `ae228e9` más cambios locales de esta entrega.
 Williams: conformidad de la revisión de contratos comunicada por Juan en el chat.

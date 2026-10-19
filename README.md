@@ -1,29 +1,25 @@
 # WILLAKUY
 
-Plataforma de consulta de plazas de trabajo y prácticas del piloto DREA, con
-asistente y RAG documental respaldado por fuentes oficiales.
+Consulta de plazas y evidencia documental del MVP1. El primer sprint integra
+FastAPI, PostgreSQL 16/pgvector, recuperación E5 multilingüe real y Flutter web.
+La aplicación recupera fragmentos con documento, versión, página y fuente.
+La generación de respuestas se implementará en otro cambio del MVP1.
 
-El MVP1 incluye RAG. El equipo trabaja en sprints compartidos con tareas individuales.
-Incluye backend de plazas, módulo RAG con procedencia, evaluador de recuperación
-y cliente Flutter web. Esta rama integra las entregas del primer sprint para
-comprobar una consulta de plaza y recuperar un fragmento PDF con página y fuente.
-Los datos sintéticos y el mock HTTP se reservan para desarrollo y pruebas.
-
+- [Arranque desde un clon limpio](docs/00-gestion/arranque-s1.md)
+- [Cierre de S1, pruebas y evidencia](docs/00-gestion/cierre-s1.md)
+- [Objetivo y entregas del sprint](docs/00-gestion/sprint-01.md)
 - [Constitución técnica y roles](docs/00-gestion/constitucion-mvp1.md)
 - [Alcance del MVP1](docs/01-analisis-de-sistema/01-alcance-mvp1.md)
-- [Sprint 01: tareas, ramas y cómo empezar](docs/00-gestion/sprint-01.md)
-- [Cliente Flutter de Williams: arranque, pruebas y pendientes](docs/00-gestion/entrega-williams-s1.md)
-- [Contrato API](docs/api/openapi.yaml) y [contrato RAG](docs/api/rag-interface.md)
-- [Backend: instalación, migraciones y pruebas](tecnologia/backend/README.md)
-- [Evidencia y pendientes del backend S1](docs/00-gestion/evidencia-backend-s1-juan.md)
-- [Cambio OpenSpec del primer sprint](openspec/changes/sprint-01-base-plazas-rag/proposal.md)
-- [Reglas comunes para agentes](AGENTS.md)
+- [Contrato HTTP](docs/api/openapi.yaml) y [contrato interno RAG](docs/api/rag-interface.md)
+- [Especificaciones vigentes](openspec/specs/)
+- [Archivo del cambio S1](openspec/changes/archive/2026-10-19-sprint-01-base-plazas-rag/)
+- [Base para el siguiente sprint](docs/00-gestion/siguiente-sprint.md)
+- [Instrucciones para agentes](AGENTS.md)
 
-Código objetivo: `tecnologia/backend/`, `tecnologia/app/`, `tecnologia/infra/`
-y el módulo `tecnologia/rag/`. Documentación en `docs/`; especificaciones y cambios
-en `openspec/`. Las integraciones de Codex/Antigravity, Claude Code y OpenCode
-mantienen sus rutas estándar y usan la misma planificación.
+Código en `tecnologia/backend/`, `tecnologia/rag/` y `tecnologia/app/`; entorno y
+aceptación en `tecnologia/infra/`. Python comparte el workspace y `uv.lock` de la
+raíz. Las muestras sintéticas se reservan para pruebas e ingesta explícita;
+no hay respuestas de ejemplo como fallback de producción.
 
-CLI acordada: OpenSpec 1.14.1, Node >=20.19.0. Para empezar usa la guía de S1;
-no reinicialices OpenSpec ni fusiones automáticamente la antigua propuesta
-`feat/bootstrap-willakuy`, que contiene otro alcance y otros roles.
+OpenSpec 1.14.1 está inicializado. Conservar `.agents/`, `.claude/`, `.opencode/`
+y `openspec/` en sus rutas estándar; no reinicializar herramientas para arrancar.
