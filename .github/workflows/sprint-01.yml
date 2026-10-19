@@ -93,13 +93,14 @@ jobs:
       - name: Recorridos completos con navegador y servicios reales
         run: |
           uv run --no-sync python - <<'PY'
-          import runpy
           import sys
           import traceback
 
+          from tecnologia.infra.acceptance import main
+
           sys.argv = ["acceptance", "--output", ".artifacts/acceptance"]
           try:
-              runpy.run_module("tecnologia.infra.acceptance", run_name="__main__")
+              main()
           except Exception:
               # El recorrido solo usa fixtures sintéticas. Mantener el error
               # visible en Checks incluso si no puede descargarse el log.
