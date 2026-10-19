@@ -91,13 +91,10 @@ def browser_checks(page, web_url, api_url, *, with_model, screenshot):
         expect(page.get_by_label("Página 2", exact=False).first).to_be_visible(timeout=60000)
         (screenshot.parent / "documentos-dom.html").write_text(page.content())
         page.screenshot(path=str(screenshot.parent / "documentos.png"), full_page=True)
-        reference = page.get_by_role("group", name=re.compile("Convocatoria.*Página 2"))
-        expect(reference.get_by_role("textbox").first).to_have_value(
-            re.compile("formulario DEMO-A")
-        )
-        expect(reference.get_by_role("textbox").last).to_have_value(
-            "https://example.org/fixtures/convocatoria-sintetica.pdf"
-        )
+        expect(page.get_by_label("formulario DEMO-A", exact=False).first).to_be_visible()
+        expect(
+            page.get_by_label("https://example.org/fixtures/convocatoria-sintetica.pdf").first
+        ).to_be_visible()
         assert any(
             "/documentos/buscar" in response.url and response.status == 200
             for response in responses
@@ -166,6 +163,7 @@ def main():
         report = {
             "modo": "parcial_sin_modelo" if args.without_model else "real",
             "codigo_revision": run(["git", "rev-parse", "HEAD"], environment).strip(),
+            "working_tree_dirty": bool(run(["git", "status", "--porcelain"], environment).strip()),
             "csv": json.loads(seed),
             "checks": [],
         }
@@ -195,6 +193,7 @@ def main():
             provider_metadata = {
                 "corpus_version": suite["corpus_version"],
                 "codigo_revision": report["codigo_revision"],
+                "working_tree_dirty": report["working_tree_dirty"],
                 "paquete_version": version("willakuy-rag"),
                 "db_version": database_version,
                 "modelo": {
@@ -348,6 +347,12 @@ def main():
                                 timeout=60000
                             )
                     report["checks"].append("browser_caida_y_reintento")
+                except Exception as error:
+                    page.screenshot(path=str(output / "browser-error.png"), full_page=True)
+                    (output / "browser-error.txt").write_text(
+                        type(error).__name__ + ": " + str(error)
+                    )
+                    raise
                 finally:
                     browser.close()
             dsn = urls["acceptance"].replace("postgresql+psycopg://", "postgresql://", 1)

@@ -25,6 +25,29 @@ def file_sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _public_model_permissions(manifest):
+    """Pesos públicos legibles por el usuario sin privilegios del contenedor."""
+    names = {
+        "config.json",
+        "modules.json",
+        "sentence_bert_config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "sentencepiece.bpe.model",
+        "1_Pooling/config.json",
+        "model.safetensors",
+        "pytorch_model.bin",
+    }
+    root = manifest.path.parent
+    root.chmod(0o755)
+    for name in manifest.files.keys() & names:
+        artifact = root / name
+        artifact.chmod(0o644)
+        artifact.parent.chmod(0o755)
+    manifest.path.chmod(0o644)
+
+
 class ModelManifest:
     def __init__(self, path: Path):
         try:
@@ -100,6 +123,7 @@ def download_model(destination: Path, revision: str | None = None) -> Path:
             manifest = ModelManifest(manifest_path)
             if revision is not None and manifest.data["revision"] != revision:
                 raise ValueError("Use otro directorio para otra revisión.")
+            _public_model_permissions(manifest)
             return manifest_path
         if destination.exists() and any(destination.iterdir()):
             raise ValueError("El destino debe estar vacío para conservar archivos previos.")
@@ -153,7 +177,7 @@ def download_model(destination: Path, revision: str | None = None) -> Path:
             manifest.write_text(
                 json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
             )
-            ModelManifest(manifest)
+            _public_model_permissions(ModelManifest(manifest))
             bundle.replace(destination)
         return manifest_path
     except Exception:

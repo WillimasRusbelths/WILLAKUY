@@ -30,9 +30,13 @@ class SourceLink extends StatelessWidget {
         icon: const Icon(Icons.open_in_new, size: 18),
         label: const Text('Abrir fuente'),
       ),
-      SelectableText(
-        uri.toString(),
-        style: Theme.of(context).textTheme.bodySmall,
+      Semantics(
+        label: uri.toString(),
+        excludeSemantics: true,
+        child: SelectableText(
+          uri.toString(),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       ),
     ],
   );

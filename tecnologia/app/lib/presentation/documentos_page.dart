@@ -119,7 +119,11 @@ class _DocumentosPageState extends State<DocumentosPage> {
                           const SizedBox(height: 8),
                           Text('Página ${fragmento.pagina}'),
                           const SizedBox(height: 12),
-                          SelectableText(fragmento.texto),
+                          Semantics(
+                            label: fragmento.texto,
+                            excludeSemantics: true,
+                            child: SelectableText(fragmento.texto),
+                          ),
                           const SizedBox(height: 16),
                           SourceLink(uri: fragmento.fuente),
                         ],

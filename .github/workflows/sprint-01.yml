@@ -3,7 +3,7 @@ name: Sprint 01
 on:
   pull_request:
   push:
-    branches: [main, feat/s1-integracion-cierre]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -73,6 +73,7 @@ Estas órdenes cargan deliberadamente datos de pruebas identificados; no son
 fuentes institucionales ni un fallback de producción:
 
 ```bash
+chmod -R a+rX tecnologia/rag/tests/fixtures
 docker compose --env-file tecnologia/infra/.env -f tecnologia/infra/compose.yaml exec api \
   /app/.venv/bin/willakuy-importar /fixtures/plazas-sinteticas.csv
 docker compose --env-file tecnologia/infra/.env -f tecnologia/infra/compose.yaml exec api \
