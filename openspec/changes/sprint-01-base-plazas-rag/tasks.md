@@ -157,10 +157,16 @@ La revisión de Juan y la integración por PR siguen pendientes.
 Rama: `feat/s1-flutter-consulta`. Revisores: Elio para UX y Juan para contrato.
 Referencia: cliente-consulta.
 
-- [ ] 5.1 Crear proyecto Flutter con versión y lockfile, URL de API configurable y repositorio de datos compatible con OpenAPI; entregar guía de arranque y test de configuración. Dependencia: 0.1; usar mock HTTP local para desarrollo sin esperar backend y usar API real en aceptación. Evidencia: análisis/build web completados, sin fixture empaquetada ni fallback ficticio en producción. Estimación: 60 min.
+- [x] 5.1 Crear proyecto Flutter con versión y lockfile, URL de API configurable y repositorio de datos compatible con OpenAPI; entregar guía de arranque y test de configuración. Dependencia: 0.1; usar mock HTTP local para desarrollo sin esperar backend y usar API real en aceptación. Evidencia: análisis/build web completados, sin fixture empaquetada ni fallback ficticio en producción. Estimación: 60 min.
 - [ ] 5.2 Implementar listado, filtro y detalle con estado/fuente, más tests de widgets para interacción, vacío y error/reintento. Dependencia: 5.1; 2.3 para integración real. Evidencia: pruebas pasan y recorrido real muestra el ID solicitado y su fuente. Estimación: 60 min.
 - [ ] 5.3 Implementar consulta documental mostrando fragmento, título, página y fuente como texto; añadir tests de presentación y error. Dependencia: 5.1; 2.4 para integración. Evidencia: pregunta de referencia muestra el fragmento correcto sin presentarlo como respuesta generada. Estimación: 60 min.
 - [ ] 5.4 Ejecutar los dos recorridos con API/DB/modelo reales y documentar arranque, errores y reintento; adjuntar resultados de análisis/tests/build. Dependencia: 5.2/5.3 y módulos integrados. Evidencia: guía reproducible, revisión de Elio/Juan y comprobaciones que Jonathan pueda ejecutar en CI. Estimación: 60 min.
+
+Entrega cliente: ver `docs/00-gestion/entrega-williams-s1.md`. Flutter 3.35.7/
+Dart 3.9.2, lockfile generado y validado, análisis sin incidencias, 19 tests pasan
+y build web completado. UI y adaptador de 5.2/5.3 están implementados y probados
+contra contrato/dobles; las casillas siguen pendientes porque requieren recorrido
+con los endpoints reales de Juan/Henry. 5.4 y revisión de Elio/Juan siguen pendientes.
 
 ## 6. Integración y cierre compartido
 
