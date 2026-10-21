@@ -10,6 +10,7 @@ import time
 from contextlib import ExitStack, contextmanager
 from importlib.metadata import version
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import psycopg
@@ -84,9 +85,20 @@ def browser_checks(page, web_url, api_url, *, with_model, screenshot):
     assert any("ugel=UGEL-DEMO-A" in response.url for response in responses)
     page.get_by_role("tab", name=re.compile("Documentos")).click()
     field = page.get_by_role("textbox", name=re.compile("Consulta documental"))
+    query = "Qué formulario se requiere para postular?"
+    # Flutter 3.35.7 activa el editor después del foco y entonces configura
+    # autocorrect. Antes solo existe el input semántico, aún sin sus eventos.
     field.click()
-    page.keyboard.insert_text("Qué formulario se requiere para postular?")
-    page.get_by_role("button", name="Buscar evidencia").click()
+    expect(field).to_have_attribute("autocorrect", "on")
+    field.fill(query)
+    expect(field).to_have_value(query)
+    with page.expect_request(
+        lambda request: (
+            request.url.startswith(api_url + "/api/v1/documentos/buscar?")
+            and parse_qs(urlsplit(request.url).query).get("q") == [query]
+        )
+    ):
+        page.get_by_role("button", name="Buscar evidencia").click()
     if with_model:
         expect(page.get_by_label("Página 2", exact=False).first).to_be_visible(timeout=60000)
         (screenshot.parent / "documentos-dom.html").write_text(page.content())
