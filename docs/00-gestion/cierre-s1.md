@@ -83,3 +83,14 @@ Para trabajar: [guía de arranque](arranque-s1.md). Para planificar otro increme
 individuales anteriores son registros históricos; esta acta describe el estado
 integrado. Overleaf, corpus oficial y despliegue institucional siguen pendientes
 fuera del objetivo técnico S1.
+
+
+## Evidencia complementaria de Henry
+
+Después del cierre, Henry publicó el [PR #7](https://github.com/WillimasRusbelths/WILLAKUY/pull/7)
+con un reporte de ejecución local de S1-04 sobre el checkout `38c3162`, fechado
+el 20 de octubre de 2026 (America/Lima). Se conserva en
+[su entrega](entrega-henry-s1.md), diferenciando sus resultados reportados de la
+aceptación integrada y la revisión técnica delegada anteriores.
+La conciliación actualiza esa rama con `main` y mantiene las 25 tareas archivadas;
+no reabre S1 ni modifica la implementación, los contratos o las especificaciones vigentes.
