@@ -1,8 +1,9 @@
 # Tasks
 
 Cambio: `herramienta-sql-asistente`. Rama: `codex/herramienta-sql-asistente`.
-Responsable: Juan Josué. Revisores propuestos: Henry (backend/consumidor) y
-Jonathan (operación/runner). Ninguna revisión se considera realizada por nombrarla.
+Responsable: Juan Josué. Revisores: Henry (backend/consumidor) y
+Jonathan (operación/runner). Juan comunicó su conformidad en el chat;
+la procedencia y los límites del registro constan en la evidencia de entrega.
 No hay IDs Jira, fechas de sprint ni horas humanas aprobadas asociadas a este plan.
 
 El avance se registra en las casillas y su evidencia; la existencia de
@@ -25,17 +26,18 @@ aceptación en PR pequeños sin declarar la capacidad completa antes de verifica
 ## 3. Regresión, evidencia y revisión de entrega
 
 - [x] 3.1 Ejecutar aceptación independiente de la herramienta con DB temporal PostgreSQL 16/pgvector y regresión de backend/contrato HTTP dentro del workspace; adaptar el runner compartido solo si un fixture propio necesita otra URL de pruebas, coordinado con Jonathan. Responsable: Juan; revisor: Jonathan. Dependencia: 2.1–2.3. Evidencia: comandos/commit/resultados reproducibles, tres operaciones desde Python sin LLM/HTTP/embeddings, cinco endpoints y schemas sin cambios, Ruff y OpenSpec 1.14.1 estrictos; CI descubre los tests nuevos sin omitir suites existentes y la aceptación real no se sustituye por dobles ni pruebas parciales.
-- [ ] 3.2 Presentar la entrega en PR pequeño con contrato, configuración, comportamiento y evidencia; registrar observaciones y revisión del consumidor Henry y de operación Jonathan sin atribuir aprobaciones. Responsable: Juan; revisor: Henry. Dependencia: 3.1. Evidencia: diff limitado a esta capacidad, README/contrato reproducibles, revisión de otro integrante registrada y pendientes de integración futura distinguidos del alcance aceptado; corregir observaciones antes de considerar lista la entrega.
+- [x] 3.2 Presentar la entrega en PR pequeño con contrato, configuración, comportamiento y evidencia; registrar observaciones y revisión del consumidor Henry y de operación Jonathan sin atribuir aprobaciones. Responsable: Juan; revisor: Henry. Dependencia: 3.1. Evidencia: diff limitado a esta capacidad, README/contrato reproducibles, revisión de otro integrante registrada y pendientes de integración futura distinguidos del alcance aceptado; corregir observaciones antes de considerar lista la entrega.
 
 ## Evidencia de implementación
 
-PR en borrador: https://github.com/WillimasRusbelths/WILLAKUY/pull/9.
+PR: https://github.com/WillimasRusbelths/WILLAKUY/pull/9.
 Commit de código: `3d9c9cf013eb995a2d861b053e4e447f5389f604`.
 CI completa aprobada: https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/39541335491.
 206 pruebas Python y 45 subcasos, PostgreSQL 16/pgvector real, 19 pruebas Flutter,
 navegador y contenedores aprobados. Evidencia y límites:
 `docs/00-gestion/evidencia-herramienta-sql-juan.md`.
-La tarea 3.2 queda abierta por revisión de Henry/Jonathan y resolución de observaciones.
+Tarea 3.2 completada: Juan comunicó en el chat la conformidad de Henry/Jonathan,
+sin observaciones comunicadas. No equivale a una revisión formal APPROVED en GitHub.
 
 ## Workflow follow-up
 

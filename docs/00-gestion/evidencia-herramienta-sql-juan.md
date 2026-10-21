@@ -2,8 +2,8 @@
 
 Cambio SDD: `herramienta-sql-asistente`. Rama: `codex/herramienta-sql-asistente`.
 Base: `c57fe26`; implementación: `3d9c9cf013eb995a2d861b053e4e447f5389f604`.
-Entrega: [PR #9](https://github.com/WillimasRusbelths/WILLAKUY/pull/9), en borrador.
-Revisión de Henry y Jonathan pendiente. No se atribuyen firmas ni aceptación humana.
+Entrega: [PR #9](https://github.com/WillimasRusbelths/WILLAKUY/pull/9).
+Conformidad de Henry y Jonathan comunicada por Juan Josué en el chat.
 
 ## Construcción independiente
 
@@ -76,9 +76,17 @@ DB temporal. Ninguna de estas comprobaciones acredita generación conversacional
 
 ## Revisión y cierre
 
-Las tareas 1.1–3.1 tienen implementación, documentación y evidencia local/remota:
-**6 de 7 tareas verificadas**. La tarea 3.2 permanece pendiente de revisión de otro
-integrante y resolución de observaciones; el PR ya está presentado en borrador.
-No se archiva el cambio ni se fusiona el PR por terminar el código. Henry revisará
-contrato/composición/errores; Jonathan, operación/entorno. Sus aprobaciones no
-se presuponen por figurar como revisores previstos.
+Las tareas 1.1–3.1 tienen implementación, documentación y evidencia local/remota.
+Juan Josué comunicó en este chat: «Henry/Jonathan estan de acuerdo».
+Se registra esa comunicación como conformidad de los revisores previstos,
+Henry para contrato/composición/errores y Jonathan para operación/entorno.
+No se comunicaron observaciones pendientes ni detalles de su revisión.
+El registro procede de Juan; no constituye firmas, comentarios directos de los
+revisores ni revisiones formales APPROVED en GitHub.
+
+Con esta confirmación se completa la tarea 3.2: **7 de 7 tareas completadas**.
+La [CI del commit documental d8ce562](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/39542040037)
+también terminó con éxito. Este registro de conformidad solo cambia documentación.
+La integración del PR y el archivo SDD siguen pendientes de sus pasos respectivos;
+no se autoriza una fusión por registrar la conformidad. La conexión del grafo del
+asistente corresponde a otro cambio de Henry.

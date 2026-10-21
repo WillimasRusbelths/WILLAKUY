@@ -1,7 +1,8 @@
 # Contrato interno de consulta SQL para el asistente — versión 1
 
 Cambio SDD: `herramienta-sql-asistente`. Responsable: Juan Josué.
-Revisión consumidora de Henry y revisión operativa de Jonathan: pendientes.
+Conformidad de Henry (consumidor) y Jonathan (operación) comunicada por Juan Josué
+en el chat; trazabilidad en `docs/00-gestion/evidencia-herramienta-sql-juan.md`.
 Esta interfaz es Python; no añade un endpoint ni autentica usuarios de un canal.
 
 ## Solicitud
