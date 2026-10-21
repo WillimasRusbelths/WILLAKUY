@@ -7,13 +7,13 @@ from pathlib import Path
 import numpy as np
 import psycopg
 import pytest
-from conftest import TestOnlyEncoder
-
 from willakuy_rag.chunking import Chunk
 from willakuy_rag.config import Settings
 from willakuy_rag.ingestion import extract_pdf
 from willakuy_rag.retrieval import Retriever
 from willakuy_rag.utils import RagUnavailableError
+
+from .conftest import TestOnlyEncoder
 
 pytestmark = pytest.mark.postgres
 

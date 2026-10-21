@@ -26,25 +26,3 @@ dev = ["pytest==9.1.1", "ruff==0.17.1", "alembic==1.20.0", "sqlalchemy==2.0.55"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/willakuy_rag"]
-
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
-
-[tool.uv.sources]
-torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-markers = [
-  "postgres: requiere RAG_TEST_DATABASE_URL de PostgreSQL 16/pgvector dedicado",
-  "real_model: requiere RAG_TEST_MODEL_MANIFEST con pesos E5 reales verificados",
-]
-
-[tool.ruff]
-target-version = "py312"
-line-length = 100
-
-[tool.ruff.lint]
-select = ["E", "F", "I", "UP"]

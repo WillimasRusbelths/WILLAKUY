@@ -6,7 +6,6 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-
 from willakuy_rag.embeddings import PROFILE, E5Encoder, ModelManifest, download_model
 from willakuy_rag.utils import RagUnavailableError
 
@@ -82,6 +81,7 @@ def test_download_pins_all_files_verifies_upstream_hash_and_publishes_atomically
     import shutil
 
     import huggingface_hub
+    import willakuy_rag.embeddings as embeddings
 
     source = manifest_path.parent
     data = json.loads(manifest_path.read_text())
@@ -90,6 +90,7 @@ def test_download_pins_all_files_verifies_upstream_hash_and_publishes_atomically
         for name, digest in data["files"].items()
     ]
     info = SimpleNamespace(sha="b" * 40, card_data={"license": "mit"}, siblings=siblings)
+    monkeypatch.setattr(embeddings, "MODEL_REVISION", "b" * 40)
     monkeypatch.setattr(huggingface_hub.HfApi, "model_info", lambda *a, **kw: info)
     revisions = []
 

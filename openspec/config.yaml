@@ -12,8 +12,8 @@ context: |
   Todos prueban su trabajo. Cada cambio tiene responsable y revisor distinto del autor.
 
   Stack objetivo: Flutter, Python 3.12/FastAPI, PostgreSQL 16, LangGraph y Docker Compose.
-  RAG será un módulo integrado al backend. pgvector en el mismo PostgreSQL es la
-  decisión inicial propuesta para vectores; validar compatibilidad al implementar.
+  RAG es un módulo instalado junto al backend. pgvector en el mismo PostgreSQL
+  está validado para S1 con E5 multilingüe real en CPU y revisión fija.
   Los registros estructurados y su vigencia se consultan por SQL. RAG responde
   sobre documentos oficiales seleccionados con citas de documento, página y fuente.
   Corpus inicial acotado a PDFs con texto extraíble de convocatorias/prácticas;
@@ -29,10 +29,12 @@ context: |
   OpenAPI, contrato RAG y mock de desarrollo están versionados; trabajar contra ellos.
   El DEDS v0.1 necesita actualizar su exclusión de RAG. La propuesta de la rama
   feat/bootstrap-willakuy contiene otros roles y alcance; no fusionarla sin reconciliar.
-  La base incluye planificación, contratos, fixtures y herramientas locales de desarrollo.
-  El backend, RAG con embeddings reales, Flutter y CI del producto siguen pendientes.
-  Las rutas objetivo son tecnologia/backend, tecnologia/app, tecnologia/infra y
-  tecnologia/rag; no describir componentes propuestos como instalados o funcionales.
+  S1 está integrado en main: backend, RAG con E5/pgvector, evaluación, Flutter y CI.
+  Se comprobaron 123 pruebas Python, 19 Flutter y ambos recorridos con servicios reales
+  desde un clon limpio. Evidencia y límites en docs/00-gestion/cierre-s1.md.
+  Las especificaciones consolidadas viven en openspec/specs y S1 queda archivado.
+  La generación, corpus institucional y despliegue del piloto requieren cambios nuevos;
+  no describirlos como implementados por haber completado recuperación documental.
 
 rules:
   proposal:

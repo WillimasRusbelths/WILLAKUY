@@ -216,3 +216,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Evidencias locales de aceptación; los reportes revisados viven en docs/.
+/.artifacts/
+
+# Flutter: artefactos locales; versionar pubspec.lock del cliente.
+tecnologia/app/.dart_tool/
+tecnologia/app/.flutter-plugins
+tecnologia/app/.flutter-plugins-dependencies
+tecnologia/app/.packages
+tecnologia/app/coverage/
+tecnologia/app/.fvm/
+
+# La regla genérica lib/ de Python no debe ocultar fuentes Dart.
+!tecnologia/app/lib/
+!tecnologia/app/lib/**

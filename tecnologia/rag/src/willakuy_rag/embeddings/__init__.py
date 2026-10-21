@@ -11,17 +11,10 @@ import numpy as np
 
 from willakuy_rag.utils import RagUnavailableError
 
-MODEL_ID = "intfloat/multilingual-e5-small"
-PROFILE = {
-    "model_id": MODEL_ID,
-    "dimension": 384,
-    "normalize": True,
-    "query_prefix": "query: ",
-    "passage_prefix": "passage: ",
-    "pooling": "mean",
-    "max_seq_length": 512,
-    "license": "mit",
-}
+_PINNED = json.loads(Path(__file__).with_name("model.json").read_text(encoding="utf-8"))
+MODEL_ID = _PINNED["model_id"]
+MODEL_REVISION = _PINNED["revision"]
+PROFILE = {key: value for key, value in _PINNED.items() if key != "revision"}
 
 
 def file_sha256(path: Path) -> str:
@@ -30,6 +23,29 @@ def file_sha256(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def _public_model_permissions(manifest):
+    """Pesos públicos legibles por el usuario sin privilegios del contenedor."""
+    names = {
+        "config.json",
+        "modules.json",
+        "sentence_bert_config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "sentencepiece.bpe.model",
+        "1_Pooling/config.json",
+        "model.safetensors",
+        "pytorch_model.bin",
+    }
+    root = manifest.path.parent
+    root.chmod(0o755)
+    for name in manifest.files.keys() & names:
+        artifact = root / name
+        artifact.chmod(0o644)
+        artifact.parent.chmod(0o755)
+    manifest.path.chmod(0o644)
 
 
 class ModelManifest:
@@ -95,7 +111,7 @@ class ModelManifest:
 
 
 def download_model(destination: Path, revision: str | None = None) -> Path:
-    """Resuelve una revisión una sola vez; todas las descargas usan su SHA inmutable."""
+    """Descarga la revisión versionada; todos sus archivos se verifican antes de publicar."""
     from huggingface_hub import HfApi, hf_hub_download
 
     if revision is not None and not re.fullmatch(r"[a-f0-9]{40}", revision):
@@ -107,12 +123,15 @@ def download_model(destination: Path, revision: str | None = None) -> Path:
             manifest = ModelManifest(manifest_path)
             if revision is not None and manifest.data["revision"] != revision:
                 raise ValueError("Use otro directorio para otra revisión.")
+            _public_model_permissions(manifest)
             return manifest_path
         if destination.exists() and any(destination.iterdir()):
             raise ValueError("El destino debe estar vacío para conservar archivos previos.")
-        info = HfApi().model_info(MODEL_ID, revision=revision or "main", files_metadata=True)
+        info = HfApi().model_info(
+            MODEL_ID, revision=revision or MODEL_REVISION, files_metadata=True
+        )
         sha = info.sha
-        if not re.fullmatch(r"[a-f0-9]{40}", sha) or (revision is not None and sha != revision):
+        if not re.fullmatch(r"[a-f0-9]{40}", sha) or sha != (revision or MODEL_REVISION):
             raise ValueError
         if str(info.card_data.get("license", "")).lower() != "mit":
             raise ValueError
@@ -158,7 +177,7 @@ def download_model(destination: Path, revision: str | None = None) -> Path:
             manifest.write_text(
                 json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
             )
-            ModelManifest(manifest)
+            _public_model_permissions(ModelManifest(manifest))
             bundle.replace(destination)
         return manifest_path
     except Exception:

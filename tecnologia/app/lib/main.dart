@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+import 'app.dart';
+import 'core/app_config.dart';
+import 'data/http_consulta_repository.dart';
+
+void main() {
+  const baseUrl = String.fromEnvironment('API_BASE_URL');
+  AppConfig config;
+  try {
+    config = AppConfig(baseUrl);
+  } on ArgumentError {
+    runApp(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Falta configurar una dirección válida para el servicio.',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
+  runApp(
+    WillakuyApp(
+      repository: HttpConsultaRepository(config: config, client: http.Client()),
+    ),
+  );
+}
