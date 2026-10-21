@@ -1,7 +1,8 @@
 # Evidencia — herramienta interna SQL de Juan
 
 Cambio SDD: `herramienta-sql-asistente`. Rama: `codex/herramienta-sql-asistente`.
-Base: `c57fe26`; commit de implementación y CI: consultar el PR de esta entrega.
+Base: `c57fe26`; implementación: `3d9c9cf013eb995a2d861b053e4e447f5389f604`.
+Entrega: [PR #9](https://github.com/WillimasRusbelths/WILLAKUY/pull/9), en borrador.
 Revisión de Henry y Jonathan pendiente. No se atribuyen firmas ni aceptación humana.
 
 ## Construcción independiente
@@ -30,13 +31,54 @@ No se alteró el lockfile ni se instalaron dependencias globales del producto.
 - Ruff comprueba el código del backend y su formato; ver resultado final en PR.
 
 No hay Docker/PostgreSQL 16 en este equipo. Las pruebas locales anteriores no
-acreditan aceptación SQL ni se sustituyeron por PostgreSQL 18. Los nuevos tests
-exigen PostgreSQL 16/pgvector real, y el workflow existente ya lo proporciona.
-La comprobación remota se registrará después de la ejecución de CI del PR.
+acreditan aceptación SQL ni se sustituyeron por PostgreSQL 18. La aceptación
+exigida se ejecutó en la CI remota del repositorio, descrita abajo.
+
+## Aceptación remota ejecutada
+
+[CI del código de esta entrega: ejecución 39541335491](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/39541335491).
+Jobs `specs` e `integration`: **success**. La ejecución corresponde al commit
+`3d9c9cf013eb995a2d861b053e4e447f5389f604`; los cambios posteriores que registran
+esta evidencia y casillas son exclusivamente documentales.
+
+- PostgreSQL real de CI: imagen fijada `pgvector/pgvector:0.8.1-pg16` por digest
+  del workflow existente. El helper exige versión 16, y el fixture comprueba
+  extensión vector y aplica Alembic desde DB vacía.
+- Python: **206 aprobados y 45 subcasos aprobados**, sin omisiones. El log
+  registra `206 passed, 1 warning, 45 subtests passed in 21.84s`.
+- Incluye los 16 casos PostgreSQL nuevos: controles de transacción, escritura
+  bloqueada sin modificaciones, timeout real por pg_sleep, rollback/recuperación,
+  DB caída/reintento, sesiones concurrentes y tres operaciones sobre plazas SQL.
+- Contrato HTTP existente, fuentes, privacidad, vigencia, filtros y paginación
+  comprobados junto a la herramienta, sin nuevas rutas ni cambios de schemas HTTP.
+- Modelo E5 real y suites previas del motor/evaluador también ejecutados por CI,
+  sin sustituirlos por dobles para esta entrega.
+- Flutter: **19 pruebas aprobadas**, análisis y build correctos.
+- Recorridos completos con navegador y servicios reales: aprobados.
+- Construcción de imagen API y validación Compose: aprobadas.
+- OpenSpec 1.14.1 estricto, instalación fijada y Ruff: aprobados.
+
+No se modificaron el runner, el workflow ni los tests de otros integrantes para
+obtener este resultado. Los tests nuevos crean y eliminan exclusivamente su propia
+DB temporal. Ninguna de estas comprobaciones acredita generación conversacional.
+
+## Trazabilidad de escenarios
+
+| Comportamiento especificado | Pruebas que lo comprueban |
+|---|---|
+| Operaciones cerradas, tipos y límites | test_asistente_sql_contrato.py: solicitudes, campos extra, página/UGEL/ID y modelos excluyentes |
+| Configuración propia y deshabilitación | test_asistente_sql_contrato.py: settings; test_asistente_sql.py: cero conexiones y configuración al construir |
+| SQL, fuente, catálogos, orden y páginas | test_asistente_sql_postgres.py: tres operaciones, filtros, catálogo privado, paginación y equivalencia HTTP |
+| Privacidad y vigencia | test_asistente_sql_postgres.py: detalle privado/inexistente y estados históricos bajo reloj fijo |
+| Solo lectura, timeout y recuperación | test_asistente_sql_postgres.py: SHOW de controles, escritura bloqueada, pg_sleep cancelado y conexión posterior |
+| Errores, UUID y concurrencia | test_asistente_sql.py: DB inaccesible/UUID; test_asistente_sql_postgres.py: caída real, fallo inesperado y sesiones simultáneas |
+| Compatibilidad HTTP | Suite existente test_contrato.py y comparación de tres respuestas con la herramienta |
 
 ## Revisión y cierre
 
-Las tareas 1.1 y 1.2 tienen implementación, documentación y pruebas locales.
-Las tareas 2.1–3.1 necesitan la ejecución SQL/CI para completar toda su evidencia.
-La tarea 3.2 permanece pendiente de revisión de otro integrante y resolución de
-observaciones. No se archiva el cambio ni se fusiona el PR por terminar el código.
+Las tareas 1.1–3.1 tienen implementación, documentación y evidencia local/remota:
+**6 de 7 tareas verificadas**. La tarea 3.2 permanece pendiente de revisión de otro
+integrante y resolución de observaciones; el PR ya está presentado en borrador.
+No se archiva el cambio ni se fusiona el PR por terminar el código. Henry revisará
+contrato/composición/errores; Jonathan, operación/entorno. Sus aprobaciones no
+se presuponen por figurar como revisores previstos.
