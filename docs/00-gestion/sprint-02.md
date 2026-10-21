@@ -99,19 +99,32 @@ sin polling nuevo. El operador/aceptación espera disponibilidad; antes de ella
 Flutter recibe error recuperable. Modelo fallido se recupera con corrección y
 reinicio; DB caída puede recuperarse sin recargar el modelo residente.
 
+Cada integrante puede preparar y usar su propio PostgreSQL 16/pgvector aislado
+siguiendo la [guía vigente](arranque-s1.md), con proyecto, puerto y configuración
+local propios, sin modificar datos ajenos ni compartir secretos. H2 y EL2 necesitan
+DB/modelo reales disponibles y verificados, pero no que Jhonathan repare PostgreSQL
+en otra computadora. Lo mismo aplica a la regresión SQL propia de J3: cada PR
+registra el entorno y aporta sus resultados, sin presumir disponibilidad.
+
+I1 conserva su objetivo de recuperar y comprobar el entorno de aceptación
+integrado de I3. Las pruebas reales ejecutadas en entornos individuales permiten
+avanzar H2/EL2/J3, pero no sustituyen esa recuperación ni la aceptación integrada.
+
 | Frente | Puede avanzar sin otra implementación | Dependencia para integración real |
 |---|---|---|
-| H1/H2 | Encoder/modelo y store con dobles propios en tests, conforme al diseño | J1 coordinación; DB de I1 y manifiesto real para aceptar H2 |
-| J2/J3 | Lifespan/errores con proveedor controlado de tests y preparación bloqueada/fallida | H1/H2 reales e I1 para regresión SQL |
+| H1/H2 | Encoder/modelo y store con dobles propios en tests, conforme al diseño | J1 coordinación; H2 necesita manifiesto y PostgreSQL 16/pgvector reales disponibles, incluido entorno propio aislado, sin depender de I1 en otra computadora |
+| J2/J3 | Lifespan/errores con proveedor controlado de tests y preparación bloqueada/fallida | H1/H2 reales y PostgreSQL 16/pgvector real, incluido entorno propio aislado para regresión SQL |
 | W1/W2 | Repositorio doble con Future controlado, respuestas 503/timeout y citas | API de J2 y aceptación I3 para el recorrido completo |
 | I1/I2 | Inspección segura del servicio, guía y secuencia de espera | J1 confirma la ruta; su ejecución espera J2/H2 |
-| EL1/EL3 | Casos/análisis/inventario de autorización con corpus sintético | EL2 real requiere DB/modelo; corpus institucional es dependencia separada |
+| EL1/EL3 | Casos/análisis/inventario de autorización con corpus sintético | EL2 requiere DB/modelo reales disponibles, incluido entorno propio aislado, sin depender de I1 en otra computadora; corpus institucional es dependencia separada |
 | I3/I4 | Diseñar escenarios/runner y pruebas de control de procesos | I1/I2 + H1/H2 + J2/J3 + W1/W2 + EL1/EL2 para evidencia final |
 
 Orden de integración: plan en main → coordinación J1 → motor H1/H2 → backend
 J2/J3 con contratos runtime → Flutter W1/W2 (puede construirse en paralelo) →
 aceptación I3 y contraste EL2 → documentación final/evidencia y revisión conjunta.
-I1 es independiente y desbloquea pruebas reales; no bloquea construcción con tests.
+I1 recupera y comprueba el entorno de aceptación integrado requerido por I3;
+no bloquea H2/EL2/J3 si disponen de servicios reales aislados propios ni la
+construcción con dobles de prueba. Cada ejecución registra cuál entorno comprobó.
 La documentación avanza con cada componente, no espera a I3 para comenzar.
 
 ## Propiedad de archivos compartidos
@@ -124,8 +137,13 @@ La documentación avanza con cada componente, no espera a I3 para comenzar.
 | Compose, `.env.example` infra, runner compartido y workflow | Jhonathan | Coordinar con Juanjo/Henry; no modificar `.env` ajenos ni secretos |
 | Migraciones Alembic compartidas | Juanjo | No se necesitan en S2; cualquier necesidad obliga a revisar el alcance antes |
 | `uv.lock`, `pubspec.lock` y manifiestos de dependencias | Juanjo coordina | Sin cambios previstos; no actualizarlos para resolver fallos de entorno |
-| Plan OpenSpec, sprint, reglas vigentes y acta de cierre | Elio | Recibe evidencia de cada autor; no editar libremente tareas ajenas |
+| Plan OpenSpec, `tasks.md` compartido, estado del sprint, reglas vigentes y acta de cierre | Elio | Coordina actualizaciones contrastando resultados/evidencia de cada PR; los autores no editan simultáneamente el checklist desde sus ramas |
 | `docs/img/*` y editables de C4 contexto/contenedores | Juanjo | Imagen y fuente juntas en el mismo cambio |
+
+Cada integrante entrega resultados y evidencia en su PR. Elio coordina la
+actualización del `tasks.md` compartido y del estado del sprint, contrastando esa
+evidencia. Los autores canalizan sus resultados a Elio para esa actualización
+coordinada; no editan simultáneamente el checklist desde sus ramas individuales.
 
 Cada integrante trabaja en su clon con ramas cortas por tarea desde **main después
 de integrar el plan**, no desde esta rama documental ni desde ramas históricas.
@@ -197,6 +215,8 @@ de despliegue institucional permanecen en backlog.
 Cada autor ejecuta sus tests durante la semana. Al cierre, revisión conjunta de
 los cinco con apoyo de Codex: Elio coordina el acta, sin atribuir asistentes,
 aprobaciones ni resultados antes de que ocurran. No hay revisor individual obligatorio.
+Los resultados y la evidencia llegan en los PR de cada integrante; Elio los
+contrasta para coordinar la actualización del checklist y del estado del sprint.
 Las reglas de protección de GitHub y la autorización de integración siguen vigentes.
 
 | Escenario de cierre | Evidencia exigida |
@@ -244,8 +264,10 @@ posteriores autorizados; esta rama no hace commit, push, merge ni marca tareas.
 
 Supuestos: stack/lockfiles actuales, CPU local y un worker, corpus sintético S1
 disponible y configuración local propia. Hay que confirmar horas/fechas y equipo
-de referencia. La disponibilidad de DB local y del manifiesto verificable será
-comprobada en I1/H2, no se presume aprobada aquí.
+de referencia. Cada integrante comprueba la disponibilidad de sus servicios reales
+aislados y del manifiesto verificable para sus pruebas; H2/EL2 no dependen de una
+reparación en otra computadora. I1 comprueba la recuperación del entorno de
+aceptación integrado requerido por I3. Ninguna disponibilidad se presume aprobada aquí.
 
 Para usar corpus institucional hacen falta archivos o acceso permitido, URL/título,
 alcance/procedencia de autorización, restricciones y responsable de validarla.
@@ -269,7 +291,7 @@ Ejecutadas localmente con OpenSpec 1.14.1, sobre esta rama documental:
 | `openspec doctor --json` | Raíz saludable, sin incidencias |
 | `openspec validate --all --strict --no-interactive` | Cinco specs vigentes y cambio S2 aprobados: **6/6** |
 | `git diff --check` | Aprobado |
-| Inspección adicional de documentos nuevos | Whitespace, YAML, 28 enlaces locales, campos de tareas y sumas: correctos; tres deltas, 10 requisitos y 30 escenarios |
+| Inspección adicional de documentos de planificación y README | Whitespace, YAML, enlaces locales, campos de tareas y sumas: correctos; tres deltas, 10 requisitos y 30 escenarios |
 | Protección de alcance | Código, versiones/lockfiles, contratos runtime, specs consolidadas e históricos sin cambios |
 | Pruebas funcionales y CI de S2 | No ejecutadas: solo planificación, sin implementación ni push |
 | Diagramas y visualización GitHub | Planificados, todavía no creados ni publicados; comprobación remota pendiente |

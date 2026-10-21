@@ -19,6 +19,7 @@ de solo lectura. Su conexión al asistente conversacional requiere otro cambio.
 - [Archivo del cambio S1](openspec/changes/archive/2026-10-19-sprint-01-base-plazas-rag/)
 - [Consulta SQL interna: contrato](docs/api/asistente-sql-interface.md), [evidencia y cierre](docs/00-gestion/evidencia-herramienta-sql-juan.md) y [archivo del cambio](openspec/changes/archive/2026-10-21-herramienta-sql-asistente/)
 - [Base para el siguiente sprint](docs/00-gestion/siguiente-sprint.md)
+- [Plan propuesto de S2: estabilización documental](docs/00-gestion/sprint-02.md)
 - [Instrucciones para agentes](AGENTS.md)
 
 Código en `tecnologia/backend/`, `tecnologia/rag/` y `tecnologia/app/`; entorno y

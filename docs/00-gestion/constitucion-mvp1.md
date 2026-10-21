@@ -48,8 +48,10 @@ Las reglas de protección de GitHub siguen aplicando; no se inventan revisiones 
    coordinación/revisión y 1 h de reserva. Ajustar a disponibilidad real, sin horas ficticias.
 4. Ramas cortas por tarea, preferiblemente hasta tres días; dividir tareas mayores.
    Las cinco ramas iniciales son ramas de la primera tarea, no ramas permanentes de persona.
-5. Un responsable del cambio OpenSpec coordina los artefactos compartidos. Cada autor
-   modifica solo sus tareas y adjunta evidencia en el PR.
+5. Cada integrante entrega resultados y evidencia en su PR. Elio coordina la
+   actualización del `tasks.md` compartido y del estado del sprint, contrastando
+   esa evidencia. Los autores no editan simultáneamente ese checklist desde sus
+   ramas; canalizan sus resultados a Elio para la actualización coordinada.
 
 ## Definición de Listo
 

@@ -17,8 +17,9 @@ es **diseño propuesto**, no descripción de funcionalidades S2 ya implementadas
 | `docs/img/.gitkeep`, `backend-s1.md` marcado histórico; sin README de RAG/Flutter | Faltan vista integrada vigente y documentación pequeña por módulo; no faltan los módulos |
 
 Los timeouts de E5/DB son evidencia histórica del equipo, no nuevas ejecuciones
-de este diseño. No hay causa comprobada del bloqueo PostgreSQL actual; I1 la
-investiga sin atribuirla al modelo. Versiones y lockfiles permanecen fijados.
+de este diseño. No hay causa comprobada del bloqueo PostgreSQL del entorno de
+aceptación integrado; I1 la investiga sin atribuirla al modelo. Versiones y
+lockfiles permanecen fijados.
 
 ## Goals / Non-Goals
 
@@ -136,7 +137,18 @@ consume recursos y no satisface prevención de duplicados.
 
 ### D5. Operación y aceptación sin calentar previamente el proceso probado
 
-Jhonathan investiga I1 antes de intentar corregir `127.0.0.1:55432`: inventario de
+Cada integrante puede preparar y usar su propio PostgreSQL 16/pgvector aislado
+siguiendo la [guía vigente](../../../docs/00-gestion/arranque-s1.md), con su proyecto,
+puerto y configuración local, sin compartir secretos ni tocar datos ajenos. H2 y
+EL2 requieren DB/modelo reales disponibles y verificables; no dependen de que
+Jhonathan repare PostgreSQL en otra computadora. J3 puede comprobar regresión
+SQL en un entorno propio equivalente. Cada PR identifica el entorno y aporta
+evidencia real; su disponibilidad no se presume por existir la guía.
+
+I1 sigue siendo necesaria para recuperar y comprobar el entorno de aceptación
+integrado que utilizará I3. No se cierra esa recuperación con pruebas ejecutadas
+en otra computadora. Jhonathan investiga I1 antes de intentar corregir
+`127.0.0.1:55432`: inventario de
 Docker/motor/contexto, proyecto/contenedor propietario, estado/health/logs, puerto
 publicado, conexión desde host, usuario/DB configurados sin imprimir secretos,
 PostgreSQL 16 y extensión. Puerto ocupado, motor parado, contenedor detenido y
@@ -210,12 +222,16 @@ Toda imagen PNG/SVG y editable cumplen AGENTS; no se crean diagramas en esta ram
 - [Cambiar tests de carga diferida oculta regresiones] → Juanjo actualiza
   `test_fabrica_cargada_una_vez_y_fallo_reintentable`: ya no reintenta carga por GET;
   exige fallo seguro y recuperación tras reinicio. Conserva validación/errores/citas.
-- [DB local inaccesible] → I1 separada; registrar bloqueo y mantener tests aislados;
-  aceptación completa pendiente hasta contar con un servidor real de pruebas.
+- [DB de aceptación integrada inaccesible] → I1 mantiene su recuperación pendiente;
+  H2, EL2 y J3 pueden usar servicios reales aislados propios. Registrar el entorno
+  de cada ejecución; I3 requiere el entorno integrado recuperado y comprobado.
 - [Desbordar 4 h de entrega por persona] → Usar reserva explícita; aplazar corpus
   institucional, diagramas adicionales y ampliación documental; no recortar tests.
 - [Revisión conjunta posterior a PR individuales] → Cada autor aporta pruebas y
-  evidencia; coordinar contrato antes de integrar; registrar revisión semanal real.
+  evidencia en su PR; Elio coordina la actualización del `tasks.md` compartido y
+  del estado del sprint contrastándola. Los autores no editan simultáneamente el
+  checklist desde sus ramas. Coordinar contrato antes de integrar y registrar
+  revisión semanal real.
 
 ## Migration Plan
 

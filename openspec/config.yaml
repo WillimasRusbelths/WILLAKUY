@@ -12,6 +12,9 @@ context: |
   Todos implementan y prueban su trabajo. Cada tarea tiene un responsable único.
   Para S2 el usuario acordó revisión conjunta con apoyo de Codex al cierre semanal,
   sin revisores individuales obligatorios; los contratos se coordinan durante la semana.
+  Cada integrante entrega resultados y evidencia en su PR. Elio coordina la
+  actualización de tasks.md y del estado del sprint contrastando esa evidencia;
+  los autores no editan simultáneamente el checklist compartido desde sus ramas.
 
   Stack objetivo: Flutter, Python 3.12/FastAPI, PostgreSQL 16, LangGraph y Docker Compose.
   RAG es un módulo instalado junto al backend. pgvector en el mismo PostgreSQL

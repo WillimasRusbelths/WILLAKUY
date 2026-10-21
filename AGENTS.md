@@ -41,7 +41,10 @@ usuario prevalecen sobre estos documentos.
   implementación requiere la solicitud del integrante. Coordinar contratos durante
   la semana; la revisión conjunta de cierre no sustituye las pruebas de cada autor.
 - Cada autor prueba su código. Henry coordina evaluación y calidad; no recibe
-  todas las pruebas al final. Actualiza solo tus casillas tras verificar sus escenarios.
+  todas las pruebas al final. Cada integrante entrega resultados y evidencia en su PR.
+  Elio coordina la actualización del `tasks.md` compartido y del estado del sprint,
+  contrastando esa evidencia. Los autores no editan simultáneamente ese checklist
+  desde sus ramas; canalizan sus resultados a Elio para la actualización coordinada.
 
 ## Datos y comprobaciones
 
