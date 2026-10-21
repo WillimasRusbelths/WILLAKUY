@@ -1,5 +1,10 @@
 # Base para planificar el siguiente sprint
 
+La [propuesta de S2](sprint-02.md) prioriza estabilización del arranque documental,
+interacción y aceptación reproducible. Está en planificación, no implementada.
+El backlog de este documento se conserva como trabajo posterior; no todo entra
+en esa semana ni implica que generación o conexión conversacional estén entregadas.
+
 S1 deja funcionando los dos recorridos, contratos compartidos, corpus versionado,
 evaluador, CI y arranque reproducible. La generación de respuestas sigue dentro
 del MVP1 y será un cambio nuevo, especificado antes de implementarlo.

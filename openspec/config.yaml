@@ -9,7 +9,9 @@ context: |
 
   Roles: Elio producto/requisitos y evaluación RAG en S1; Juan Josué arquitectura/backend/datos;
   Henry asistente/RAG/evaluación; Williams UX/Flutter; Jonathan infraestructura/CI/WhatsApp.
-  Todos prueban su trabajo. Cada cambio tiene responsable y revisor distinto del autor.
+  Todos implementan y prueban su trabajo. Cada tarea tiene un responsable único.
+  Para S2 el usuario acordó revisión conjunta con apoyo de Codex al cierre semanal,
+  sin revisores individuales obligatorios; los contratos se coordinan durante la semana.
 
   Stack objetivo: Flutter, Python 3.12/FastAPI, PostgreSQL 16, LangGraph y Docker Compose.
   RAG es un módulo instalado junto al backend. pgvector en el mismo PostgreSQL
@@ -37,6 +39,10 @@ context: |
   consulta-sql-asistente queda consolidada; su cambio se archivó el 2026-10-21.
   Contrato y evidencia en docs/api/asistente-sql-interface.md y
   docs/00-gestion/evidencia-herramienta-sql-juan.md. No incluye conexión al grafo.
+  S2 se propone en docs/00-gestion/sprint-02.md para estabilizar arranque documental,
+  interacción y evaluación; sus artefactos no acreditan implementación ni aprobación.
+  Diagramas nuevos: imagen PNG/SVG en docs/img y fuente en docs/img/editables,
+  mismo nombre base sin espacios, responsable único y enlaces relativos comprobados.
   La generación, corpus institucional y despliegue del piloto requieren cambios nuevos;
   no describirlos como implementados por haber completado recuperación documental.
 
@@ -52,7 +58,7 @@ rules:
     - Elegir una solución mínima dentro del monolito y explicar dependencias entre integrantes.
     - Registrar contratos, procedencia de datos, límites, fallos y decisiones pendientes.
   tasks:
-    - Indicar identificador, responsable, revisor, dependencia y evidencia por tarea.
+    - Indicar ID, responsable único, rutas, dependencias, estimación, aceptación y evidencia por tarea; revisión conjunta semanal sin revisores individuales obligatorios.
     - Separar tareas pequeñas de implementación, pruebas e integración; estimaciones son orientativas.
     - Marcar completada únicamente una tarea cuyo comportamiento se haya verificado.
 

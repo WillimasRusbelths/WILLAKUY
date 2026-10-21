@@ -55,8 +55,9 @@ y explica que la generación no está disponible.
 ## Calidad y decisiones a cerrar
 
 Mantener los indicadores I1–I6 del DEDS para el asistente de plazas; no describirlos
-como una evaluación suficiente del RAG. Elio prepara casos/evaluador con revisión
-de Henry; añaden preguntas con evidencia esperada,
+como una evaluación suficiente del RAG. Elio prepara casos/evaluador y coordina
+con Henry; la revisión conjunta se realiza al cierre semanal con apoyo de Codex.
+Añaden preguntas con evidencia esperada,
 preguntas sin respuesta, versiones contradictorias y contenido malicioso incrustado.
 Medirán recuperación de la página esperada, respaldo de afirmaciones, citas correctas,
 abstención, privacidad, costo y latencia. Las metas se fijan tras la línea base,

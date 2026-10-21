@@ -23,19 +23,21 @@ pendientes para una tarea documental posterior, sin bloquear implementación.
 
 ## Responsabilidades
 
-| Integrante | Responsabilidad | Revisión y colaboración |
+| Integrante | Responsabilidad | Coordinación durante la semana |
 |---|---|---|
-| Elio | Producto y requisitos; en S1 casos y evaluador RAG | Revisa aceptación y UX; Henry mantiene trazabilidad con su revisión |
-| Juan Josué | Arquitectura, backend, SQL, importación y contratos | Revisa integración técnica; Williams revisa contrato y Henry su backend |
-| Henry | Asistente, RAG, evaluación y coordinación de calidad | Juan revisa integración y código RAG; Henry respalda infraestructura |
-| Williams | UX y Flutter web/Android | Elio revisa UX; Juan revisa contratos y conexión con API |
-| Jonathan | Scrum, entorno, CI, despliegue, respaldos y WhatsApp | Juan revisa infraestructura; Henry prueba reproducción |
+| Elio (E5) | Producto, requisitos, corpus y evaluación | Casos con Henry; aceptación y UX con Williams |
+| Juanjo / Juan Josué (E3) | Arquitectura, backend, SQL y contratos | Contratos con consumidores; integración con Henry y Jhonathan |
+| Henry (E2) | Motor RAG y diseño interno | Preparación del motor con Juanjo; evaluación con Elio |
+| Williams (E1) | UX y Flutter web/Android | Consumo HTTP con Juanjo; recorridos con Elio |
+| Jhonathan (E4; Jonathan en registros anteriores) | Infraestructura, ejecución, CI y operación | Entorno con Juanjo; aceptación con todos |
 
-Todos implementan pruebas y documentan su entrega. El autor no aprueba su propio PR.
-Los cambios de contrato necesitan acuerdo de Juan y Williams; si uno es autor,
-el otro revisa. Arquitectura se coordina con Juan y requiere revisión de otro integrante
-cuando él sea el autor. Elio coordina cambios de alcance y consulta a la contraparte
-cuando afecten compromisos institucionales.
+Acuerdo vigente del usuario para S2: cada integrante implementa, prueba y documenta
+su trabajo; la revisión conjunta se hace al cierre semanal con apoyo de Codex.
+No se asignan revisores individuales obligatorios por tarea. La coordinación de
+contratos con Juanjo y sus consumidores continúa durante la semana y no equivale
+a una aprobación formal. Juanjo coordina arquitectura y contratos; Elio coordina
+alcance y consulta a la contraparte cuando afecte compromisos institucionales.
+Las reglas de protección de GitHub siguen aplicando; no se inventan revisiones ni firmas.
 
 ## Reglas del sprint
 
@@ -51,14 +53,15 @@ cuando afecten compromisos institucionales.
 
 ## Definición de Listo
 
-Una tarea entra en el sprint cuando tiene valor y criterio comprobable, responsable,
-revisor, tamaño pequeño y dependencias identificadas. Si depende de una credencial,
+Una tarea entra en el sprint cuando tiene valor y criterio comprobable, responsable
+único, rutas previstas, estimación, tamaño pequeño y dependencias identificadas. Si depende de una credencial,
 documento o decisión no disponible, separar el trabajo independiente del bloqueado.
 
 ## Definición de Terminado
 
 - Cumple los escenarios acordados con evidencia y pruebas de la lógica incorporada.
-- PR revisado e integrado; comprobaciones aplicables en verde, sin secretos.
+- Revisión conjunta semanal registrada y PR integrado con autorización;
+  comprobaciones aplicables en verde, sin secretos ni aprobaciones atribuidas.
 - Contrato compatible o modificación acordada con sus consumidores.
 - Documentación, decisiones y trazabilidad actualizadas.
 - Otro integrante puede reproducir el resultado; se demuestra al cierre del sprint.
