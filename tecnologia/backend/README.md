@@ -1,5 +1,23 @@
 # Backend WILLAKUY
 
+## Herramienta interna de consulta SQL
+
+La interfaz para el futuro asistente se documenta en
+[`asistente-sql-interface.md`](../../docs/api/asistente-sql-interface.md).
+El cambio `herramienta-sql-asistente` añade una interfaz Python de catálogos,
+listado y detalle, sin ampliar OpenAPI. Usa el workspace/lockfile de la raíz.
+
+Configuración propia del operador, separada de `Settings` HTTP:
+
+- `ASISTENTE_SQL_HABILITADO`: literal `true`/`false`, defecto `false`.
+- `ASISTENTE_SQL_STATEMENT_TIMEOUT_MS`: entero decimal 100–10000, defecto 3000.
+
+La configuración se lee al construir la herramienta; no permite habilitarla
+desde una solicitud ni modifica `/api/v1/salud`. No añade claves LLM ni otra
+URL de DB. Los valores inválidos fallan sin imprimir el valor recibido.
+
+## Backend integrado
+
 FastAPI con consultas SQL de plazas, importación CSV y adaptador del paquete
 RAG instalado. Forma parte del workspace Python de la raíz; no mantiene un
 entorno ni lockfile independiente.
