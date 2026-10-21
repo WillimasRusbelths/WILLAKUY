@@ -33,6 +33,10 @@ context: |
   Se comprobaron 123 pruebas Python, 19 Flutter y ambos recorridos con servicios reales
   desde un clon limpio. Evidencia y límites en docs/00-gestion/cierre-s1.md.
   Las especificaciones consolidadas viven en openspec/specs y S1 queda archivado.
+  La herramienta interna SQL del asistente se integró mediante el PR #9 en 3510184.
+  consulta-sql-asistente queda consolidada; su cambio se archivó el 2026-10-21.
+  Contrato y evidencia en docs/api/asistente-sql-interface.md y
+  docs/00-gestion/evidencia-herramienta-sql-juan.md. No incluye conexión al grafo.
   La generación, corpus institucional y despliegue del piloto requieren cambios nuevos;
   no describirlos como implementados por haber completado recuperación documental.
 

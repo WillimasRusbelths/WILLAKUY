@@ -5,6 +5,10 @@ FastAPI, PostgreSQL 16/pgvector, recuperación E5 multilingüe real y Flutter we
 La aplicación recupera fragmentos con documento, versión, página y fuente.
 La generación de respuestas se implementará en otro cambio del MVP1.
 
+La herramienta interna SQL del asistente está integrada mediante el PR #9:
+permite consultar catálogos, listado y detalle público desde Python con controles
+de solo lectura. Su conexión al asistente conversacional requiere otro cambio.
+
 - [Arranque desde un clon limpio](docs/00-gestion/arranque-s1.md)
 - [Cierre de S1, pruebas y evidencia](docs/00-gestion/cierre-s1.md)
 - [Objetivo y entregas del sprint](docs/00-gestion/sprint-01.md)
@@ -13,6 +17,7 @@ La generación de respuestas se implementará en otro cambio del MVP1.
 - [Contrato HTTP](docs/api/openapi.yaml) y [contrato interno RAG](docs/api/rag-interface.md)
 - [Especificaciones vigentes](openspec/specs/)
 - [Archivo del cambio S1](openspec/changes/archive/2026-10-19-sprint-01-base-plazas-rag/)
+- [Consulta SQL interna: contrato](docs/api/asistente-sql-interface.md), [evidencia y cierre](docs/00-gestion/evidencia-herramienta-sql-juan.md) y [archivo del cambio](openspec/changes/archive/2026-10-21-herramienta-sql-asistente/)
 - [Base para el siguiente sprint](docs/00-gestion/siguiente-sprint.md)
 - [Instrucciones para agentes](AGENTS.md)
 
