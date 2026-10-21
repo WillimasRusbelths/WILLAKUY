@@ -4,6 +4,12 @@ S1 deja funcionando los dos recorridos, contratos compartidos, corpus versionado
 evaluador, CI y arranque reproducible. La generación de respuestas sigue dentro
 del MVP1 y será un cambio nuevo, especificado antes de implementarlo.
 
+Después de S1, el [PR #9](https://github.com/WillimasRusbelths/WILLAKUY/pull/9)
+integró la herramienta interna SQL, cerrada documentalmente el 2026-10-21.
+Su [especificación vigente](../../openspec/specs/consulta-sql-asistente/spec.md)
+y [evidencia](evidencia-herramienta-sql-juan.md) delimitan lo entregado; la conexión
+al grafo y los controles de acceso del futuro canal siguen pendientes.
+
 ## Capacidad y evidencia disponibles
 
 - Se comprobaron 123 pruebas Python y 19 Flutter; la suite de Python con modelo
@@ -23,7 +29,7 @@ del MVP1 y será un cambio nuevo, especificado antes de implementarlo.
 |---|---|---|
 | Especificar respuesta generada, citas y abstención; validar un flujo acotado | Henry con Juan | Contrato de salida, fuentes permitidas y comportamiento sin evidencia antes de implementar |
 | Ampliar corpus autorizado y evaluación de respuestas respaldadas | Elio con Henry | Muestras autorizadas, casos negativos, revisión de citas y métricas separadas de recuperación |
-| Preparar controles de operación e integración del asistente con SQL | Juan | Las plazas y vigencia continúan saliendo de SQL; decisiones de acceso y errores explícitas |
+| Conectar el asistente a la herramienta SQL ya integrada | Henry con Juan | Consumir el contrato interno existente; especificar acceso del canal, interpretación y traducción de errores antes de implementar |
 | Presentar respuesta y citas verificables en Flutter | Williams con Elio | UX revisada contra el contrato nuevo, estados de error y trazabilidad de documento/versión |
 | Preparar operación del piloto, respaldo/restauración y entorno objetivo | Jonathan con Juan | Destino y acceso acordados; reproducción y restauración comprobables |
 

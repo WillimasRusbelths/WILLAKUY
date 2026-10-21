@@ -87,6 +87,64 @@ revisores ni revisiones formales APPROVED en GitHub.
 Con esta confirmación se completa la tarea 3.2: **7 de 7 tareas completadas**.
 La [CI del commit documental d8ce562](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/39542040037)
 también terminó con éxito. Este registro de conformidad solo cambia documentación.
-La integración del PR y el archivo SDD siguen pendientes de sus pasos respectivos;
-no se autoriza una fusión por registrar la conformidad. La conexión del grafo del
-asistente corresponde a otro cambio de Henry.
+El PR quedó integrado y el archivo SDD se registra a continuación. La conexión
+del grafo del asistente corresponde a otro cambio de Henry.
+
+## Cierre documental — 2026-10-21 (America/Lima)
+
+Comprobado para este cierre: el PR #9 se integró el 2026-10-21 a las 07:25:35
+de Lima mediante `35101843b9fe02cd54c58561fbc03cd99808f263`.
+Tras `git fetch origin`, `main` y `origin/main` coincidían y el árbol estaba limpio.
+El cierre se prepara en `chore/cierre-herramienta-sql-asistente`, sin commit,
+push ni merge durante esta operación documental.
+
+OpenSpec 1.14.1 confirmó los cuatro artefactos completos y las **7/7 tareas**.
+Se contrastaron con el código y las pruebas, sin modificar sus casillas:
+
+| Tareas | Implementación y evidencia contrastadas |
+|---|---|
+| 1.1–1.2 | `asistente_sql_schemas.py`, `config.py`, contrato interno, `.env.example` y README del backend; modelos y configuración comprobados por `test_asistente_sql_contrato.py` |
+| 2.1–2.3 | `asistente_sql.py` reutiliza `plazas.py`, valida antes de conectar, usa sesión propia/read-only/timeout local y devuelve errores fijos con UUID; tests unitarios y 16 casos PostgreSQL de `test_asistente_sql_postgres.py` |
+| 3.1 | El diff del PR conserva runner, workflow, migraciones, OpenAPI y motor RAG; la CI existente descubre las nuevas pruebas y ejecuta la regresión completa |
+| 3.2 | PR integrado, contrato/documentación y conformidad comunicada por Juan; la API de GitHub no registra revisiones formales, por lo que no se atribuye un APPROVED a Henry/Jonathan |
+
+La capacidad se consolidó en
+[`openspec/specs/consulta-sql-asistente/spec.md`](../../openspec/specs/consulta-sql-asistente/spec.md),
+con el propósito y los **7 requisitos / 19 escenarios** del delta, sin cambios de
+comportamiento. El cambio completo, incluida `.openspec.yaml`, se conserva en
+[`openspec/changes/archive/2026-10-21-herramienta-sql-asistente/`](../../openspec/changes/archive/2026-10-21-herramienta-sql-asistente/).
+Los artefactos archivados mantienen su contenido de entrega; S1 no se reabre.
+
+### CI existente consultada para el cierre
+
+La API de GitHub confirmó `success` en la CI del código citada arriba, en la
+[CI del head final del PR](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/39543596359)
+y en la [CI de main tras el merge](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/39599493179).
+En esta última, los jobs `specs` e `integration` y sus pasos de Python/DB/modelo,
+Flutter, navegador, imagen API y Compose finalizaron correctamente. Es evidencia
+remota existente, no una nueva ejecución local ni una CI de este cierre documental.
+
+### Comprobaciones locales nuevas del cierre
+
+- `uv run --no-sync pytest tecnologia/backend/tests -m 'not postgres' -q`:
+  **106 aprobadas, 25 deseleccionadas**. Advertencias de deprecación existente
+  Starlette/httpx y permisos de caché de pytest; ninguna prueba falló.
+- `uv run --no-sync ruff check tecnologia/backend` y
+  `uv run --no-sync ruff format --check tecnologia/backend`: **aprobados**;
+  22 archivos con formato correcto.
+- `uv run --no-sync pytest tecnologia/backend/tests/test_asistente_sql_postgres.py -q`:
+  **bloqueada por entorno**, 16 errores de preparación por `ConnectionTimeout`
+  al PostgreSQL local de pruebas en `127.0.0.1:55432`. El reintento fuera del
+  aislamiento de red, con `--tb=line -o cache_dir=.cache/pytest-cierre-sql`,
+  produjo el mismo resultado. No se alcanzaron las aserciones ni se creó una DB
+  temporal. No se presenta esta comprobación como aceptación SQL local aprobada.
+- OpenSpec 1.14.1: `openspec validate --specs` aprobó las cinco capacidades tras
+  consolidar. Después de archivar, `openspec list --json` no muestra cambios
+  activos, `openspec doctor --json` indica raíz saludable y
+  `openspec validate --all --strict --no-interactive` aprueba las cinco specs.
+- `git diff --check`: **aprobado**. Los cinco archivos del cambio se trasladaron
+  sin alterar bytes, incluida su metadata; el archivo histórico de S1 se conserva.
+
+La aceptación SQL remota ya verificada satisface la evidencia del cambio; para
+reproducirla aquí falta que responda el servidor local PostgreSQL 16/pgvector de
+pruebas. El cierre no amplía el alcance a generación, grafo ni canal público.
