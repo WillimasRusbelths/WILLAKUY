@@ -1,4 +1,5 @@
 import os
+import re
 from dataclasses import dataclass, field
 
 from sqlalchemy.engine import make_url
@@ -31,3 +32,30 @@ class Settings:
         if "*" in origins:
             raise RuntimeError("Configure origenes CORS explicitos, sin comodines.")
         return cls(raw_url, os.environ.get("WILLAKUY_RAG_FACTORY") or None, origins)
+
+
+@dataclass(frozen=True)
+class AsistenteSqlSettings:
+    """Controles internos del operador; Settings HTTP no los lee."""
+
+    habilitado: bool = False
+    statement_timeout_ms: int = 3000
+
+    def __post_init__(self) -> None:
+        if type(self.habilitado) is not bool:
+            raise ValueError("ASISTENTE_SQL_HABILITADO debe ser true o false.")
+        if (
+            type(self.statement_timeout_ms) is not int
+            or not 100 <= self.statement_timeout_ms <= 10000
+        ):
+            raise ValueError("ASISTENTE_SQL_STATEMENT_TIMEOUT_MS debe estar entre 100 y 10000.")
+
+    @classmethod
+    def from_env(cls) -> "AsistenteSqlSettings":
+        habilitado = os.environ.get("ASISTENTE_SQL_HABILITADO", "false")
+        timeout = os.environ.get("ASISTENTE_SQL_STATEMENT_TIMEOUT_MS", "3000")
+        if habilitado not in {"true", "false"}:
+            raise ValueError("ASISTENTE_SQL_HABILITADO debe ser true o false.")
+        if not re.fullmatch(r"[0-9]{1,5}", timeout):
+            raise ValueError("ASISTENTE_SQL_STATEMENT_TIMEOUT_MS debe estar entre 100 y 10000.")
+        return cls(habilitado == "true", int(timeout))
