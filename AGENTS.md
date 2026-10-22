@@ -25,7 +25,10 @@ usuario prevalecen sobre estos documentos.
 - Usa el checkout existente. Las tareas cloud están aisladas; no crees worktrees
   salvo petición explícita. Cada integrante trabaja en su clon y en una rama corta.
 - Comprueba rama, estado local y remoto antes de editar. Conserva cambios ajenos.
-- Cada tarea tiene responsable, revisor distinto y un criterio de aceptación.
+- Cada tarea tiene responsable único, rutas previstas y un criterio de aceptación.
+  Cada integrante implementa y prueba su trabajo; la revisión es conjunta al cierre
+  semanal con apoyo de Codex, según el acuerdo del usuario para S2. No se exigen
+  revisores individuales por tarea ni se atribuyen aprobaciones aún no realizadas.
   Implementa solo la sección asignada; empieza por construcción independiente.
   Lee docs/api/openapi.yaml y rag-interface.md; dobles solo en tests y mock HTTP
   solo en desarrollo. Informa bloqueos de integración sin detener tareas aisladas.
@@ -35,9 +38,13 @@ usuario prevalecen sobre estos documentos.
 - No hagas push directo a main, force-push, borrado de ramas ni merge sin autorización.
   Usa PR y commits convencionales. No crees IDs ficticios de Jira.
 - La propuesta y sus artefactos completos autorizan planificación; comenzar la
-  implementación requiere la solicitud del integrante y la revisión acordada.
+  implementación requiere la solicitud del integrante. Coordinar contratos durante
+  la semana; la revisión conjunta de cierre no sustituye las pruebas de cada autor.
 - Cada autor prueba su código. Henry coordina evaluación y calidad; no recibe
-  todas las pruebas al final. Actualiza solo tus casillas tras verificar sus escenarios.
+  todas las pruebas al final. Cada integrante entrega resultados y evidencia en su PR.
+  Elio coordina la actualización del `tasks.md` compartido y del estado del sprint,
+  contrastando esa evidencia. Los autores no editan simultáneamente ese checklist
+  desde sus ramas; canalizan sus resultados a Elio para la actualización coordinada.
 
 ## Datos y comprobaciones
 
@@ -60,3 +67,16 @@ usuario prevalecen sobre estos documentos.
   pruebas Flutter y aceptación cuando el cambio afecte esos recorridos. No declares que pasaron
   pruebas inexistentes ni sustituyas un fallo funcional por una comprobación trivial.
 - Ningún checkbox completado o cero pruebas sustituye evidencia de comportamiento.
+
+## Documentación y diagramas
+
+- La documentación vigente distingue lo implementado de lo propuesto. Conserva
+  intactos los históricos de S1 y cambios archivados; no uses `backend-s1.md` como
+  única arquitectura actual. La planificación S2 está en `docs/00-gestion/sprint-02.md`.
+- Cada diagrama tiene un responsable. Exporta PNG o SVG en `docs/img/` y guarda
+  su fuente editable en `docs/img/editables/` (por ejemplo `.drawio`); no crees
+  una carpeta paralela `imagenes`. Ambos comparten nombre base descriptivo sin espacios.
+- La documentación muestra la imagen por ruta relativa y enlaza su editable.
+  Actualiza ambos juntos y comprueba enlaces y visualización en GitHub. Una carpeta
+  vacía no acredita un diagrama terminado. Estas reglas rigen nuevos diagramas y
+  cambios de diagramas vigentes, sin reescribir los históricos para adaptar su formato.
