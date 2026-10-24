@@ -42,3 +42,36 @@ vector y se cierra sin afectar la base del proyecto.
 ### Estado
 I1: **completada**. PostgreSQL 16 y pgvector responden; base temporal migra y
 cierra; no se borraron volúmenes ni datos ajenos.
+
+## I2 · Secuencia operativa de arranque y regresión
+
+Principio: sin cambiar versiones. Imágenes fijadas por digest en `compose.yaml`.
+El modelo E5 se descarga y verifica ANTES de arrancar la API; no se precalienta
+el proceso de la API. SQL y disponibilidad documental se comprueban por separado.
+
+### Orden de arranque
+1. Verificar/descargar el modelo E5 (paso explícito, previo al arranque):
+       uv run --no-sync willakuy-rag descargar-modelo --destino "$HOME/.cache/willakuy/e5"
+   Editar `tecnologia/infra/.env` para que `RAG_MODEL_DIR` apunte a ese directorio.
+2. Levantar la base y aplicar migraciones (paso previo a la API):
+       docker compose --env-file tecnologia/infra/.env -f tecnologia/infra/compose.yaml up -d --wait db
+       docker compose --env-file tecnologia/infra/.env -f tecnologia/infra/compose.yaml run --rm migrate
+3. Levantar la API (ya con el modelo verificado):
+       docker compose --env-file tecnologia/infra/.env -f tecnologia/infra/compose.yaml up -d --wait api
+
+### Comprobaciones separadas
+- Disponibilidad SQL (consulta de plazas, independiente del modelo):
+       GET /api/v1/plazas
+- Disponibilidad documental (recuperación RAG, usa el modelo E5):
+       GET /api/v1/documentos?consulta=...
+  Se comprueban por separado: una falla del modelo no debe afectar la ruta SQL.
+
+### Regresión / CI
+CI mantiene todas las suites (OpenSpec, Python con DB/modelo, Flutter, navegador,
+imagen API y Compose). No se cambian versiones ni se reduce ninguna suite.
+
+### Evidencia reproducida en este equipo
+- `docker compose config --quiet` -> código de salida 0 (Compose válido).
+- Arranque completo (modelo + API) y CI publicada: pendientes de módulo real
+  H1/H2 y contrato de URL (J1); se registran al ejecutarse, sin presentar la
+  validación de YAML como CI aprobada.
