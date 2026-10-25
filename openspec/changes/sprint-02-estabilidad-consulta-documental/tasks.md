@@ -1,6 +1,7 @@
 # Tasks
 
-Plan propuesto, **sin implementación ni tareas completadas**. Cada casilla tiene
+Plan de equipo. **Avance de implementación limitado a Elio en la sección 5**;
+el resto conserva su estado propuesto. Cada casilla tiene
 responsable único; las abreviaturas J/H/W/I/EL se usan en el diseño y en el sprint.
 Rutas desde la raíz. Todas las estimaciones incluyen pruebas/documentación de la
 tarea, no son horas trabajadas ni disponibilidad confirmada. Las tareas suman
@@ -47,9 +48,30 @@ el entorno de aceptación integrado de I3; no se da por resuelta con pruebas aje
 
 ## 5. Elio — requisitos, casos, corpus y evaluación
 
-- [ ] 5.1 (EL1, P0) Seleccionar brechas reales de casos y anotar evidencia/ausencia. Responsable: Elio (E5). Rutas: `tecnologia/rag/tests/fixtures/evaluacion.json`, `tecnologia/rag/tests/evaluation/test_evaluation.py` y fixtures propios de tests si hacen falta. Dependencia: evaluador/corpus S1 existentes; independiente de H/J/I. Estimación: 1,25 h. Aceptación: conservar IDs/casos y tests de cita errónea previos; añadir evidencia de la advertencia de no ejecución de página 3 y pregunta sin evidencia sobre correo de mesa de partes, con pasaje/hash o justificación de ausencia revisada en las tres páginas; sin cantidad artificial ni umbral. Evidencia: diff de casos, tests del evaluador y hash del dataset; dobles identificados como tales.
+- [x] 5.1 (EL1, P0) Seleccionar brechas reales de casos y anotar evidencia/ausencia. Responsable: Elio (E5). Rutas: `tecnologia/rag/tests/fixtures/evaluacion.json`, `tecnologia/rag/tests/evaluation/test_evaluation.py` y fixtures propios de tests si hacen falta. Dependencia: evaluador/corpus S1 existentes; independiente de H/J/I. Estimación: 1,25 h. Aceptación: conservar IDs/casos y tests de cita errónea previos; añadir evidencia de la advertencia de no ejecución de página 3 y pregunta sin evidencia sobre correo de mesa de partes, con pasaje/hash o justificación de ausencia revisada en las tres páginas; sin cantidad artificial ni umbral. Evidencia: diff de casos, tests del evaluador y hash del dataset; dobles identificados como tales.
 - [ ] 5.2 (EL2, P0) Ejecutar evaluación incremental real y comparar evidencia. Responsable: Elio (E5). Rutas: `tecnologia/rag/tests/evaluation/README.md`, `core.py` solo si un reporte necesita extenderse conservando compatibilidad; nuevos reportes `.artifacts/s2/evaluacion/` y resumen documental de EL3. Dependencia: EL1; puede probar el evaluador con dobles desde el inicio; ejecución real requiere modelo verificado y PostgreSQL 16/pgvector real disponible, incluido un entorno aislado propio de Elio siguiendo la guía, sin depender de reparar otra computadora mediante I1; contraste final H2. Estimación: 1,50 h. Aceptación: capturar línea base antes de cambios funcionales en su clon; corpus cargado/vacío separados, hit@5/citas con denominadores y hashes, negativos como distractores sin umbral inventado, errores nunca éxito vacío; comparar base/nueva con mismo corpus/modelo por IDs compartidos, separando casos añadidos. Evidencia: reportes JSON/Markdown reales y comandos; no reescribir reportes históricos de S1 ni confundir recuperación con generación.
 - [ ] 5.3 (EL3, P1) Documentar análisis/requisitos de estabilización y disponibilidad de corpus. Responsable: Elio (E5). Rutas: `docs/01-analisis-de-sistema/02-estabilizacion-documental.md` (nuevo), README de evaluación de EL2 bajo el mismo responsable. Dependencia: casos EL1 y resultados EL2 para cierre; inventario/criterios pueden avanzar sin esos resultados. Estimación: 1,25 h. Aceptación: trazabilidad de necesidad a escenarios y limitaciones; inventario de un lote pequeño si se proporcionan archivos y autorización verificable (fuente, hash, páginas, restricciones), o dependencia pendiente y corpus sintético identificado. Evidencia: documento con referencias a casos/reportes, sin atribuir autorización institucional ni incorporar PDFs no autorizados; evaluación multicorpus e ingesta institucional extensa quedan fuera de estas horas.
+
+### Evidencia y estado de la entrega de Elio
+
+- **EL1 verificada:** se conservan íntegros RAG-001–018 y las pruebas previas
+  de cita errónea. RAG-013 ya contenía la advertencia de página 3 en la base leída;
+  se añade una prueba específica de su pasaje, sin duplicar casos. Se agrega
+  RAG-019 sobre correo de mesa de partes ausente en las tres páginas.
+  36 tests unitarios pasan; dobles identificados en los reportes.
+- **EL2 parcial, cierre pendiente:** línea base local anterior a cambios,
+  reportes cargado/vacío y comparación por 18 IDs compartidos/RAG-019 separado en
+  `.artifacts/s2/evaluacion/`. Se añade prueba real descubierta por CI que genera
+  cuatro reportes y comparaciones con E5/PostgreSQL, sin modificar otros módulos.
+  Falta contrastar evidencia de esa ejecución y la integración final con H2;
+  los dobles no se presentan como aceptación real.
+- **EL3 documentada, cierre dependiente de EL2:**
+  `docs/01-analisis-de-sistema/02-estabilizacion-documental.md` registra necesidades,
+  escenarios, inventario/hash de la muestra sintética y restricciones. No se
+  recibieron archivos/autorización institucional verificable; dependencia explícita.
+- Base de trabajo: `75ca8a6a8e1ee8a3138b9a106f3f2c15fb94ccbd`. La base de casos
+  se conserva como `evaluacion-s1-base.json`; hashes y comandos en el README de
+  evaluación. Revisión conjunta y merge pendientes; no se atribuyen aprobaciones.
 
 ## Workflow follow-up
 
@@ -67,3 +89,4 @@ el entorno de aceptación integrado de I3; no se da por resuelta con pruebas aje
 - No cerrar con fallos funcionales ni con aceptación real ausente. Tras integración
   y revisión autorizadas, consolidar los deltas y archivar; no se ejecuta ese flujo
   ni se marcan casillas durante esta planificación.
+

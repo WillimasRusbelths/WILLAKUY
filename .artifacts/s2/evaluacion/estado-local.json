@@ -1,0 +1,20 @@
+{
+  "base_codigo_revision": "75ca8a6a8e1ee8a3138b9a106f3f2c15fb94ccbd",
+  "python": "3.12.14",
+  "pypdf": "6.10.0",
+  "unittest_base": {
+    "tests": 30,
+    "resultado": "aprobado"
+  },
+  "unittest_nueva": {
+    "tests": 36,
+    "resultado": "aprobado"
+  },
+  "ruff_check": "aprobado",
+  "ruff_format_check": "aprobado",
+  "dataset_base_sha256": "c126b3c91ef81e347ffd623b4a687cd24118513961695f3d034c8a9f8b811e86",
+  "dataset_nueva_sha256": "e4cb5802296a6d083b4dd870297c885036e840ac550674a4f0e7930299c8e7af",
+  "evaluacion_local": "dobles de prueba; no E5/PostgreSQL",
+  "ejecucion_real": "pendiente de CI; entorno local sin PostgreSQL/Docker/pesos",
+  "contraste_H2": "pendiente de implementación de Henry"
+}

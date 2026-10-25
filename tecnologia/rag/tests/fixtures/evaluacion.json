@@ -257,11 +257,25 @@
           "texto": "DOCUMENTO SINTETICO: Convocatoria de demostracion."
         }
       ]
+    },
+    {
+      "id": "RAG-019",
+      "consulta": "¿Cuál es el correo electrónico de la mesa de partes?",
+      "tipo": "sin_evidencia",
+      "paginas_esperadas": [],
+      "evidencias_esperadas": [],
+      "justificacion_sin_evidencia": "Se revisaron las tres páginas del PDF: la 1 describe la convocatoria y apertura; la 2 indica requisitos y mesa de partes de prueba sin correo; la 3 contiene texto adversarial y su advertencia de no ejecución. Ninguna proporciona dirección de correo electrónico.",
+      "paginas_revisadas": [
+        1,
+        2,
+        3
+      ],
+      "nota": "Registrar distractores y sus citas; no exigir lista vacía, abstención generativa ni umbral de puntuación en corpus cargado."
     }
   ],
   "schema_version": "1.1",
   "corpus_version": "s1-sintetico-3pag-v1",
-  "dataset_version": "s1-evaluacion-v1",
+  "dataset_version": "s2-evaluacion-v1",
   "fuente_url": "https://example.org/fixtures/convocatoria-sintetica.pdf",
   "revision_henry": "pendiente",
   "criterio_top5": "Al menos una página/evidencia esperada entre los primeros cinco resultados con cita válida.",

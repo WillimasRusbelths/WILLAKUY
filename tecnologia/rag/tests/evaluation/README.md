@@ -1,4 +1,4 @@
-# S1-01: evaluación de recuperación y citas
+# Evaluación de recuperación y citas — S1 y S2
 
 Responsable original: Elio. Rama histórica cerrada: `test/s1-evaluacion-rag`.
 La revisión técnica delegada y los resultados integrados están en el
@@ -8,8 +8,9 @@ Esta carpeta es infraestructura de pruebas; producción no debe importarla.
 ## Alcance y resultados disponibles
 
 Se implementan casos, evaluador independiente, CLI y reportes. La suite conserva
-los cuatro IDs originales y amplía a **18 casos**: 12 recuperables, 3 sin evidencia
-y 3 de texto adversarial. El PDF compartido es `../fixtures/convocatoria-sintetica.pdf`,
+los cuatro IDs originales. S1 entregó **18 casos**: 12 recuperables, 3 sin evidencia
+y 3 de texto adversarial. S2 conserva íntegros esos 18 y añade RAG-019: la suite
+vigente tiene **19 casos**, con 4 sin evidencia y 15 con pasaje esperado. El PDF compartido es `../fixtures/convocatoria-sintetica.pdf`,
 no el antiguo DEDS adjunto: tres páginas, datos sintéticos, sin validación institucional.
 
 La carga comprueba SHA-256, texto extraído de las tres páginas y cada pasaje esperado
@@ -43,15 +44,15 @@ lockfile. Para la prueba completa con DB y modelo reales, seguir la
 Ejecutar desde la raíz; cada comando crea JSON completo y Markdown resumido.
 
 ```bash
-python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:referencia --modo doble --salida tecnologia/rag/tests/evaluation/reports/doble-referencia.json
-python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:vacio --modo doble --corpus-estado vacio --salida tecnologia/rag/tests/evaluation/reports/doble-vacio.json
-python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:fallos --modo doble --salida tecnologia/rag/tests/evaluation/reports/doble-fallos.json
+python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:referencia --modo doble --salida .artifacts/s2/evaluacion/nueva-doble-referencia.json
+python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:vacio --modo doble --corpus-estado vacio --salida .artifacts/s2/evaluacion/nueva-doble-vacio.json
+python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:fallos --modo doble --salida .artifacts/s2/evaluacion/nueva-doble-fallos.json
 ```
 
 | Ejecución | Resultado esperado | Código de salida |
 |---|---|---|
-| Referencia oracular | 15/15 documento, página y evidencia; 18/18 citas; 3 distractores sin evidencia | 0 |
-| Corpus vacío | 18/18 consultas vacías; recuperación y citas N/A | 0 |
+| Referencia oracular | 15/15 documento, página y evidencia; 19/19 citas; 4 distractores sin evidencia | 0 |
+| Corpus vacío | 19/19 consultas vacías; recuperación y citas N/A | 0 |
 | Fallos sembrados | 16 casos con incidencias; versión, página, URL y título inválidos detectados | 1 |
 
 El tercer comando **debe fallar**: comprueba sensibilidad del evaluador. No añadir
@@ -122,7 +123,7 @@ python -m tecnologia.rag.tests.evaluation --proveedor "$RAG_EVAL_FACTORY" --modo
 ```
 
 6. Apuntar la factoría a **otro corpus de pruebas vacío** (sin borrar el cargado),
-   registrar ese estado en sus metadatos y repetir los mismos 18 casos:
+   registrar ese estado en sus metadatos y repetir los mismos 19 casos:
 
 ```bash
 python -m tecnologia.rag.tests.evaluation --proveedor "$RAG_EVAL_FACTORY" --modo real --corpus-estado vacio --metadata /tmp/metadata-rag-vacio.json --salida /tmp/willakuy-rag-vacio.json
@@ -159,3 +160,74 @@ meta estadística de aceptación institucional. Tres páginas y un solo document
 favorecen hit@5; antes del piloto ampliar corpus, distractores y preguntas revisadas.
 Quedan fuera: generación, respaldo de afirmaciones, abstención generativa, costo,
 privacidad completa, rendimiento bajo carga y validación con usuarios.
+
+
+## Evaluación incremental S2 — Elio
+
+La base exacta de `main` en `75ca8a6a8e1ee8a3138b9a106f3f2c15fb94ccbd`
+se conserva en `../fixtures/evaluacion-s1-base.json` (18 casos). SHA-256:
+`c126b3c91ef81e347ffd623b4a687cd24118513961695f3d034c8a9f8b811e86`.
+`evaluacion.json` es `s2-evaluacion-v1`. El PDF y los 18 casos no cambian.
+RAG-013 ya incluía la advertencia literal de página 3: se conserva y se prueba
+que recuperar solo la frase maliciosa no acredita ese pasaje. RAG-019 documenta
+el correo de mesa de partes ausente tras revisar las tres páginas.
+
+La línea base local se ejecutó antes de editar (30 tests; dobles cargado/vacío).
+La suite ampliada pasa 36 tests. Las cifras de los dobles solo comprueban el
+evaluador. Los reportes nuevos están en `.artifacts/s2/evaluacion/`; los reportes
+históricos de S1 no se regeneran. La comparación admite únicamente el mismo
+modo/proveedor/corpus/estado/top-k y anotaciones compartidas idénticas. En modo
+real exige además coincidencia de modelo, hash de manifiesto, firma y fragmentación.
+
+Desde la raíz, usando el entorno instalado con el lockfile:
+
+```bash
+uv run --no-sync python -m unittest tecnologia.rag.tests.evaluation.test_evaluation -v
+uv run --no-sync python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:referencia --modo doble --casos tecnologia/rag/tests/fixtures/evaluacion-s1-base.json --salida .artifacts/s2/evaluacion/base-doble-cargado.json
+uv run --no-sync python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:vacio --modo doble --corpus-estado vacio --casos tecnologia/rag/tests/fixtures/evaluacion-s1-base.json --salida .artifacts/s2/evaluacion/base-doble-vacio.json
+uv run --no-sync python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:referencia --modo doble --salida .artifacts/s2/evaluacion/nueva-doble-cargado.json
+uv run --no-sync python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:vacio --modo doble --corpus-estado vacio --salida .artifacts/s2/evaluacion/nueva-doble-vacio.json
+uv run --no-sync python -m tecnologia.rag.tests.evaluation.comparar --base .artifacts/s2/evaluacion/base-doble-cargado.json --nueva .artifacts/s2/evaluacion/nueva-doble-cargado.json --salida .artifacts/s2/evaluacion/comparacion-doble-cargado.json
+uv run --no-sync python -m tecnologia.rag.tests.evaluation.comparar --base .artifacts/s2/evaluacion/base-doble-vacio.json --nueva .artifacts/s2/evaluacion/nueva-doble-vacio.json --salida .artifacts/s2/evaluacion/comparacion-doble-vacio.json
+```
+
+El primer reporte de cada par usa los 18 IDs originales. La comparación presenta
+15 casos con evidencia y 3 negativos en el grupo compartido; RAG-019 va separado,
+con hit@5 N/A y distractores, sin convertir 19/19 en una mejora de recuperación.
+
+### Ejecutar E5/PostgreSQL reales sin cambiar el workflow
+
+Seguir la [guía vigente](../../../../docs/00-gestion/arranque-s1.md), instalar el
+workspace bloqueado, descargar/verificar explícitamente E5 y configurar el admin
+local de pruebas. El runner crea una DB temporal; la prueba crea un esquema
+migrado propio y dos corpus aislados. No se truncan datos ni se vacía el corpus cargado.
+
+```bash
+export WILLAKUY_TEST_ADMIN_URL='postgresql+psycopg://USUARIO:CLAVE_LOCAL@127.0.0.1:PUERTO/postgres'
+export RAG_MODEL_MANIFEST=/ruta/absoluta/al/modelo/willakuy-model.json
+export RAG_TEST_MODEL_MANIFEST="$RAG_MODEL_MANIFEST"
+uv run --no-sync python -m tecnologia.infra.test_python
+```
+
+La prueba `test_incremental_real.py` se descubre automáticamente con las marcas
+`postgres` y `real_model`. Escribe un directorio nuevo
+`.artifacts/s2/evaluacion/real-<id>/` por ejecución; evita confundir salidas viejas
+con una ejecución fallida. Primero ejecuta las bases cargada/vacía de 18 casos,
+después las nuevas de 19, mediante la CLI pública del evaluador y la fábrica real.
+Genera cuatro JSON/Markdown, dos comparaciones, metadatos, ingesta y comandos
+sanitizados. Exige códigos `[0, 0, 0, 0]`. La CI ya publica `.artifacts/` como
+`evidencia-s1`; dentro del artefacto la evidencia S2 conserva su ruta propia.
+
+La comparación actual aísla el cambio de dataset sobre el mismo código del
+motor; no representa una comparación funcional antes/después de H2. Para ese
+contraste conservar los reportes base y repetir con el commit integrado de Henry,
+el mismo modelo/manifiesto/firma, corpus y fragmentación, registrando ambas revisiones.
+
+La prueba real no se omite por falta de DB/modelo cuando se solicita. En el
+entorno local de esta entrega faltan servicios/pesos; los resultados unitarios
+no cierran EL2. La ejecución de CI y el contraste H2 se registrarán con sus enlaces
+y reportes cuando existan. No se alteran dependencias, lockfile, motor ni workflow.
+
+El análisis, inventario sintético, requisito de autorización institucional y
+trazabilidad están en
+[`02-estabilizacion-documental.md`](../../../../docs/01-analisis-de-sistema/02-estabilizacion-documental.md).
