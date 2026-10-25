@@ -180,6 +180,13 @@ void main() {
       await tester.tap(find.text('Reintentar'));
       await tester.pumpAndSettle();
       expect(repo.consultas, ['consulta original', 'consulta original']);
+      expect(
+        tester
+            .widget<TextFormField>(find.byType(TextFormField))
+            .controller!
+            .text,
+        'consulta original',
+      );
       expect(find.text('Página 2'), findsOneWidget);
     },
   );

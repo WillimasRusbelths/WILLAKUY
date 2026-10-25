@@ -17,6 +17,8 @@ class _DocumentosPageState extends State<DocumentosPage> {
   final _formKey = GlobalKey<FormState>();
   Future<List<Fragmento>>? _future;
   String _ultimaConsulta = '';
+  bool _pendiente = false;
+  int _solicitud = 0;
 
   @override
   void dispose() {
@@ -25,11 +27,31 @@ class _DocumentosPageState extends State<DocumentosPage> {
   }
 
   void _buscar() {
+    if (_pendiente) return;
     if (!_formKey.currentState!.validate()) return;
+    _enviar(_controller.text.trim());
+  }
+
+  void _enviar(String consulta) {
+    if (!mounted || _pendiente) return;
     FocusScope.of(context).unfocus();
+    _controller.value = TextEditingValue(
+      text: consulta,
+      selection: TextSelection.collapsed(offset: consulta.length),
+    );
+    final solicitud = ++_solicitud;
     setState(() {
-      _ultimaConsulta = _controller.text.trim();
-      _future = watchResult(widget.repository.buscar(_ultimaConsulta));
+      _pendiente = true;
+      _ultimaConsulta = consulta;
+      _future = watchResult(
+        Future<List<Fragmento>>.sync(
+          () => widget.repository.buscar(consulta),
+        ).whenComplete(() {
+          if (mounted && solicitud == _solicitud) {
+            setState(() => _pendiente = false);
+          }
+        }),
+      );
     });
   }
 
@@ -51,6 +73,7 @@ class _DocumentosPageState extends State<DocumentosPage> {
           children: [
             TextFormField(
               controller: _controller,
+              enabled: !_pendiente,
               maxLength: 500,
               textInputAction: TextInputAction.search,
               decoration: const InputDecoration(
@@ -67,7 +90,7 @@ class _DocumentosPageState extends State<DocumentosPage> {
             Align(
               alignment: Alignment.centerRight,
               child: FilledButton.icon(
-                onPressed: _buscar,
+                onPressed: _pendiente ? null : _buscar,
                 icon: const Icon(Icons.search),
                 label: const Text('Buscar evidencia'),
               ),
@@ -87,10 +110,9 @@ class _DocumentosPageState extends State<DocumentosPage> {
         ),
         const SizedBox(height: 12),
         AsyncResult<List<Fragmento>>(
+          key: ValueKey(_solicitud),
           future: _future!,
-          onRetry: () => setState(() {
-            _future = watchResult(widget.repository.buscar(_ultimaConsulta));
-          }),
+          onRetry: () => _enviar(_ultimaConsulta),
           builder: (resultados) {
             if (resultados.isEmpty) {
               return const EmptyResult(
