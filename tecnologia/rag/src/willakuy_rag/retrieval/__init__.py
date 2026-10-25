@@ -52,6 +52,15 @@ class Retriever:
             "fragmentos": len(chunks),
         }
 
+    async def preparar(self) -> None:
+        """Prepara E5 sin consultar la base documental; ver `E5Encoder.preparar`."""
+        try:
+            await asyncio.to_thread(self.encoder.preparar)
+        except RagUnavailableError:
+            raise
+        except Exception:
+            raise RagUnavailableError("Modelo RAG no disponible.") from None
+
     async def buscar(self, consulta: str, limite: int = 5) -> list[dict]:
         if (
             not isinstance(consulta, str)
