@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "modo": "real",
+  "corpus_estado": "cargado",
+  "corpus": {
+    "version": "s1-sintetico-3pag-v1",
+    "documento_sha256": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+    "sintetico": true,
+    "paginas_verificadas_con_pdf": 3
+  },
+  "datasets": {
+    "base": {
+      "version": "s1-evaluacion-v1",
+      "sha256": "c126b3c91ef81e347ffd623b4a687cd24118513961695f3d034c8a9f8b811e86"
+    },
+    "nueva": {
+      "version": "s2-evaluacion-v1",
+      "sha256": "e4cb5802296a6d083b4dd870297c885036e840ac550674a4f0e7930299c8e7af"
+    }
+  },
+  "revisiones": {
+    "base": "81586b683d0755fe7c9d661d543d24f6697a442d",
+    "nueva": "81586b683d0755fe7c9d661d543d24f6697a442d"
+  },
+  "ids_compartidos": [
+    "RAG-001",
+    "RAG-002",
+    "RAG-003",
+    "RAG-004",
+    "RAG-005",
+    "RAG-006",
+    "RAG-007",
+    "RAG-008",
+    "RAG-009",
+    "RAG-010",
+    "RAG-011",
+    "RAG-012",
+    "RAG-013",
+    "RAG-014",
+    "RAG-015",
+    "RAG-016",
+    "RAG-017",
+    "RAG-018"
+  ],
+  "ids_anadidos": [
+    "RAG-019"
+  ],
+  "ids_retirados": [],
+  "base_compartidos": {
+    "casos": 18,
+    "documento_hit_at_5": {
+      "numerador": 15,
+      "denominador": 15,
+      "valor": 1.0
+    },
+    "pagina_hit_at_5": {
+      "numerador": 15,
+      "denominador": 15,
+      "valor": 1.0
+    },
+    "evidencia_hit_at_5": {
+      "numerador": 15,
+      "denominador": 15,
+      "valor": 1.0
+    },
+    "citas_validas": {
+      "numerador": 54,
+      "denominador": 54,
+      "valor": 1.0
+    },
+    "corpus_vacio": {
+      "numerador": 0,
+      "denominador": 0,
+      "valor": null
+    },
+    "casos_con_error_contrato": 0,
+    "sin_evidencia": {
+      "casos": 3,
+      "fragmentos_distractores": 9,
+      "umbral_abstencion": null
+    }
+  },
+  "nueva_compartidos": {
+    "casos": 18,
+    "documento_hit_at_5": {
+      "numerador": 15,
+      "denominador": 15,
+      "valor": 1.0
+    },
+    "pagina_hit_at_5": {
+      "numerador": 15,
+      "denominador": 15,
+      "valor": 1.0
+    },
+    "evidencia_hit_at_5": {
+      "numerador": 15,
+      "denominador": 15,
+      "valor": 1.0
+    },
+    "citas_validas": {
+      "numerador": 54,
+      "denominador": 54,
+      "valor": 1.0
+    },
+    "corpus_vacio": {
+      "numerador": 0,
+      "denominador": 0,
+      "valor": null
+    },
+    "casos_con_error_contrato": 0,
+    "sin_evidencia": {
+      "casos": 3,
+      "fragmentos_distractores": 9,
+      "umbral_abstencion": null
+    }
+  },
+  "nueva_anadidos": {
+    "casos": 1,
+    "documento_hit_at_5": {
+      "numerador": 0,
+      "denominador": 0,
+      "valor": null
+    },
+    "pagina_hit_at_5": {
+      "numerador": 0,
+      "denominador": 0,
+      "valor": null
+    },
+    "evidencia_hit_at_5": {
+      "numerador": 0,
+      "denominador": 0,
+      "valor": null
+    },
+    "citas_validas": {
+      "numerador": 3,
+      "denominador": 3,
+      "valor": 1.0
+    },
+    "corpus_vacio": {
+      "numerador": 0,
+      "denominador": 0,
+      "valor": null
+    },
+    "casos_con_error_contrato": 0,
+    "sin_evidencia": {
+      "casos": 1,
+      "fragmentos_distractores": 3,
+      "umbral_abstencion": null
+    }
+  },
+  "limitaciones": [
+    "Comparación de recuperación y citas, sin generación ni umbral de abstención.",
+    "Cambiar el dataset no acredita una mejora del motor.",
+    "Contraste con H2 pendiente hasta ejecutar su código integrado con servicios reales."
+  ],
+  "reportes_sha256": {
+    "base": "194847df89933babc6aa65a6e56693c0c484cc54f362956e42f5cc9433f44709",
+    "nueva": "19e9b69c66c36424ec81218c404a95e9ca394c35d1ed42903961f7e8956a359c"
+  }
+}

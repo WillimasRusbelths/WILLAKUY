@@ -1,0 +1,13 @@
+{
+  "resultado": "aprobado",
+  "run_url": "https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40150574414",
+  "artifact_url": "https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40150574414/artifacts/12582254803",
+  "artifact_sha256": "ff7026517d3d750fe4962264b73b6d033ce35116483718f5b4e34f528e512c66",
+  "head_sha": "89764e49df8c19f27a3eaa84048d4835f698272f",
+  "checkout_sha": "81586b683d0755fe7c9d661d543d24f6697a442d",
+  "python_tests": 213,
+  "python_subtests": 54,
+  "flutter_tests": 19,
+  "reportes_reales": ".artifacts/s2/evaluacion/real-3b3783d4b691",
+  "contraste_H2": "pendiente; código de Henry aún no integrado"
+}

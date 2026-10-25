@@ -28,4 +28,14 @@ test_timeout_es_error_y_continua_casos (tecnologia.rag.tests.evaluation.test_eva
 test_version_documento_titulo_url_incompatibles (tecnologia.rag.tests.evaluation.test_evaluation.EvaluatorTests.test_version_documento_titulo_url_incompatibles) ... ok
 test_cli_importacion_fallida_no_genera_reporte_exitoso (tecnologia.rag.tests.evaluation.test_evaluation.FixtureAndCliTests.test_cli_importacion_fallida_no_genera_reporte_exitoso) ... ok
 test_cli_no_disfraza_doble_como_real (tecnologia.rag.tests.evaluation.test_evaluation.FixtureAndCliTests.test_cli_no_disfraza_doble_como_real) ... ok
-test_cli_reportes_y_codigos_de_salida (tecnologia.rag.tests.evaluation.test_evaluation.FixtureAndCliTests.test_cli_reportes_y_codigos_de_salida) ... 
+test_cli_reportes_y_codigos_de_salida (tecnologia.rag.tests.evaluation.test_evaluation.FixtureAndCliTests.test_cli_reportes_y_codigos_de_salida) ... ok
+test_fixtures_corruptas_rechazadas (tecnologia.rag.tests.evaluation.test_evaluation.FixtureAndCliTests.test_fixtures_corruptas_rechazadas) ... ok
+test_pdf_hash_paginas_y_evidencias_verificados (tecnologia.rag.tests.evaluation.test_evaluation.FixtureAndCliTests.test_pdf_hash_paginas_y_evidencias_verificados) ... ok
+test_real_exige_versiones_y_modelo (tecnologia.rag.tests.evaluation.test_evaluation.FixtureAndCliTests.test_real_exige_versiones_y_modelo) ... ok
+test_s2_conserva_integros_los_casos_de_la_base_s1 (tecnologia.rag.tests.evaluation.test_evaluation.FixtureAndCliTests.test_s2_conserva_integros_los_casos_de_la_base_s1) ... ok
+test_serializacion_reporte_no_omite_nan_y_objetos_invalidos (tecnologia.rag.tests.evaluation.test_evaluation.FixtureAndCliTests.test_serializacion_reporte_no_omite_nan_y_objetos_invalidos) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 0.869s
+
+OK

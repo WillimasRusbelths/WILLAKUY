@@ -224,10 +224,29 @@ contraste conservar los reportes base y repetir con el commit integrado de Henry
 el mismo modelo/manifiesto/firma, corpus y fragmentación, registrando ambas revisiones.
 
 La prueba real no se omite por falta de DB/modelo cuando se solicita. En el
-entorno local de esta entrega faltan servicios/pesos; los resultados unitarios
-no cierran EL2. La ejecución de CI y el contraste H2 se registrarán con sus enlaces
-y reportes cuando existan. No se alteran dependencias, lockfile, motor ni workflow.
+entorno local de esta entrega faltan servicios/pesos. La CI real se completó
+y está registrada abajo; EL2 conserva pendiente el contraste final con H2. No se alteran dependencias, lockfile, motor ni workflow.
 
 El análisis, inventario sintético, requisito de autorización institucional y
 trazabilidad están en
 [`02-estabilizacion-documental.md`](../../../../docs/01-analisis-de-sistema/02-estabilizacion-documental.md).
+
+### Evidencia real de esta entrega
+
+[CI 40150574414](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40150574414)
+aprobada sobre la rama `89764e49df8c19f27a3eaa84048d4835f698272f`
+(checkout merge `81586b683d0755fe7c9d661d543d24f6697a442d`): 213 tests Python,
+19 Flutter, OpenSpec, análisis/formato, build y aceptación real existentes.
+No acredita todavía los escenarios nuevos de H2/I3.
+
+Los cuatro reportes E5/PostgreSQL y las dos comparaciones están conservados en
+[real-3b3783d4b691](../../../../.artifacts/s2/evaluacion/real-3b3783d4b691/).
+Base: 15/15 hit@5 de documento/página/pasaje, 54/54 citas, 18/18 vacío.
+Nueva: 15/15, 57/57 citas, 19/19 vacío, sin errores de contrato. En los 18 IDs
+compartidos no cambian las métricas. RAG-019: 3 distractores citados; hit@5 N/A.
+PostgreSQL 16.12, pgvector 0.8.1, E5 revisión fija, dimensión 384 normalizada.
+Comandos, hashes, firma, manifiesto y fragmentación están en los JSON reales.
+El [artefacto CI original](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40150574414/artifacts/12582254803)
+fue descargado y comprobado contra su SHA-256 publicado; sus reportes no se editaron.
+El contraste funcional con H2 permanece pendiente de su entrega, sin convertirlo
+en una tarea completada por haber evaluado el motor previo.

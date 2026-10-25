@@ -1,8 +1,8 @@
 # Estabilización documental — requisitos, corpus y evaluación S2
 
 Responsable: Elio (E5). Cambio: `sprint-02-estabilidad-consulta-documental`.
-Este documento registra la entrega de EL1 y la preparación/verificación de EL2 y
-EL3. La integración de Henry/Juanjo/Williams/Jhonathan y la revisión conjunta
+Este documento registra EL1/EL3 verificadas y la ejecución real de EL2, con
+contraste final H2 pendiente. La integración de Henry/Juanjo/Williams/Jhonathan y la revisión conjunta
 se registran con evidencia propia; no se atribuyen por esta entrega.
 
 ## Problema y alcance
@@ -107,8 +107,8 @@ modificar el workflow ni las rutas de otros responsables.
 
 En este entorno local no están disponibles PostgreSQL, Docker ni pesos E5.
 La instalación del servicio mediante apt falló por restricciones de identidad
-del entorno. La prueba real queda pendiente de evidencia de CI/entorno propio;
-no se reemplaza por una omisión ni se etiqueta un doble como real.
+del entorno. La ejecución real se completó después en CI con servicios aislados propios;
+no se sustituyó por una omisión ni por un doble etiquetado como real.
 
 La comparación inicial usa el mismo código productivo para aislar el cambio de
 dataset. Cuando H2 se integre, se debe capturar/contrastar una nueva ejecución
@@ -116,11 +116,47 @@ con el mismo corpus, modelo, firma y fragmentación, registrando ambos commits.
 La preparación, primera búsqueda, reinicio y regresión Flutter son aceptación
 integrada de I3; este documento no acredita su ejecución ni revisión conjunta.
 
+## Resultados reales verificados
+
+[CI 40150574414](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40150574414)
+aprobada: 213 tests Python (54 subtests), 19 tests Flutter, OpenSpec estricto,
+análisis/formato, compilación web, aceptación real en navegador y contenedor/Compose.
+El código comprobado es la rama `89764e49df8c19f27a3eaa84048d4835f698272f`;
+el checkout de prueba es su merge de PR `81586b683d0755fe7c9d661d543d24f6697a442d`.
+La aceptación de esa CI es la existente de S1; no equivale a los escenarios I3 de S2.
+
+| Medición real | Base (18 casos) | Nueva (19 casos) |
+|---|---:|---:|
+| Documento/página/pasaje hit@5 | 15/15 cada uno | 15/15 cada uno |
+| Citas válidas, corpus cargado | 54/54 | 57/57 |
+| Casos negativos / fragmentos distractores | 3 / 9 | 4 / 12 |
+| Consultas vacías correctas, corpus independiente vacío | 18/18 | 19/19 |
+| Errores de contrato | 0 | 0 |
+
+En los 18 IDs compartidos se conservan 15/15 y 54/54; RAG-019 se presenta
+separado: hit@5 N/A, 3 distractores con citas válidas en cargado y 1/1 vacío
+correcto en corpus vacío. No se interpreta como mejora del motor.
+Los cuatro comandos reales terminaron con salida 0. Se indexaron 3 fragmentos.
+
+Entorno observado: PostgreSQL 16.12, pgvector 0.8.1, E5 multilingüe pequeño en
+CPU, revisión `614241f622f53c4eeff9890bdc4f31cfecc418b3`, dimensión 384 normalizada;
+fragmentación 256/32. Dataset nuevo SHA-256:
+`e4cb5802296a6d083b4dd870297c885036e840ac550674a4f0e7930299c8e7af`.
+El manifiesto/firma y las revisiones completas están en
+[metadatos reales](../../.artifacts/s2/evaluacion/real-3b3783d4b691/metadata-real.json).
+Evidencia: [comparación cargada](../../.artifacts/s2/evaluacion/real-3b3783d4b691/comparacion-real-cargado.md),
+[comparación vacía](../../.artifacts/s2/evaluacion/real-3b3783d4b691/comparacion-real-vacio.md),
+[comandos e ingesta](../../.artifacts/s2/evaluacion/real-3b3783d4b691/ejecucion-real.json)
+y [artefacto CI](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40150574414/artifacts/12582254803).
+Los reportes originales de CI se copiaron sin modificarlos. El ZIP descargado
+coincide con el digest publicado por GitHub:
+`ff7026517d3d750fe4962264b73b6d033ce35116483718f5b4e34f528e512c66`.
+
 ## Criterios de cierre y pendientes
 
-EL1 tiene casos y pruebas reproducidas. EL2 requiere adjuntar y revisar los
-reportes reales cargado/vacío y el contraste final con H2. EL3 tiene inventario,
-trazabilidad y limitaciones; su cierre final depende de esos resultados EL2.
+EL1 tiene casos y pruebas reproducidas. EL2 tiene reportes reales cargado/vacío
+revisados y conserva pendiente el contraste final con H2. EL3 entrega inventario,
+trazabilidad, resultados reales y limitaciones verificados contra los reportes.
 La autorización institucional permanece como dependencia, no como un resultado
 que se pueda simular. La revisión conjunta y el merge se registrarán cuando
 ocurran; no se atribuyen aprobaciones ni horas humanas trabajadas.
