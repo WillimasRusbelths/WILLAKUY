@@ -1,5 +1,6 @@
 """Integridad y errores del adaptador; estos tests no acreditan embeddings reales."""
 
+import asyncio
 import hashlib
 import json
 from types import SimpleNamespace
@@ -135,3 +136,173 @@ def test_encoder_rejects_invalid_vectors_and_applies_e5_prefix(manifest_path, fa
         encoder.query("pregunta")
     assert seen == ["query: pregunta"]
     assert "detalle interno" not in str(error.value)
+
+
+class SpyEncoder:
+    """Doble solo de tests: cualquier uso del modelo durante la comprobación es un fallo."""
+
+    signature = "a" * 64
+    metadata = {"tipo": "doble_solo_tests", "dimension": 384}
+
+    def __init__(self):
+        self.calls = []
+
+    @property
+    def tokenizer(self):
+        self.calls.append("tokenizer")
+        raise AssertionError("La comprobación documental no debe usar el tokenizador")
+
+    def query(self, text):
+        self.calls.append("query")
+        raise AssertionError("La comprobación documental no debe codificar")
+
+    def passages(self, texts):
+        self.calls.append("passages")
+        raise AssertionError("La comprobación documental no debe codificar")
+
+
+class FakeConnection:
+    """Conexión de lectura que registra el SQL y responde la fila de rag_corpus sembrada."""
+
+    def __init__(self, corpus_row=None, missing_table=None):
+        self.corpus_row = corpus_row
+        self.missing_table = missing_table
+        self.statements = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, statement, params=None):
+        import psycopg
+
+        self.statements.append(statement)
+        if self.missing_table and f"FROM {self.missing_table} " in statement + " ":
+            raise psycopg.errors.UndefinedTable(f'relation "{self.missing_table}" does not exist')
+        row = self.corpus_row if "FROM rag_corpus" in statement else None
+        return SimpleNamespace(fetchone=lambda: row)
+
+
+@pytest.fixture
+def availability(tmp_path, monkeypatch):
+    """Retriever con encoder espía y psycopg/pgvector sustituidos; no hay DB real."""
+    from willakuy_rag.config import Settings
+    from willakuy_rag.retrieval import Retriever
+
+    def build(corpus_row=None, missing_table=None):
+        connection = FakeConnection(corpus_row, missing_table)
+        monkeypatch.setattr("psycopg.connect", lambda *args, **kwargs: connection)
+        monkeypatch.setattr("willakuy_rag.vectordb.register_vector", lambda conn: None)
+        encoder = SpyEncoder()
+        settings = Settings("postgresql://user:secreto@localhost/no_connection", tmp_path)
+        return Retriever(settings, encoder=encoder), encoder, connection
+
+    return build
+
+
+def test_absent_manifest_or_artifact_keeps_failing(manifest_path):
+    with pytest.raises(RagUnavailableError):
+        ModelManifest(manifest_path.parent / "no-existe.json")
+    (manifest_path.parent / "tokenizer.json").unlink()
+    with pytest.raises(RagUnavailableError):
+        ModelManifest(manifest_path)
+
+
+def test_factory_rejects_bad_manifest_before_any_database_connection(manifest_path, monkeypatch):
+    from willakuy_rag.retrieval import crear_retriever
+
+    connections = []
+    monkeypatch.setattr("psycopg.connect", lambda *args, **kwargs: connections.append(args))
+    monkeypatch.setenv("DATABASE_URL", "postgresql://user:secreto@localhost/no_connection")
+    monkeypatch.setenv("RAG_MODEL_MANIFEST", str(manifest_path))
+    (manifest_path.parent / "model.safetensors").write_text("alterado")
+    with pytest.raises(RagUnavailableError):
+        crear_retriever()
+    monkeypatch.setenv("RAG_MODEL_MANIFEST", str(manifest_path.parent / "no-existe.json"))
+    with pytest.raises(RagUnavailableError):
+        crear_retriever()
+    assert connections == []
+
+
+def test_availability_translates_connection_errors_without_secrets(availability, monkeypatch):
+    import psycopg
+
+    rag, encoder, _ = availability()
+
+    def refuse(*args, **kwargs):
+        raise psycopg.OperationalError("connection failed: password=secreto host=interno")
+
+    monkeypatch.setattr("psycopg.connect", refuse)
+    with pytest.raises(RagUnavailableError) as error:
+        asyncio.run(rag.comprobar_disponibilidad())
+    assert "secreto" not in str(error.value) and "interno" not in str(error.value)
+    assert encoder.calls == []
+
+
+def test_availability_translates_missing_vector_extension(availability, monkeypatch):
+    import psycopg
+
+    rag, encoder, _ = availability()
+
+    def missing_extension(conn):
+        raise psycopg.ProgrammingError("vector type not found in the database")
+
+    monkeypatch.setattr("willakuy_rag.vectordb.register_vector", missing_extension)
+    with pytest.raises(RagUnavailableError):
+        asyncio.run(rag.comprobar_disponibilidad())
+    assert encoder.calls == []
+
+
+def test_availability_empty_corpus_is_available_with_read_only_probes(availability):
+    rag, encoder, connection = availability(corpus_row=None)
+    assert asyncio.run(rag.comprobar_disponibilidad()) is None
+    assert all(s.lstrip().upper().startswith("SELECT") for s in connection.statements)
+    probed = " ".join(connection.statements)
+    assert all(t in probed for t in ("rag_corpus", "rag_documento", "rag_fragmento"))
+    assert encoder.calls == []
+
+
+@pytest.mark.parametrize("table", ["rag_corpus", "rag_documento", "rag_fragmento"])
+def test_availability_detects_each_missing_documentary_table(availability, table):
+    rag, encoder, connection = availability(missing_table=table)
+    with pytest.raises(RagUnavailableError) as error:
+        asyncio.run(rag.comprobar_disponibilidad())
+    assert table not in str(error.value)  # mensaje fijo, sin detalles de la DB
+    assert any(f"FROM {table}" in s for s in connection.statements)  # la tabla sí fue sondeada
+    assert encoder.calls == []
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        {"modelo_firma": "b" * 64, "dimension": 384},
+        {"modelo_firma": "a" * 64, "dimension": 768},
+    ],
+    ids=["firma", "dimension"],
+)
+def test_availability_rejects_incompatible_corpus_configuration(availability, row):
+    rag, encoder, _ = availability(corpus_row=row)
+    with pytest.raises(RagUnavailableError):
+        asyncio.run(rag.comprobar_disponibilidad())
+    assert encoder.calls == []
+
+
+def test_availability_runs_off_the_event_loop_thread_and_only_uses_the_store(tmp_path):
+    import threading
+
+    from willakuy_rag.config import Settings
+    from willakuy_rag.retrieval import Retriever
+
+    seen = []
+
+    class FakeStore:
+        def check_available(self):
+            seen.append(threading.current_thread())
+
+    encoder = SpyEncoder()
+    rag = Retriever(Settings("postgresql://localhost/no_connection", tmp_path), encoder=encoder)
+    rag.store = FakeStore()
+    asyncio.run(rag.comprobar_disponibilidad())
+    assert seen and seen[0] is not threading.current_thread() and encoder.calls == []
