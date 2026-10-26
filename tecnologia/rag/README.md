@@ -28,23 +28,34 @@ Describe `main` en `75ca8a6`. Dos cambios de S2 siguen en revisión y **no está
 | Capacidad | Estado | Referencia |
 |---|---|---|
 | Ingesta, búsqueda, CLI, carga diferida del modelo | En `main` | este documento |
-| `preparar()` explícita e idempotente (H1) | **Propuesta**, PR #15 | rama `feat/s2-h1-preparacion-e5`, commit `d78ff91` |
-| `comprobar_disponibilidad()` (H2) | **Propuesta**, PR #16 | rama `feat/s2-h2-disponibilidad-documental`, commit `7d1f18f` |
-| Preparación al arrancar la API y ruta HTTP de disponibilidad | Propuesta de diseño (D2/D3), sin implementar en `main` | a cargo del backend |
+| `preparar()` explícita e idempotente (H1) | **Propuesta**, PR #15 (CI aprobado, sin fusionar) | rama `feat/s2-h1-preparacion-e5`, commit `d78ff91` |
+| `comprobar_disponibilidad()` (H2) | **Propuesta**, PR #16 (CI aprobado, sin fusionar) | rama `feat/s2-h2-disponibilidad-documental`, commit `752a70c` |
+| Preparación al arrancar la API y ruta HTTP de disponibilidad (J2) | **Pendiente**: propuesta de diseño (D2/D3), sin implementar en `main` ni en los PR #15 y #16 | integración del backend, a cargo de otro integrante |
 
 Al fusionarse cada PR hay que cambiar su rótulo y volver a comprobar este texto contra `main`.
 
 ### Pruebas: ejecutadas y pendientes
 
-Todas son ejecuciones locales; ninguna es evidencia de CI.
+La columna «Origen» distingue las ejecuciones locales de las de GitHub Actions (CI).
+El CI ejecuta la suite completa, con PostgreSQL 16/pgvector y el modelo E5 de
+revisión fija (sección 9).
 
 | Alcance | Resultado | Origen |
 |---|---|---|
 | `main`, sin PostgreSQL ni E5 real | 65 pasadas, 10 deseleccionadas, 45 subtests | ejecución local sobre este árbol |
 | H1, sin PostgreSQL ni E5 real | 19 pasadas, 1 deseleccionada | ejecución local en la rama de H1 |
-| H1, modelo E5 real (`real_model`) | 1 pasada en 27,67 s; Windows, Python 3.12.2 | **reportado por el autor de H1**; sin fecha registrada; no es CI |
+| H1, modelo E5 real (`real_model`) | 1 pasada en 27,67 s; Windows, Python 3.12.2 | **reportado por el autor de H1**; sin fecha registrada; evidencia local, no CI |
 | H2, sin PostgreSQL ni E5 real | 76 pasadas, 23 deseleccionadas | ejecución local en la rama de H2 |
-| H2, PostgreSQL 16/pgvector y E5 reales | **Pendiente.** 13 casos escritos y no ejecutados (10 con PostgreSQL, 3 con PostgreSQL y E5 real) | la aceptación de H2 sigue abierta |
+| `main`, suite completa | 206 pasadas, 45 subtests | CI, run `39811875882` (push a `main`, `75ca8a6`) |
+| H1, suite completa | 226 pasadas (206 + 20), 45 subtests; aprobado | CI, run `40238662106`, commit `d78ff91`; +20 = 19 unitarias + 1 `real_model` de H1 (por totales) |
+| H2, suite completa | 230 pasadas (206 + 24), 45 subtests, sin omitidas; 3 de 3 verificaciones aprobadas | CI, run `40334046955`, commit `752a70c`; +24 = 11 sin DB + 10 con PostgreSQL + 3 con PostgreSQL y E5 real (por totales) |
+
+Cómo leer el CI: `pytest -q` no imprime nombres de prueba, así que la ejecución de
+los casos nuevos se deduce de los totales (sin pruebas omitidas ni deseleccionadas)
+y no de una lista por nombre. Un primer run de H2 (`40323756589`) falló por un
+defecto del doble de una prueba y se corrigió en `752a70c`, sin cambios en el motor.
+Esta evidencia es del módulo con servicios reales; **no** sustituye la aceptación
+integrada de la API (arranque en frío, preparación al iniciar, caída real de la DB).
 
 Las pruebas con dobles verifican concurrencia, contadores de carga y manejo de
 fallos; no acreditan calidad semántica de la recuperación.
@@ -254,7 +265,8 @@ proceso y **no se comparte** entre procesos: "frío" significa sin modelo reside
 en ese proceso, aunque los archivos estén en la caché del sistema. El diseño de S2
 asume un worker de CPU. Según ese diseño, reiniciar el proceso es la vía de
 recuperación de un modelo fallido, y una DB caída se recupera sin recargar el modelo
-ya residente (comportamiento aún sin aceptación con servicios reales).
+ya residente. Las pruebas de H2 solo simulan la caída de conexión; la caída real de
+la DB y el reinicio de la API quedan para la aceptación integrada.
 
 ### 8.6 CLI y API
 
@@ -282,10 +294,11 @@ uv run --no-sync ruff format --check tecnologia
 uv run --no-sync pytest tecnologia/rag/tests -m "not postgres and not real_model" -q
 ```
 
-Con servicios reales (no ejecutados al escribir este documento): una base de
-pruebas PostgreSQL 16 con pgvector cuyo nombre **termine en `_test`** y el
-manifiesto verificado. Cada prueba crea su esquema `henry_test_<uuid>` y lo elimina
-al terminar; si falta una variable, la prueba **falla** (no se omite).
+Con servicios reales (el CI los ejecuta en cada PR; estos comandos locales no se
+ejecutaron al escribir este documento): una base de pruebas PostgreSQL 16 con
+pgvector cuyo nombre **termine en `_test`** y el manifiesto verificado. Cada prueba
+crea su esquema `henry_test_<uuid>` y lo elimina al terminar; si falta una variable,
+la prueba **falla** (no se omite).
 
 ```bash
 export RAG_TEST_DATABASE_URL='postgresql+psycopg://USUARIO:CLAVE_LOCAL@127.0.0.1:PUERTO/BASE_test'
@@ -304,7 +317,9 @@ La suite completa con bases temporales propias es
 `uv run --no-sync python -m tecnologia.infra.test_python`; requiere
 `WILLAKUY_TEST_ADMIN_URL` y `RAG_TEST_MODEL_MANIFEST` (la opción `--without-model`
 es una comprobación parcial, no acepta RAG real). Ver la
-[guía](../../docs/00-gestion/arranque-s1.md).
+[guía](../../docs/00-gestion/arranque-s1.md). El job `integration` del CI ejecuta
+este runner en modo completo con una base `pgvector/pgvector:0.8.1-pg16` (digest
+fijado en el workflow) y el modelo descargado y verificado en un paso previo.
 
 | Archivo | Qué cubre |
 |---|---|
@@ -335,6 +350,7 @@ documenta en [su README](tests/evaluation/README.md).
 - Solo PDFs con texto extraíble; sin OCR; corpus institucional sujeto a autorización.
 - Sin generación de respuestas ni abstención generativa; sin LLM.
 - Un único corpus por consulta; sin caché del modelo entre procesos.
-- Dos de las capacidades descritas dependen de PR abiertos (sección 1) y de la
-  integración del backend; no deben darse por entregadas hasta su fusión y su
-  aceptación con servicios reales.
+- Dos de las capacidades descritas dependen de PR abiertos (sección 1): aunque su CI
+  está aprobado, no deben darse por entregadas hasta su fusión, y la preparación al
+  arrancar la API sigue pendiente de la integración del backend y de su aceptación
+  integrada con servicios reales.
