@@ -138,7 +138,9 @@ class CountingEncoder(TestOnlyEncoder):
 
     def query(self, text):
         self.calls.append("query")
-        return super().query(text)
+        # TestOnlyEncoder.query delega en self.passages; se llama a la base para que una
+        # sola consulta registre una sola entrada y no también "passages".
+        return super().passages([text])[0]
 
 
 def counting_provider(dsn):
