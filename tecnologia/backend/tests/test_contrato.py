@@ -2,6 +2,7 @@ import copy
 import json
 
 import pytest
+from fastapi.testclient import TestClient
 from openapi_spec_validator import validate
 from willakuy_backend.api import get_rag_loader
 from willakuy_backend.config import Settings
@@ -17,6 +18,12 @@ class RetrieverPrueba:
         self.resultados = [] if resultados == () else resultados
         self.error = error
         self.llamadas = []
+
+    async def preparar(self):
+        pass
+
+    async def comprobar_disponibilidad(self):
+        pass
 
     async def buscar(self, consulta, limite=5):
         self.llamadas.append((consulta, limite))
@@ -41,7 +48,7 @@ def test_contrato_versionado_y_ejemplos(contrato, assert_schema):
                 nombre = contenido["schema"]["$ref"].rsplit("/", 1)[1]
                 assert_schema(contenido["example"], nombre)
                 ejemplos += 1
-    assert ejemplos == 16
+    assert ejemplos == 19
 
 
 def test_openapi_generado(app, contrato):
@@ -147,6 +154,7 @@ def test_salida_incompleta_y_limite(app, client, datos):
 def test_proveedor_ausente_y_db_caida(client, assert_schema):
     for path in [
         "/api/v1/documentos/buscar?q=a",
+        "/api/v1/documentos/disponibilidad",
         "/api/v1/salud",
         "/api/v1/catalogos",
         "/api/v1/plazas",
@@ -164,7 +172,9 @@ def test_pagina_invalida_sin_acceso_db(client, pagina):
     assert client.get("/api/v1/plazas", params={"pagina": pagina}).status_code == 422
 
 
-@pytest.mark.parametrize("path", ["salud", "catalogos", "plazas", "plazas/demo"])
+@pytest.mark.parametrize(
+    "path", ["salud", "catalogos", "plazas", "plazas/demo", "documentos/disponibilidad"]
+)
 def test_parametros_repetidos(client, path):
     assert client.get(f"/api/v1/{path}?pagina=1&pagina=2").status_code == 422
 
@@ -214,7 +224,7 @@ def test_404_uniforme(client, assert_schema):
     assert json.loads(response.text)["codigo"] == "NO_ENCONTRADO"
 
 
-def test_fabrica_cargada_una_vez_y_fallo_reintentable(app, client, monkeypatch):
+def test_fabrica_fallida_no_reintentada_por_get_y_recuperada_al_reiniciar(app, monkeypatch):
     from willakuy_backend import rag
 
     llamadas = []
@@ -226,9 +236,21 @@ def test_fabrica_cargada_una_vez_y_fallo_reintentable(app, client, monkeypatch):
         return ProveedorRag(RetrieverPrueba(), RagUnavailableError)
 
     monkeypatch.setattr(rag, "cargar_proveedor", cargar)
-    assert client.get("/api/v1/documentos/buscar?q=a").status_code == 503
-    assert client.get("/api/v1/documentos/buscar?q=a").status_code == 200
-    assert client.get("/api/v1/documentos/buscar?q=b").status_code == 200
+
+    async def esperar():
+        await app.state.documental.tarea
+
+    with TestClient(app) as client:
+        client.portal.call(esperar)
+        for path in ["buscar?q=a", "buscar?q=b", "disponibilidad"]:
+            assert client.get("/api/v1/documentos/" + path).status_code == 503
+        assert len(llamadas) == 1
+    # Nuevo lifespan: misma aplicación/configuración, nuevo intento del proceso.
+    with TestClient(app) as client:
+        client.portal.call(esperar)
+        assert client.get("/api/v1/documentos/disponibilidad").status_code == 200
+        assert client.get("/api/v1/documentos/buscar?q=a").status_code == 200
+        assert client.get("/api/v1/documentos/buscar?q=b").status_code == 200
     assert len(llamadas) == 2
 
 

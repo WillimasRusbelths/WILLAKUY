@@ -1,5 +1,37 @@
 # Backend WILLAKUY
 
+## Preparación documental S2
+
+El backend inicia en su lifespan una tarea para crear el proveedor fuera del event
+loop y ejecutar `preparar()`. SQL y `/api/v1/salud` siguen independientes. Durante
+preparación/fallo, búsqueda y `GET /api/v1/documentos/disponibilidad` devuelven 503
+seguro; entrada inválida conserva 422. Con modelo listo, disponibilidad comprueba
+almacenamiento en cada llamada y responde 200 incluso con corpus vacío.
+
+La fábrica se ejecuta una sola vez por lifespan; GET no reintenta ni precalienta.
+Modelo ausente/alterado: corregir artefactos/configuración y reiniciar API.
+DB caída: restaurar DB y volver a comprobar sin recargar el modelo residente.
+Al cerrar se rechazan nuevos trabajos y se espera la tarea antes de liberar el
+Engine. Cancelar un await no cancela un hilo de carga; el runner operativo conserva
+su terminación de proceso acotada. Cada worker tiene su modelo; S2 prevé uno CPU.
+
+Contrato y acuerdo comunicado: [interfaz RAG](../../docs/api/rag-interface.md).
+La combinación temporal con H1 (`d78ff91`) y H2 (`752a70c`) de Henry aprobó
+264 pruebas y 45 subcasos con DB/E5 reales el 2026-10-27; evidencia en
+[entrega S2 de Juan](../../docs/00-gestion/entrega-juan-s2.md). Los PR de Henry
+todavía deben integrarse: el motor S1 sin esos métodos queda indisponible.
+Los tests controlados de preparación se distinguen de esa aceptación real.
+
+Pruebas aisladas (selección parcial explícita):
+
+```bash
+uv run --no-sync pytest tecnologia/backend/tests -m 'not postgres' -q
+```
+
+La regresión real usa el runner completo indicado abajo. No publicar la entrega
+como aceptada hasta probar H1/H2 reales; esperar disponibilidad antes de buscar,
+sin GET de búsqueda manual para calentar el proceso de aceptación.
+
 ## Herramienta interna de consulta SQL
 
 La interfaz para el futuro asistente se documenta en

@@ -1,7 +1,6 @@
 from collections.abc import Callable, Iterator
 from contextlib import asynccontextmanager
 from datetime import date
-from threading import Lock
 from typing import Annotated
 from uuid import uuid4
 
@@ -12,7 +11,6 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
-from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from willakuy_backend import plazas, rag
@@ -36,16 +34,9 @@ def get_session(request: Request) -> Iterator[Session]:
 
 
 def get_rag_loader(request: Request) -> Callable[[], rag.ProveedorRag]:
-    # Resolver la dependencia no carga el modelo. Primero se valida la entrada.
-    def cargar() -> rag.ProveedorRag:
-        with request.app.state.rag_lock:
-            if request.app.state.proveedor_rag is None:
-                request.app.state.proveedor_rag = rag.cargar_proveedor(
-                    request.app.state.settings.rag_factory
-                )
-            return request.app.state.proveedor_rag
-
-    return cargar
+    # Devolver una función conserva la validación de entrada antes del estado;
+    # ningún GET crea proveedores, prepara pesos ni espera la tarea de arranque.
+    return request.app.state.documental.obtener
 
 
 def no_repetidos(request: Request) -> None:
@@ -70,15 +61,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.engine = create_engine(
             settings.database_url, pool_pre_ping=True, connect_args={"connect_timeout": 3}
         )
+        app.state.documental = rag.CicloDocumental(settings.rag_factory)
+        app.state.documental.iniciar()
         try:
             yield
         finally:
+            await app.state.documental.cerrar()
             app.state.engine.dispose()
 
-    app = FastAPI(title="WILLAKUY API - contrato inicial S1", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(
+        title="WILLAKUY API - consulta y disponibilidad documental",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
     app.state.settings = settings
-    app.state.rag_lock = Lock()
-    app.state.proveedor_rag = None
     if settings.cors_origins:
         app.add_middleware(
             CORSMiddleware,
@@ -172,6 +168,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return plaza
 
     @app.get(
+        "/api/v1/documentos/disponibilidad",
+        response_model=Salud,
+        responses=validacion,
+        operation_id="consultarDisponibilidadDocumental",
+    )
+    async def disponibilidad_documental(
+        cargar: Annotated[Callable[[], rag.ProveedorRag], Depends(get_rag_loader)],
+        _validacion=Depends(no_repetidos),
+    ):
+        await rag.comprobar_disponibilidad(cargar())
+        return Salud()
+
+    @app.get(
         "/api/v1/documentos/buscar",
         response_model=BusquedaDocumental,
         responses=validacion,
@@ -183,10 +192,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         limite: Annotated[Limite, Query()] = 5,
         _validacion=Depends(no_repetidos),
     ):
-        # Cargar el proveedor tras validar la entrada evita convertir 422 en 503
-        # cuando el paquete/modelo todavia no esta instalado.
+        # Validación HTTP antes de obtener el proveedor ya preparado.
         try:
-            proveedor = await run_in_threadpool(cargar)
+            proveedor = cargar()
             resultados = await rag.buscar(proveedor, q, limite)
         except ValueError:
             raise HTTPException(422) from None
