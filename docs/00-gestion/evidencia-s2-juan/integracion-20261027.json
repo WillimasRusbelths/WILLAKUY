@@ -1,0 +1,146 @@
+{
+  "fecha": "2026-10-27",
+  "zona_horaria": "America/Lima",
+  "estado": "verificado localmente, PR sin integrar",
+  "snapshot": {
+    "base": "75ca8a6a8e1ee8a3138b9a106f3f2c15fb94ccbd",
+    "dependencias": {
+      "H1": "d78ff9120aae39ae3c44c3679a607e98ebe21831",
+      "H2": "752a70c7d83a4c916fb4b42b4f1d1af83b182752"
+    },
+    "archivos_locales": [
+      "docs/api/openapi.yaml",
+      "docs/api/rag-interface.md",
+      "tecnologia/backend/README.md",
+      "tecnologia/backend/src/willakuy_backend/api.py",
+      "tecnologia/backend/src/willakuy_backend/rag.py",
+      "tecnologia/backend/tests/test_asistente_sql_postgres.py",
+      "tecnologia/backend/tests/test_contrato.py",
+      "tecnologia/backend/tests/test_preparacion_documental.py",
+      "docs/00-gestion/entrega-juan-s2.md",
+      "docs/02-arquitectura-software/arquitectura-integrada.md",
+      "docs/img/contexto-willakuy.svg",
+      "docs/img/contenedores-willakuy.svg",
+      "docs/img/editables/contexto-willakuy.drawio",
+      "docs/img/editables/contenedores-willakuy.drawio"
+    ],
+    "tipo": "snapshot temporal, sin fusionar PR",
+    "sha256_python_juan": {
+      "tecnologia/backend/src/willakuy_backend/api.py": "0e1df36875aa3ffd6b8a1e88b96de0bd21fd5da93c22610d130d0555325996f0",
+      "tecnologia/backend/src/willakuy_backend/rag.py": "7132692559eaaa27a701452f3ab9468562e5d1cb86cf9be6426919a81a47b1ea",
+      "tecnologia/backend/tests/test_asistente_sql_postgres.py": "65ab5abc81b0caff9e46cbe2a8968c97757a3c74979827a2ad1770b4bca90de0",
+      "tecnologia/backend/tests/test_contrato.py": "8958f2957118d9fa4147a32f897dc8c8ed39f4b3e3dfbd248205cf043451e6df",
+      "tecnologia/backend/tests/test_preparacion_documental.py": "6ec7c23990d17b5d6f17d144eac60a4bfc90aadd711157d183384b46e95d4421"
+    }
+  },
+  "imagen_python": "sha256:e0e2cd4a94726eba4e9f6fc128652a52c0cf855b4a8253861bee721fc300101b",
+  "entorno": {
+    "python": "3.12.15",
+    "uv": "0.12.23",
+    "postgresql": "16.12",
+    "pgvector": "0.8.1",
+    "flutter": "3.35.7",
+    "dart": "3.9.2"
+  },
+  "modelo": {
+    "model_id": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "dimension": 384
+  },
+  "manifiesto_sha256": "0fa3396210bbda6dc638d4b7a7e2124cccfc3c70f5c2e7b1073376c4ca1298d2",
+  "python": {
+    "aprobadas": 264,
+    "subcasos_aprobados": 45,
+    "fallos": 0,
+    "omitidas": 0,
+    "segundos": 140.78
+  },
+  "flutter": {
+    "analisis": "sin incidencias",
+    "pruebas_aprobadas": 19,
+    "build_web": "aprobado",
+    "lockfile": "sin cambios"
+  },
+  "recorrido": {
+    "tipo": "comprobacion local J3, snapshot H1+H2+Juan",
+    "procesos": [
+      {
+        "pid": 123,
+        "sql_200_antes_disponibilidad": true,
+        "estado_documental_inicial": 503,
+        "arranque_hasta_disponible_ms": 22761.41,
+        "espera_disponibilidad_ms": 19273.44,
+        "primera_busqueda_flutter_ms": 100.42,
+        "respuestas": [
+          {
+            "path": "/api/v1/catalogos",
+            "status": 200
+          },
+          {
+            "path": "/api/v1/plazas?pagina=1",
+            "status": 200
+          },
+          {
+            "path": "/api/v1/plazas/demo-001",
+            "status": 200
+          },
+          {
+            "path": "/api/v1/catalogos",
+            "status": 200
+          },
+          {
+            "path": "/api/v1/plazas?pagina=1&ugel=UGEL-DEMO-A",
+            "status": 200
+          },
+          {
+            "path": "/api/v1/documentos/buscar?q=Qu%C3%A9+formulario+se+requiere+para+postular%3F&limite=5",
+            "status": 200
+          }
+        ]
+      },
+      {
+        "pid": 220,
+        "sql_200_antes_disponibilidad": true,
+        "estado_documental_inicial": 503,
+        "arranque_hasta_disponible_ms": 19071.8,
+        "espera_disponibilidad_ms": 16347.73,
+        "primera_busqueda_flutter_ms": 92.73,
+        "respuestas": [
+          {
+            "path": "/api/v1/catalogos",
+            "status": 200
+          },
+          {
+            "path": "/api/v1/plazas?pagina=1",
+            "status": 200
+          },
+          {
+            "path": "/api/v1/plazas/demo-001",
+            "status": 200
+          },
+          {
+            "path": "/api/v1/catalogos",
+            "status": 200
+          },
+          {
+            "path": "/api/v1/plazas?pagina=1&ugel=UGEL-DEMO-A",
+            "status": 200
+          },
+          {
+            "path": "/api/v1/documentos/buscar?q=Qu%C3%A9+formulario+se+requiere+para+postular%3F&limite=5",
+            "status": 200
+          }
+        ]
+      }
+    ],
+    "modelo_ausente_con_sql_operativo": true,
+    "modelo_recuperado_al_reiniciar": true,
+    "resultado": "aprobado"
+  },
+  "limites": [
+    "Snapshot temporal con H1/H2 publicados, sin fusionar PR ni main",
+    "No sustituye I3 de Jhonathan ni W1/W2 de Williams",
+    "Checklist compartido sin cambios; Elio coordina su actualización",
+    "Comprobación remota de diagramas pendiente de publicación"
+  ]
+}
