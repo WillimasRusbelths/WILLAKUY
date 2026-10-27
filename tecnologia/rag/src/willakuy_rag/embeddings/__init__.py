@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
-from threading import Lock
+from threading import Event, Lock
 
 import numpy as np
 
@@ -15,6 +15,10 @@ _PINNED = json.loads(Path(__file__).with_name("model.json").read_text(encoding="
 MODEL_ID = _PINNED["model_id"]
 MODEL_REVISION = _PINNED["revision"]
 PROFILE = {key: value for key, value in _PINNED.items() if key != "revision"}
+
+# Texto fijo de verificación: no es una consulta de usuario ni toca el corpus.
+_TECHNICAL_TEXT = "Verificación técnica de preparación del modelo."
+_PREPARATION_FAILED = "No se pudo preparar el modelo E5 verificado."
 
 
 def file_sha256(path: Path) -> str:
@@ -186,6 +190,15 @@ def download_model(destination: Path, revision: str | None = None) -> Path:
         ) from None
 
 
+class _Intento:
+    """Intento de preparación en curso, compartido por todos los llamantes concurrentes."""
+
+    def __init__(self):
+        self.terminado = Event()
+        self.error: RagUnavailableError | None = None
+        self.seguidores = 0
+
+
 class E5Encoder:
     def __init__(self, manifest: ModelManifest, *, threads: int = 2):
         self.manifest = manifest
@@ -193,28 +206,100 @@ class E5Encoder:
         self.metadata = {key: manifest.data[key] for key in [*PROFILE, "revision"]}
         self._threads = threads
         self._model = None
-        self._lock = Lock()
+        self._lock = Lock()  # carga e inferencia
+        self._estado = Lock()  # protege _listo/_intento; nunca se retiene durante E/S
+        self._listo = False
+        self._intento: _Intento | None = None
+
+    def _build(self):
+        """Carga local y verifica el perfil; no publica el modelo en la instancia."""
+        import torch
+        from sentence_transformers import SentenceTransformer
+
+        torch.set_num_threads(self._threads)
+        model = SentenceTransformer(
+            str(self.manifest.path.parent),
+            device="cpu",
+            local_files_only=True,
+            trust_remote_code=False,
+            model_kwargs={"weights_only": True},
+        )
+        if model.get_sentence_embedding_dimension() != 384 or model.max_seq_length != 512:
+            raise RagUnavailableError("La dimensión o longitud del modelo es incompatible.")
+        return model
 
     def _load(self):
         if self._model is None:
-            import torch
-            from sentence_transformers import SentenceTransformer
-
-            torch.set_num_threads(self._threads)
-            self._model = SentenceTransformer(
-                str(self.manifest.path.parent),
-                device="cpu",
-                local_files_only=True,
-                trust_remote_code=False,
-                model_kwargs={"weights_only": True},
-            )
-            if (
-                self._model.get_sentence_embedding_dimension() != 384
-                or self._model.max_seq_length != 512
-            ):
-                self._model = None
-                raise RagUnavailableError("La dimensión o longitud del modelo es incompatible.")
+            self._model = self._build()
         return self._model
+
+    @staticmethod
+    def _vectores(model, texts: list[str], prefix: str) -> np.ndarray:
+        """Codifica y valida; el llamante debe tener tomado `_lock`."""
+        inputs = [prefix + text for text in texts]
+        if any(len(model.tokenizer.encode(text)) > 512 for text in inputs):
+            raise RagUnavailableError("El texto excede el presupuesto de tokens del modelo.")
+        vectors = model.encode(
+            inputs,
+            batch_size=8,
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+            show_progress_bar=False,
+        )
+        vectors = np.asarray(vectors, dtype=np.float32)
+        if vectors.shape != (len(texts), 384) or not np.isfinite(vectors).all():
+            raise ValueError
+        if not np.allclose(np.linalg.norm(vectors, axis=1), 1.0, atol=1e-4):
+            raise ValueError
+        return vectors
+
+    def preparar(self) -> None:
+        """Carga el modelo y comprueba un vector técnico real; idempotente y concurrente.
+
+        Un solo hilo prepara; los demás comparten su resultado, incluido el fallo. Un
+        intento fallido no se recuerda: una llamada posterior inicia otro.
+        """
+        with self._estado:
+            if self._listo:
+                return
+            intento = self._intento
+            lider = intento is None
+            if lider:
+                intento = self._intento = _Intento()
+            else:
+                intento.seguidores += 1
+        if not lider:
+            intento.terminado.wait()
+            if intento.error is not None:
+                raise RagUnavailableError(str(intento.error)) from None
+            return
+        exito = False
+        error = RagUnavailableError(_PREPARATION_FAILED)
+        try:
+            self._preparar_una_vez()
+            exito = True
+        except Exception as raised:
+            if isinstance(raised, RagUnavailableError):
+                error = raised
+            raise error from None
+        finally:
+            with self._estado:
+                self._listo = exito
+                self._intento = None
+            intento.error = None if exito else error
+            intento.terminado.set()
+
+    def _preparar_una_vez(self) -> None:
+        with self._lock:
+            previo = self._model
+            candidato = previo if previo is not None else self._build()
+            try:
+                self._vectores(candidato, [_TECHNICAL_TEXT], PROFILE["query_prefix"])
+            except Exception:
+                if previo is not None:
+                    self._model = None
+                raise RagUnavailableError("No se pudo verificar el modelo E5.") from None
+            self._model = candidato
 
     @property
     def tokenizer(self):
@@ -227,25 +312,7 @@ class E5Encoder:
     def _encode(self, texts: list[str], prefix: str) -> np.ndarray:
         try:
             with self._lock:
-                model = self._load()
-                inputs = [prefix + text for text in texts]
-                if any(len(model.tokenizer.encode(text)) > 512 for text in inputs):
-                    raise RagUnavailableError(
-                        "El texto excede el presupuesto de tokens del modelo."
-                    )
-                vectors = model.encode(
-                    inputs,
-                    batch_size=8,
-                    normalize_embeddings=True,
-                    convert_to_numpy=True,
-                    show_progress_bar=False,
-                )
-            vectors = np.asarray(vectors, dtype=np.float32)
-            if vectors.shape != (len(texts), 384) or not np.isfinite(vectors).all():
-                raise ValueError
-            if not np.allclose(np.linalg.norm(vectors, axis=1), 1.0, atol=1e-4):
-                raise ValueError
-            return vectors
+                return self._vectores(self._load(), texts, prefix)
         except Exception:
             raise RagUnavailableError("No se pudieron generar embeddings E5 reales.") from None
 
