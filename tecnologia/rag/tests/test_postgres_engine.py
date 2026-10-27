@@ -1,12 +1,16 @@
 """DB real + encoder controlado SOLO para transacciones y contrato; no métricas RAG."""
 
 import asyncio
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from uuid import uuid4
 
 import numpy as np
 import psycopg
 import pytest
+from psycopg import sql
 from willakuy_rag.chunking import Chunk
 from willakuy_rag.config import Settings
 from willakuy_rag.ingestion import extract_pdf
@@ -120,3 +124,200 @@ def test_missing_schema_translates_to_unavailable(postgres_url):
         conn.execute("DROP TABLE rag_fragmento, rag_documento, rag_corpus")
     with pytest.raises(RagUnavailableError):
         asyncio.run(provider(postgres_url).buscar("consulta"))
+
+
+class CountingEncoder(TestOnlyEncoder):
+    """Doble solo de tests: registra cada uso del modelo para probar que no se invoca."""
+
+    def __init__(self):
+        self.calls = []
+
+    def passages(self, texts):
+        self.calls.append("passages")
+        return super().passages(texts)
+
+    def query(self, text):
+        self.calls.append("query")
+        # TestOnlyEncoder.query delega en self.passages; se llama a la base para que una
+        # sola consulta registre una sola entrada y no también "passages".
+        return super().passages([text])[0]
+
+
+def counting_provider(dsn):
+    encoder = CountingEncoder()
+    return Retriever(Settings(dsn, Path("/no-se-usa-en-test")), encoder=encoder), encoder
+
+
+def table_counts(dsn):
+    with psycopg.connect(dsn) as conn:
+        return tuple(
+            conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+            for table in ("rag_corpus", "rag_documento", "rag_fragmento")
+        )
+
+
+_CORPUS = (
+    "CREATE TABLE rag_corpus (nombre varchar(80) PRIMARY KEY, modelo_firma varchar(64) "
+    "NOT NULL, configuracion json NOT NULL, dimension integer NOT NULL)"
+)
+_DOCUMENTO = (
+    "CREATE TABLE rag_documento (corpus varchar(80), documento_id varchar(200), "
+    "version varchar(64), titulo text NOT NULL, fuente_url text NOT NULL, paginas integer "
+    "NOT NULL, activo boolean NOT NULL, fragmentacion json NOT NULL, "
+    "PRIMARY KEY (corpus, documento_id, version))"
+)
+_FRAGMENTO = (
+    "CREATE TABLE rag_fragmento (corpus varchar(80), documento_id varchar(200), "
+    "version varchar(64), orden integer, pagina integer NOT NULL, texto text NOT NULL, "
+    "embedding vector(384) NOT NULL, PRIMARY KEY (corpus, documento_id, version, orden))"
+)
+_CORPUS_ROW = "INSERT INTO rag_corpus VALUES ('piloto', %s, '{}', %s)"
+_DOCUMENT_ROW = (
+    "INSERT INTO rag_documento VALUES ('piloto', 'doc', %s, 't', 'https://example.org/f', 1, "
+    "true, '{}')"
+)
+
+
+@contextmanager
+def own_schema(postgres_url, statements):
+    """Esquema propio de un solo uso con solo `CREATE`; no altera objetos existentes.
+
+    Al terminar se elimina únicamente este esquema, igual que el fixture `postgres_url`.
+    """
+    parts = urlsplit(postgres_url)
+    query = dict(parse_qsl(parts.query))
+    query.pop("options", None)
+    base = urlunsplit(parts._replace(query=urlencode(query)))
+    schema = "henry_test_" + uuid4().hex
+    with psycopg.connect(base) as conn:
+        conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+    query["options"] = f"-csearch_path={schema},public"
+    scoped = urlunsplit(parts._replace(query=urlencode(query)))
+    try:
+        with psycopg.connect(scoped) as conn:
+            for statement, params in statements:
+                conn.execute(statement, params)
+        yield scoped
+    finally:
+        with psycopg.connect(base) as conn:
+            conn.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
+
+
+def test_availability_of_empty_migrated_corpus_is_read_only_and_never_uses_model(postgres_url):
+    rag, encoder = counting_provider(postgres_url)
+    assert asyncio.run(rag.comprobar_disponibilidad()) is None
+    assert table_counts(postgres_url) == (0, 0, 0)  # no crea ni siquiera el registro del corpus
+    assert encoder.calls == []
+
+
+def test_availability_with_configured_corpus_without_active_documents(
+    postgres_url, pdf_path, pdf_metadata
+):
+    rag, encoder = counting_provider(postgres_url)
+    rag.ingest(pdf_path, **pdf_metadata)
+    with psycopg.connect(postgres_url) as conn:
+        conn.execute("UPDATE rag_documento SET activo=false")
+    encoder.calls.clear()
+    assert asyncio.run(rag.comprobar_disponibilidad()) is None
+    assert encoder.calls == []
+
+
+def test_availability_of_populated_corpus_changes_nothing_and_search_encodes_once(
+    postgres_url, pdf_path, pdf_metadata
+):
+    rag, encoder = counting_provider(postgres_url)
+    rag.ingest(pdf_path, **pdf_metadata)
+    encoder.calls.clear()
+    before = table_counts(postgres_url)
+    assert asyncio.run(rag.comprobar_disponibilidad()) is None
+    assert table_counts(postgres_url) == before and before[2] > 0
+    assert encoder.calls == []
+    assert asyncio.run(rag.buscar("pregunta"))
+    assert encoder.calls == ["query"]  # solo la búsqueda usa el modelo
+
+
+def test_availability_rejects_incompatible_signature_of_indexed_corpus(
+    postgres_url, pdf_path, pdf_metadata
+):
+    rag, encoder = counting_provider(postgres_url)
+    rag.ingest(pdf_path, **pdf_metadata)
+    encoder.calls.clear()
+    rag.store.signature = "b" * 64
+    with pytest.raises(RagUnavailableError):
+        asyncio.run(rag.comprobar_disponibilidad())
+    assert encoder.calls == []
+
+
+@pytest.mark.parametrize(
+    "tables",
+    [
+        pytest.param([], id="sin-tablas"),
+        pytest.param([_CORPUS, _DOCUMENTO], id="sin-fragmento"),
+        pytest.param([_CORPUS, _FRAGMENTO], id="sin-documento"),
+    ],
+)
+def test_availability_fails_for_missing_or_partial_schema(postgres_url, tables):
+    statements = [(table, None) for table in tables]
+    if _CORPUS in tables:
+        statements.append((_CORPUS_ROW, ("a" * 64, 384)))
+    if _DOCUMENTO in tables:
+        statements.append((_DOCUMENT_ROW, ("c" * 64,)))
+    with own_schema(postgres_url, statements) as dsn:
+        rag, encoder = counting_provider(dsn)
+        with pytest.raises(RagUnavailableError):
+            asyncio.run(rag.comprobar_disponibilidad())
+        if _DOCUMENTO in tables and _FRAGMENTO not in tables:
+            # La lectura previa no sondea rag_fragmento: por eso hace falta la comprobación nueva.
+            assert rag.store.has_active_documents() is True
+        assert encoder.calls == []
+
+
+def test_availability_rejects_incompatible_registered_dimension(postgres_url):
+    statements = [
+        (_CORPUS, None),
+        (_DOCUMENTO, None),
+        (_FRAGMENTO, None),
+        (_CORPUS_ROW, ("a" * 64, 768)),
+    ]
+    with own_schema(postgres_url, statements) as dsn:
+        rag, encoder = counting_provider(dsn)
+        with pytest.raises(RagUnavailableError):
+            asyncio.run(rag.comprobar_disponibilidad())
+        assert encoder.calls == []
+
+
+def test_concurrent_availability_checks_are_independent(postgres_url, pdf_path, pdf_metadata):
+    rag, encoder = counting_provider(postgres_url)
+    rag.ingest(pdf_path, **pdf_metadata)
+    encoder.calls.clear()
+
+    async def check_all():
+        return await asyncio.gather(*(rag.comprobar_disponibilidad() for _ in range(8)))
+
+    assert asyncio.run(check_all()) == [None] * 8
+    assert encoder.calls == []
+
+
+def test_availability_reports_simulated_outage_and_recovers_without_using_model(
+    postgres_url, pdf_path, pdf_metadata, monkeypatch
+):
+    """Caída SIMULADA de conexión; la caída real de la DB es alcance de J3/I3."""
+    rag, encoder = counting_provider(postgres_url)
+    rag.ingest(pdf_path, **pdf_metadata)
+    encoder.calls.clear()
+    real_connect = psycopg.connect
+    pending = {"failures": 2}
+
+    def flaky(*args, **kwargs):
+        if pending["failures"]:
+            pending["failures"] -= 1
+            raise psycopg.OperationalError("caída simulada")
+        return real_connect(*args, **kwargs)
+
+    with monkeypatch.context() as patched:
+        patched.setattr(psycopg, "connect", flaky)
+        for _ in range(2):
+            with pytest.raises(RagUnavailableError):
+                asyncio.run(rag.comprobar_disponibilidad())
+        assert asyncio.run(rag.comprobar_disponibilidad()) is None
+    assert encoder.calls == []

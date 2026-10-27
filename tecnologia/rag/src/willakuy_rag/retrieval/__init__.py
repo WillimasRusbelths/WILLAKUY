@@ -77,6 +77,10 @@ class Retriever:
             return []
         return self.store.search(self.encoder.query(consulta), limite)
 
+    async def comprobar_disponibilidad(self) -> None:
+        """Comprueba el almacenamiento documental sin cargar ni usar el modelo E5."""
+        await asyncio.to_thread(self.store.check_available)
+
 
 def crear_retriever() -> Retriever:
     """Fábrica síncrona compatible con Juanjo y con la CLI de evaluación de Elio."""

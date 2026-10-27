@@ -66,6 +66,13 @@ class PgVectorStore:
                 (self.corpus,),
             ).fetchone()["hay"]
 
+    def check_available(self) -> None:
+        """Solo lectura, sin vectores: DB, extensión, tablas y firma. Corpus vacío es válido."""
+        with self.connection() as conn:
+            self._check_model(conn)
+            conn.execute("SELECT 1 FROM rag_documento WHERE corpus=%s LIMIT 1", (self.corpus,))
+            conn.execute("SELECT 1 FROM rag_fragmento WHERE corpus=%s LIMIT 1", (self.corpus,))
+
     def insert(
         self, document: Document, chunks: list[Chunk], vectors: np.ndarray, chunking: dict
     ) -> bool:
