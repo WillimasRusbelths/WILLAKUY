@@ -1,7 +1,7 @@
 {
   "fecha": "2026-10-27",
   "zona_horaria": "America/Lima",
-  "estado": "verificado localmente, PR sin integrar",
+  "estado": "publicado en PR #18 en borrador, dependencias Git pendientes",
   "snapshot": {
     "base": "75ca8a6a8e1ee8a3138b9a106f3f2c15fb94ccbd",
     "dependencias": {
@@ -141,6 +141,13 @@
     "Snapshot temporal con H1/H2 publicados, sin fusionar PR ni main",
     "No sustituye I3 de Jhonathan ni W1/W2 de Williams",
     "Checklist compartido sin cambios; Elio coordina su actualización",
-    "Comprobación remota de diagramas pendiente de publicación"
-  ]
+    "Diagramas y editables publicados; visualización remota autenticada pendiente"
+  ],
+  "publicacion": {
+    "pr": "https://github.com/WillimasRusbelths/WILLAKUY/pull/18",
+    "implementacion": "0e8e63e",
+    "documentacion": "64a1202",
+    "svg_editables": "contenido remoto comprobado mediante conector GitHub",
+    "render_remoto": "pendiente de sesion autenticada; navegador sin sesion devuelve 404"
+  }
 }

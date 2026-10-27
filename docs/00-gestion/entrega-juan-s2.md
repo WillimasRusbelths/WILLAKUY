@@ -6,6 +6,11 @@ Cambio SDD: `sprint-02-estabilidad-consulta-documental`.
 Estado: **regresión Python real aprobada en snapshot combinado**; publicación e
 integración autorizada de los PR y cierre conjunto de S2 pendientes.
 
+Publicación: [PR #18](https://github.com/WillimasRusbelths/WILLAKUY/pull/18),
+en borrador por dependencias #15/#16 sin fusionar. Commits de implementación
+`0e8e63e` y documentación `64a1202`. La CI de este PR se distingue de la combinación
+temporal aprobada: hasta integrar H1/H2 no incorpora esos métodos del motor.
+
 [Resumen verificable de entorno, fuentes y resultados](evidencia-s2-juan/integracion-20261027.json).
 
 ## Contrato y coordinación J1
@@ -190,10 +195,16 @@ Jhonathan, sin modificar su runner, workflow ni pruebas desde esta rama.
 
 | Tarea | Avance y pendiente antes de cierre |
 |---|---|
-| J1 | Acuerdo comunicado y contrato con ejemplos comprobados; publicación/integración conjunta pendiente. |
+| J1 | Acuerdo comunicado y contrato con ejemplos comprobados, publicado en PR #18; integración conjunta pendiente. |
 | J2 | Backend y escenarios controlados implementados; combinación temporal H1/H2 real aprobada, integración de PR pendiente. |
 | J3 | Regresión completa con H1/H2, PostgreSQL/E5 reales: 264 pruebas y 45 subcasos aprobados. |
-| J4 | Arquitectura y parejas imagen/editable preparadas; visualización remota pendiente. |
+| J4 | Arquitectura y parejas imagen/editable publicadas; contenido accesible mediante el conector GitHub, visualización en sesión autenticada pendiente. |
+
+Se comprobó por el conector GitHub el contenido de los dos SVG y sus dos `.drawio`
+publicados en `64a1202`. El navegador sin sesión recibió 404, por lo que no se
+acredita visualización remota; el render local y los enlaces relativos sí se
+verificaron. La comprobación visual autenticada queda pendiente, sin cambiar
+permisos ni visibilidad del repositorio.
 
 No se modifica el checklist compartido: Elio coordina su actualización contrastando
 esta evidencia y los PR. No se declaran completas las tareas con criterios aún

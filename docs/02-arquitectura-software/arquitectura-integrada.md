@@ -85,6 +85,8 @@ piloto requieren cambios posteriores; no aparecen como contenedores implementado
 Corpus institucional, autorización y actualización de Overleaf siguen pendientes.
 
 Los diagramas SVG y sus fuentes `.drawio` comparten nombres y se actualizan juntos.
-Se comprueban XML, rutas relativas y render local antes de publicar. Su visualización
-y descarga en GitHub quedan pendientes de publicación del PR. Evidencia de esta
-rama y bloqueos: [entrega S2 de Juan](../00-gestion/entrega-juan-s2.md).
+XML, rutas relativas y render local comprobados. SVG y editables están publicados
+en el [PR #18](https://github.com/WillimasRusbelths/WILLAKUY/pull/18) y se verificó
+su contenido mediante el conector GitHub. El navegador sin sesión recibió 404;
+la visualización remota autenticada sigue pendiente. Evidencia de esta rama y
+bloqueos: [entrega S2 de Juan](../00-gestion/entrega-juan-s2.md).
