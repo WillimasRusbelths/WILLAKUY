@@ -52,6 +52,15 @@ class Retriever:
             "fragmentos": len(chunks),
         }
 
+    async def preparar(self) -> None:
+        """Prepara E5 sin consultar la base documental; ver `E5Encoder.preparar`."""
+        try:
+            await asyncio.to_thread(self.encoder.preparar)
+        except RagUnavailableError:
+            raise
+        except Exception:
+            raise RagUnavailableError("Modelo RAG no disponible.") from None
+
     async def buscar(self, consulta: str, limite: int = 5) -> list[dict]:
         if (
             not isinstance(consulta, str)
@@ -67,6 +76,10 @@ class Retriever:
         if not self.store.has_active_documents():
             return []
         return self.store.search(self.encoder.query(consulta), limite)
+
+    async def comprobar_disponibilidad(self) -> None:
+        """Comprueba el almacenamiento documental sin cargar ni usar el modelo E5."""
+        await asyncio.to_thread(self.store.check_available)
 
 
 def crear_retriever() -> Retriever:
