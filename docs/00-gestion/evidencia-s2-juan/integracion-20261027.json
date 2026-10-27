@@ -156,5 +156,48 @@
     "merge_h2": "b7d72e75ab874a09351619a09e6031e13bd99825",
     "merge_en_rama_juan": "5be6990",
     "ci_actualizada": "pendiente"
+  },
+  "ajuste_runner": {
+    "solicitante": "Juan, solicitud explícita de realizar el ajuste siguiente en este chat",
+    "alcance": "esperar disponibilidad inicial y tras reinicio; no cierra I2/I3 de Jhonathan",
+    "tests_controlados_aprobados": 15,
+    "aceptacion_local": "aprobada",
+    "modo": "real",
+    "codigo_revision_local": "3e71a7590b10e90cdad0f0a90a38a7d506e5aed6",
+    "working_tree_dirty": true,
+    "esperas": [
+      {
+        "pid": 418,
+        "limite_segundos": 120.0,
+        "intentos": 63,
+        "resultado": "disponible",
+        "espera_disponibilidad_ms": 14886.51
+      },
+      {
+        "pid": 572,
+        "limite_segundos": 120.0,
+        "intentos": 70,
+        "resultado": "disponible",
+        "espera_disponibilidad_ms": 16966.91
+      }
+    ],
+    "checks": [
+      "evaluador_real_cargado",
+      "evaluador_real_vacio",
+      "pdf_invalido_rechazado",
+      "salud_sql_200",
+      "filtro_plaza",
+      "privada_404",
+      "filtro_vacio",
+      "consulta_invalida_422",
+      "db_caida_503_y_recuperacion_200",
+      "disponibilidad_documental_inicial_200",
+      "disponibilidad_documental_reinicio_200",
+      "browser_caida_y_reintento"
+    ],
+    "sha256": {
+      "tecnologia/infra/acceptance.py": "6daaff0b725ed0b9e21e6370b9204f1ede35b765d7d279b0aa641ab305f558f3",
+      "tecnologia/infra/tests/test_disponibilidad.py": "014d064d455904647751355dfcdd333859ab0a791288e198cc516b1918e10d46"
+    }
   }
 }

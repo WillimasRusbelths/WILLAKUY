@@ -14,6 +14,37 @@ La combinación temporal aprobada se distingue de la CI remota del PR.
 
 [Resumen verificable de entorno, fuentes y resultados](evidencia-s2-juan/integracion-20261027.json).
 
+## Ajuste puntual del runner solicitado por Juan
+
+Tras fusionar H1/H2, la CI [40540660163](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40540660163)
+aprobó 264 pruebas Python, 45 subcasos y 19 pruebas Flutter, pero falló al esperar
+Página 2 en el navegador. El runner solo esperaba salud SQL antes de buscar y
+después del reinicio. Juan solicitó realizar el ajuste siguiente; se incorpora
+esa colaboración puntual sin atribuir autorización/revisión de Jhonathan ni
+considerar terminadas sus tareas I2/I3.
+
+El runner ahora espera únicamente `/api/v1/documentos/disponibilidad` en ambos
+puntos. Reintenta conexión/timeout/503 con límite configurable de 120 s; falla
+ante proceso terminado, estado inesperado, cuerpo incompatible o plazo agotado.
+No hace búsquedas de calentamiento, no retrasa salud SQL ni amplía los 15 s de
+Flutter. Guarda PID, límite, intentos, duración observada y resultado, también
+cuando la espera falla. El modo parcial sin modelo no exige disponibilidad.
+
+Tests controlados: **15 aprobados**, incluyendo rechazo de 200 fuera de plazo y
+ausencia de mensajes privados en errores/evidencia. La guía operativa vigente
+documenta `--documental-timeout`. No se cambian dependencias, workflow, Compose,
+modelo, evaluador ni checklist compartido.
+
+El runner completo corregido se ejecutó localmente con PostgreSQL 16.12/pgvector,
+E5 verificado, API y Flutter reales: **aprobado en modo real**, sin
+`--without-model`. Incluyó evaluación cargado/vacío, rechazo de PDF inválido,
+regresión SQL, caída real/restauración de DB, primer recorrido con navegador,
+caída de API, reinicio y reintento conservado. Las esperas fueron 14 886,51 ms
+(PID 418) y 16 966,91 ms (PID 572), con límite de 120 s; no son latencia de búsqueda.
+La ejecución registró base `3e71a75` y árbol modificado por este ajuste. Evidencia
+local completa en `.artifacts/s2/aceptacion-runner-20261027/`; se conserva esa
+distinción respecto de una futura CI del commit publicado.
+
 ## Contrato y coordinación J1
 
 Juan confirmó en este chat que Henry, Williams y Jhonathan están de acuerdo con

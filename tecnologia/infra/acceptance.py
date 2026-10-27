@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import re
 import subprocess
@@ -53,6 +54,60 @@ def server(command, environment, url, log):
                 except subprocess.TimeoutExpired:
                     process.kill()
                     process.wait()
+
+
+def esperar_documental(process, api_url, timeout, *, evidencia=None):
+    """Espera disponibilidad sin buscar ni cargar pesos mediante una solicitud."""
+    if not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("El límite documental debe ser finito y mayor que cero.")
+    inicio = time.monotonic()
+    limite = inicio + timeout
+    registro = {
+        "pid": process.pid,
+        "limite_segundos": timeout,
+        "intentos": 0,
+        "resultado": "fallido",
+    }
+    try:
+        with httpx.Client() as client:
+            while True:
+                if process.poll() is not None:
+                    raise RuntimeError("La API terminó durante la espera documental.")
+                restante = limite - time.monotonic()
+                if restante <= 0:
+                    raise RuntimeError("Se agotó el límite de disponibilidad documental.")
+                registro["intentos"] += 1
+                try:
+                    response = client.get(
+                        api_url + "/api/v1/documentos/disponibilidad",
+                        timeout=min(3, restante),
+                    )
+                except httpx.TransportError:
+                    # Conexión/timeout transitorios; nunca exponer su mensaje.
+                    pass
+                else:
+                    if time.monotonic() >= limite:
+                        raise RuntimeError("Se agotó el límite de disponibilidad documental.")
+                    if response.status_code == 200:
+                        try:
+                            valida = response.json() == {"estado": "disponible"}
+                        except ValueError:
+                            valida = False
+                        if not valida:
+                            raise RuntimeError(
+                                "Respuesta de disponibilidad documental incompatible."
+                            )
+                        registro["resultado"] = "disponible"
+                        return registro
+                    if response.status_code != 503:
+                        raise RuntimeError("Estado HTTP inesperado al comprobar disponibilidad.")
+                time.sleep(min(0.2, max(0, limite - time.monotonic())))
+    finally:
+        registro["espera_disponibilidad_ms"] = round((time.monotonic() - inicio) * 1000, 2)
+        if evidencia is not None:
+            evidencia.write_text(
+                json.dumps(registro, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
 
 
 def browser_checks(page, web_url, api_url, *, with_model, screenshot):
@@ -127,8 +182,16 @@ def browser_checks(page, web_url, api_url, *, with_model, screenshot):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--without-model", action="store_true")
+    parser.add_argument(
+        "--documental-timeout",
+        type=float,
+        default=120,
+        help="Límite operativo en segundos para disponibilidad documental (defecto: 120).",
+    )
     parser.add_argument("--output", type=Path, default=Path("/tmp/willakuy-acceptance"))
     args = parser.parse_args()
+    if not math.isfinite(args.documental_timeout) or args.documental_timeout <= 0:
+        parser.error("--documental-timeout debe ser finito y mayor que cero.")
     if not (ROOT / "tecnologia/app/build/web/index.html").exists():
         parser.error("Compile Flutter web con API_BASE_URL=http://127.0.0.1:8000 primero.")
     if not args.without_model and not os.environ.get("RAG_MODEL_MANIFEST"):
@@ -322,6 +385,16 @@ def main():
                     assert client.get("/api/v1/plazas").status_code == 503
                 assert client.get("/api/v1/salud").status_code == 200
                 report["checks"].append("db_caida_503_y_recuperacion_200")
+            if not args.without_model:
+                report["disponibilidad_documental"] = [
+                    esperar_documental(
+                        api,
+                        api_url,
+                        args.documental_timeout,
+                        evidencia=output / "disponibilidad-inicial.json",
+                    )
+                ]
+                report["checks"].append("disponibilidad_documental_inicial_200")
             with sync_playwright() as playwright:
                 executable = os.environ.get("CHROMIUM_EXECUTABLE_PATH")
                 browser = playwright.chromium.launch(headless=True, executable_path=executable)
@@ -352,7 +425,17 @@ def main():
                         environment,
                         api_url + "/api/v1/salud",
                         output / "api-restart.log",
-                    ):
+                    ) as api_restart:
+                        if not args.without_model:
+                            report["disponibilidad_documental"].append(
+                                esperar_documental(
+                                    api_restart,
+                                    api_url,
+                                    args.documental_timeout,
+                                    evidencia=output / "disponibilidad-reinicio.json",
+                                )
+                            )
+                            report["checks"].append("disponibilidad_documental_reinicio_200")
                         page.get_by_role("button", name="Reintentar").click()
                         if not args.without_model:
                             expect(page.get_by_label("Página 2", exact=False).first).to_be_visible(
