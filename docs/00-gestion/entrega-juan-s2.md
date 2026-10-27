@@ -3,13 +3,14 @@
 Inicio: 2026-10-25; actualización: 2026-10-27, America/Lima. Base: `75ca8a6`.
 Rama: `feat/s2-j1-j3-arranque-documental`.
 Cambio SDD: `sprint-02-estabilidad-consulta-documental`.
-Estado: **regresión Python real aprobada en snapshot combinado**; publicación e
-integración autorizada de los PR y cierre conjunto de S2 pendientes.
+Estado: **regresión Python real aprobada en snapshot combinado; H1/H2 integrados**.
+La CI actualizada del PR #18, su integración y el cierre conjunto de S2 siguen pendientes.
 
 Publicación: [PR #18](https://github.com/WillimasRusbelths/WILLAKUY/pull/18),
-en borrador por dependencias #15/#16 sin fusionar. Commits de implementación
-`0e8e63e` y documentación `64a1202`. La CI de este PR se distingue de la combinación
-temporal aprobada: hasta integrar H1/H2 no incorpora esos métodos del motor.
+en borrador a la espera de repetir CI. Commits de implementación `0e8e63e`
+y documentación `64a1202`. Con autorización explícita de Juan se fusionaron
+#15 en `6eef414` y #16 en `b7d72e7`; esta rama incorporó main mediante `5be6990`.
+La combinación temporal aprobada se distingue de la CI remota del PR.
 
 [Resumen verificable de entorno, fuentes y resultados](evidencia-s2-juan/integracion-20261027.json).
 
@@ -47,10 +48,10 @@ su presencia local no acredita aceptación del consumidor ni integración funcio
 
 Los proveedores controlados viven exclusivamente en tests. No se añaden métodos
 ficticios al motor, fallback de producción ni búsquedas de calentamiento.
-El motor de `main` sigue sin los dos métodos, pero Henry ya publicó H1/H2 reales
-en los PR #15/#16. Se probaron juntos con el backend mediante un snapshot temporal,
-sin worktree ni merge. Un proveedor S1 incompatible responde 503, por lo que
-**no se debe fusionar esta rama antes de integrar esas dependencias**.
+Henry publicó H1/H2 reales en los PR #15/#16 y se probaron juntos con el backend
+mediante un snapshot temporal, sin worktree ni merge. Posteriormente ambos PR se
+fusionaron con autorización explícita en main y esta rama. Un proveedor S1
+incompatible sigue respondiendo 503; la CI del backend debe aprobar antes de integrarlo.
 
 ## Integración real del 2026-10-27
 

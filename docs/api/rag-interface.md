@@ -69,8 +69,9 @@ disponibilidad antes de la primera búsqueda del proceso.
 
 Estado al 2026-10-27: backend construido sobre D1/D3 y probado en snapshot temporal
 con H1 (`d78ff91`, PR #15) y H2 (`752a70c`, PR #16). La suite completa aprobó
-264 pruebas y 45 subcasos con PostgreSQL 16/pgvector y E5 reales. Los PR todavía
-no están fusionados: el motor de `main` aún no incluye estos métodos. Un proveedor
+264 pruebas y 45 subcasos con PostgreSQL 16/pgvector y E5 reales. H1/H2 ya se
+fusionaron con autorización en `main` (`6eef414` y `b7d72e7`) y se incorporaron
+a esta rama; la CI del PR #18 se repite sobre esa combinación. Un proveedor
 S1 sin el ciclo completo responde 503 seguro; no se añade un adaptador ficticio.
 Evidencia y alcance: `docs/00-gestion/entrega-juan-s2.md`.
 

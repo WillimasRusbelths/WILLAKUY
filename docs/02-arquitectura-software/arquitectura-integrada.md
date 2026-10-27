@@ -3,8 +3,8 @@
 Responsable: Juan Josué. Vista actualizada el 2026-10-27, America/Lima.
 Base integrada: `75ca8a6` (S1, herramienta SQL y planificación S2).
 La preparación/disponibilidad S2 de esta rama se probó con H1/H2 reales en un
-snapshot temporal. Sus PR y la entrega de Juan siguen sin integrar en `main`;
-no se describe esta combinación como una entrega ya fusionada.
+snapshot temporal. H1/H2 ya están fusionados en `main` (`6eef414`/`b7d72e7`);
+el backend del PR #18 todavía espera su CI e integración autorizada.
 El [diseño histórico del backend S1](backend-s1.md) se conserva como registro de
 la entrega inicial; el [cierre S1](../00-gestion/cierre-s1.md) acredita su integración.
 
@@ -73,9 +73,9 @@ ni demuestra vigencia normativa de un documento.
    liberar el Engine. Un hilo bloqueado no se cancela por cancelar su await;
    el runner operativo conserva la terminación de proceso con espera acotada.
 
-El motor S1 de la base no ofrece los métodos H1/H2; Henry los publicó por separado
-en los PR #15/#16. Esta combinación se comprobó con PostgreSQL 16/pgvector y E5
-reales: 264 pruebas y 45 subcasos aprobados, sin fusionar los PR. Las pruebas con
+El motor S1 de la base histórica no ofrecía los métodos H1/H2; Henry los publicó
+en los PR #15/#16, ya fusionados. La combinación temporal previa se comprobó con
+PostgreSQL 16/pgvector y E5 reales: 264 pruebas y 45 subcasos aprobados. Las pruebas con
 proveedores controlados siguen distinguiéndose de esa integración real temporal.
 
 ## Límites y comprobaciones

@@ -18,8 +18,9 @@ su terminación de proceso acotada. Cada worker tiene su modelo; S2 prevé uno C
 Contrato y acuerdo comunicado: [interfaz RAG](../../docs/api/rag-interface.md).
 La combinación temporal con H1 (`d78ff91`) y H2 (`752a70c`) de Henry aprobó
 264 pruebas y 45 subcasos con DB/E5 reales el 2026-10-27; evidencia en
-[entrega S2 de Juan](../../docs/00-gestion/entrega-juan-s2.md). Los PR de Henry
-todavía deben integrarse: el motor S1 sin esos métodos queda indisponible.
+[entrega S2 de Juan](../../docs/00-gestion/entrega-juan-s2.md). Los PR #15/#16
+de Henry ya se integraron en main y esta rama; se repite la CI del PR #18.
+Un motor S1 sin esos métodos queda indisponible.
 Los tests controlados de preparación se distinguen de esa aceptación real.
 
 Pruebas aisladas (selección parcial explícita):

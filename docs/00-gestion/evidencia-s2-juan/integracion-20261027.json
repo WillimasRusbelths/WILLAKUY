@@ -1,7 +1,7 @@
 {
   "fecha": "2026-10-27",
   "zona_horaria": "America/Lima",
-  "estado": "publicado en PR #18 en borrador, dependencias Git pendientes",
+  "estado": "H1/H2 fusionados e incorporados; PR #18 pendiente de CI e integración",
   "snapshot": {
     "base": "75ca8a6a8e1ee8a3138b9a106f3f2c15fb94ccbd",
     "dependencias": {
@@ -138,7 +138,7 @@
     "resultado": "aprobado"
   },
   "limites": [
-    "Snapshot temporal con H1/H2 publicados, sin fusionar PR ni main",
+    "La prueba local corresponde al snapshot previo; H1/H2 ahora están fusionados, PR #18 pendiente de CI",
     "No sustituye I3 de Jhonathan ni W1/W2 de Williams",
     "Checklist compartido sin cambios; Elio coordina su actualización",
     "Diagramas y editables publicados; visualización remota autenticada pendiente"
@@ -149,5 +149,12 @@
     "documentacion": "64a1202",
     "svg_editables": "contenido remoto comprobado mediante conector GitHub",
     "render_remoto": "pendiente de sesion autenticada; navegador sin sesion devuelve 404"
+  },
+  "integracion_git": {
+    "autorizacion": "Juan autorizó explícitamente fusionar #15/#16 en main en el chat",
+    "merge_h1": "6eef414a4ebc7ba44c24dd7046fefa282b22bf88",
+    "merge_h2": "b7d72e75ab874a09351619a09e6031e13bd99825",
+    "merge_en_rama_juan": "5be6990",
+    "ci_actualizada": "pendiente"
   }
 }
