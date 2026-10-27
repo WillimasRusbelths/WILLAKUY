@@ -1,18 +1,19 @@
 """Aceptacion de la herramienta con PostgreSQL 16/pgvector real, sin LLM."""
 
 import asyncio
+import json
 import os
 import subprocess
 import sys
 from datetime import date
 from pathlib import Path
-from threading import Barrier
+from threading import Barrier, Event
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.orm import Session
-from willakuy_backend import plazas
+from willakuy_backend import plazas, rag
 from willakuy_backend.api import create_app
 from willakuy_backend.asistente_sql import HerramientaSqlAsistente
 from willakuy_backend.config import AsistenteSqlSettings, Settings
@@ -272,3 +273,147 @@ def test_mismos_datos_que_http(herramienta, db_url):
             resultado = ejecutar(herramienta, solicitud)
             assert response.status_code == 200 and resultado.ok
             assert resultado.datos.model_dump(mode="json") == response.json()
+
+
+@pytest.mark.parametrize("fallar", [False, True], ids=["preparando", "fallido"])
+def test_sql_real_independiente_de_e5_controlado(db, db_url, herramienta, monkeypatch, fallar):
+    """PostgreSQL real con preparación controlada; no acepta el modelo real."""
+    entrada, liberar = Event(), Event()
+
+    class PreparacionControlada:
+        async def preparar(self):
+            entrada.set()
+            assert await asyncio.to_thread(liberar.wait, 10)
+            if fallar:
+                raise RuntimeError("secreto-SINTETICO")
+
+    monkeypatch.setattr(
+        rag,
+        "cargar_proveedor",
+        lambda _: rag.ProveedorRag(PreparacionControlada(), RuntimeError),
+    )
+    app = create_app(Settings(db_url))
+    with TestClient(app) as client:
+        try:
+            assert entrada.wait(5)
+            if fallar:
+                liberar.set()
+
+                async def esperar():
+                    await app.state.documental.tarea
+
+                client.portal.call(esperar)
+                assert app.state.documental.estado == "fallido"
+            assert client.get("/api/v1/salud").json() == {"estado": "disponible"}
+            for solicitud, path in [
+                ({"operacion": "catalogos"}, "/api/v1/catalogos"),
+                ({"operacion": "listar"}, "/api/v1/plazas"),
+                ({"operacion": "detalle", "id": "demo-001"}, "/api/v1/plazas/demo-001"),
+            ]:
+                response = client.get(path)
+                resultado = ejecutar(herramienta, solicitud)
+                assert response.status_code == 200 and resultado.ok
+                assert response.json() == resultado.datos.model_dump(mode="json")
+            for path in ["disponibilidad", "buscar?q=a"]:
+                assert client.get("/api/v1/documentos/" + path).status_code == 503
+        finally:
+            liberar.set()
+
+
+@pytest.mark.real_model
+def test_ciclo_http_con_motor_real_y_db_recuperada_sin_recarga(db, db_url, monkeypatch, tmp_path):
+    """Aceptación J3 exige H1/H2 reales; falla, sin skip, si faltan métodos/modelo."""
+    from willakuy_rag.retrieval import Retriever
+
+    manifest = os.environ.get("RAG_TEST_MODEL_MANIFEST")
+    assert manifest, "Configure RAG_TEST_MODEL_MANIFEST; no se omite aceptación real"
+    monkeypatch.setenv("DATABASE_URL", db_url)
+    monkeypatch.setenv("RAG_MODEL_MANIFEST", manifest)
+    monkeypatch.setenv("RAG_CORPUS", "piloto")
+    cargas = []
+    preparar_real = Retriever.preparar
+
+    async def observar_preparacion(self):
+        await preparar_real(self)
+        cargas.append(self)
+
+    monkeypatch.setattr(Retriever, "preparar", observar_preparacion)
+    settings = Settings(db_url, "willakuy_rag.retrieval:crear_retriever")
+    app = create_app(settings)
+
+    def consultar_sql():
+        # El Engine de producción usa pool_pre_ping. El fixture db mantiene
+        # deliberadamente otro pool para sus aserciones de persistencia.
+        herramienta = HerramientaSqlAsistente(app.state.engine, AsistenteSqlSettings(True))
+        return ejecutar(herramienta, {"operacion": "listar"})
+
+    def esperar(client, app):
+        async def tarea():
+            await asyncio.wait_for(asyncio.shield(app.state.documental.tarea), 120)
+
+        client.portal.call(tarea)
+
+    with TestClient(app) as client:
+        esperar(client, app)
+        assert client.get("/api/v1/documentos/disponibilidad").status_code == 200
+        assert client.get("/api/v1/documentos/buscar?q=formulario").json() == {
+            "consulta": "formulario",
+            "resultados": [],
+        }
+        metadata = json.loads(
+            (ROOT / "tecnologia/rag/tests/fixtures/api.json").read_text(encoding="utf-8")
+        )["documento"]
+        ingesta = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "willakuy_rag.cli",
+                "ingerir",
+                str(ROOT / "tecnologia/rag/tests/fixtures/convocatoria-sintetica.pdf"),
+                "--documento-id",
+                metadata["documento_id"],
+                "--titulo",
+                metadata["titulo"],
+                "--fuente-url",
+                metadata["fuente_url"],
+            ],
+            env=os.environ.copy(),
+            capture_output=True,
+        )
+        assert ingesta.returncode == 0, "Fallo la ingesta sintética en proceso separado"
+        assert client.get("/api/v1/documentos/disponibilidad").status_code == 200
+        response = client.get(
+            "/api/v1/documentos/buscar", params={"q": "Qué formulario se requiere para postular?"}
+        )
+        assert response.status_code == 200
+        resultados = response.json()["resultados"]
+        assert any(r["pagina"] == 2 and "DEMO-A" in r["texto"] for r in resultados)
+        assert all(
+            r["documento_id"] == metadata["documento_id"]
+            and r["version"] == metadata["version"]
+            and r["fuente_url"] == metadata["fuente_url"]
+            for r in resultados
+        )
+        proveedor = app.state.documental.proveedor
+        assert len(cargas) == 1 and cargas[0] is proveedor.retriever
+        with database_unavailable(db_url):
+            for path in ["salud", "documentos/disponibilidad", "documentos/buscar?q=a"]:
+                assert client.get("/api/v1/" + path).status_code == 503
+        assert client.get("/api/v1/salud").status_code == 200
+        assert client.get("/api/v1/documentos/disponibilidad").status_code == 200
+        assert app.state.documental.proveedor is proveedor and len(cargas) == 1
+        assert consultar_sql().ok
+
+    monkeypatch.setenv("RAG_MODEL_MANIFEST", str(tmp_path / "manifiesto-ausente.json"))
+    with TestClient(app) as client:
+        esperar(client, app)
+        assert client.get("/api/v1/documentos/disponibilidad").status_code == 503
+        assert client.get("/api/v1/salud").status_code == 200
+        assert consultar_sql().ok
+        assert client.get("/api/v1/documentos/buscar?q=&limite=0").status_code == 422
+        assert len(cargas) == 1
+    monkeypatch.setenv("RAG_MODEL_MANIFEST", manifest)
+    with TestClient(app) as client:
+        esperar(client, app)
+        assert client.get("/api/v1/documentos/disponibilidad").status_code == 200
+        assert len(cargas) == 2 and cargas[1] is not cargas[0]

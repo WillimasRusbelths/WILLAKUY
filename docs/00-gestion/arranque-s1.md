@@ -107,6 +107,31 @@ título, página y fuente; no produce respuestas generadas en este sprint.
 
 ## Pruebas reproducibles y aceptación
 
+### Disponibilidad documental S2
+
+La salud SQL no acredita que E5 esté preparado. En modo real el runner espera
+`GET /api/v1/documentos/disponibilidad` antes de la primera búsqueda desde Flutter
+y después del reinicio, sin ejecutar una búsqueda de calentamiento. Solo acepta
+200 con `{"estado":"disponible"}`; reintenta conexión/timeout/503 dentro del límite
+operativo y falla ante proceso terminado, respuesta incompatible o límite agotado.
+No cambia el timeout de 15 s del cliente ni el healthcheck SQL de Compose.
+
+El límite predeterminado es 120 s, configurable mediante `--documental-timeout`:
+
+```bash
+uv run --no-sync python -m tecnologia.infra.acceptance --documental-timeout 120 --output .artifacts/acceptance
+```
+
+`disponibilidad-inicial.json` y `disponibilidad-reinicio.json` guardan PID,
+límite, intentos, resultado y espera observada, también si la espera falla. No
+son una medición interna exacta de carga del modelo ni un SLO. El modo
+`--without-model` conserva su identificación como comprobación parcial y no
+exige disponibilidad de un modelo deliberadamente ausente.
+
+Este ajuste puntual fue solicitado por Juan para resolver la integración de su
+backend en el PR #18. I2/I3 y la evidencia final del sprint siguen coordinadas
+por Jhonathan; no se atribuye su revisión ni se cierran sus tareas por este ajuste.
+
 Usar un PostgreSQL local de pruebas donde se permita crear bases, nunca una DB
 institucional. El runner crea nombres aleatorios terminados en `_test` y elimina
 solo esas bases al terminar. No trunca ni elimina datos de otro entorno.

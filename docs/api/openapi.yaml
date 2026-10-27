@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: WILLAKUY API - contrato inicial S1
+  title: WILLAKUY API - consulta y disponibilidad documental
   version: 0.1.0
   description: 'Contrato compartido pendiente de revision de consumidores. Ejemplos sinteticos,
     no institucionales. Produccion consulta DB/modelo reales; mock solo para desarrollo local.
@@ -203,6 +203,42 @@ paths:
               example:
                 codigo: NO_ENCONTRADO
                 mensaje: Ejemplo sintetico de error
+                id_solicitud: solicitud-demo
+  /api/v1/documentos/disponibilidad:
+    get:
+      operationId: consultarDisponibilidadDocumental
+      description: 'Modelo preparado por lifespan y almacenamiento compatible. No carga
+        pesos, no busca ni codifica consultas. Corpus vacio es disponible.
+        Preparacion/fallo o almacenamiento inaccesible devuelven 503. Salud SQL independiente.'
+      parameters: []
+      responses:
+        '200':
+          description: Modelo preparado y almacenamiento documental consultable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Salud'
+              example:
+                estado: disponible
+        '422':
+          description: Parametro de consulta repetido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ENTRADA_INVALIDA
+                mensaje: Revise los parametros de entrada.
+                id_solicitud: solicitud-demo
+        '503':
+          description: Preparacion, fallo de modelo o almacenamiento no disponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: SERVICIO_NO_DISPONIBLE
+                mensaje: Servicio temporalmente no disponible.
                 id_solicitud: solicitud-demo
   /api/v1/documentos/buscar:
     get:

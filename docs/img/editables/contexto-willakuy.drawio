@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="contexto-willakuy" name="WILLAKUY · C4 contexto">
+    <mxGraphModel page="1" pageWidth="1150" pageHeight="820">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="titulo" value="WILLAKUY · C4 contexto" style="text;html=0;align=left;verticalAlign=middle;fontSize=28;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="55" y="25" width="1040" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitulo" value="Límite del sistema y relaciones externas; S1 + herramienta SQL integrados." style="text;html=0;align=left;verticalAlign=middle;fontSize=15;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="55" y="70" width="1040" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="usuario" value="Persona consultante&#10;[Persona]&#10;Busca plazas y evidencia&#10;documental con fuentes" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1ebfb;strokeColor=#788ca6;fontColor=#223047;fontSize=16;spacing=12;" vertex="1" parent="1">
+          <mxGeometry x="45" y="205" width="230" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="sistema" value="WILLAKUY&#10;[Sistema de software]&#10;Web, API modular y datos&#10;Plazas vigentes desde SQL&#10;Recuperación de fragmentos&#10;con documento, hash y página" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#d9ecf0;strokeColor=#788ca6;fontColor=#223047;fontSize=16;spacing=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="185" width="330" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="fuentes" value="Portales oficiales&#10;[Sistema externo]&#10;Fuentes verificadas del piloto&#10;CSV/PDF con autorización&#10;Sin scraping automático" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#edf0f5;strokeColor=#788ca6;fontColor=#223047;fontSize=16;spacing=12;" vertex="1" parent="1">
+          <mxGeometry x="855" y="205" width="250" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="operador" value="Operador del piloto&#10;[Persona]&#10;Verifica origen y autorización&#10;Prepara e importa datos por CLI" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1ebfb;strokeColor=#788ca6;fontColor=#223047;fontSize=16;spacing=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="525" width="330" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="arista0" value="" source="usuario" target="sistema" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#52647a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label0" value="Consulta&#10;por web" style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="212" y="212" width="250" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="arista1" value="" source="sistema" target="fuentes" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#52647a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label1" value="Enlaza fuentes&#10;en resultados" style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="667" y="212" width="250" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="arista2" value="" source="fuentes" target="operador" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#52647a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="980" y="590" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label2" value="Selección manual&#10;y verificación" style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="745" y="442" width="250" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="arista3" value="" source="operador" target="sistema" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#52647a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label3" value="Importación&#10;controlada" style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="525" y="437" width="250" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="pie" value="Responsable: Juan Josué · Fuentes y datos autorizados; fixtures sintéticas solo para pruebas.&#10;S2: preparación/disponibilidad en construcción. Sin generación LLM ni grafo conversacional implementados." style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="55" y="730" width="1040" height="65" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

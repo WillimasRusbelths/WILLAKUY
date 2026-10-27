@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="contenedores-willakuy" name="WILLAKUY · C4 contenedores">
+    <mxGraphModel page="1" pageWidth="1150" pageHeight="820">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="titulo" value="WILLAKUY · C4 contenedores" style="text;html=0;align=left;verticalAlign=middle;fontSize=28;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="55" y="25" width="1040" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitulo" value="Un backend modular; RAG es un paquete local dentro de la API, no otro servicio." style="text;html=0;align=left;verticalAlign=middle;fontSize=15;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="55" y="70" width="1040" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="flutter" value="Cliente web&#10;[Contenedor · Flutter]&#10;Plazas y consulta documental&#10;HTTP/JSON con fuentes&#10;Timeout documental: 15 s" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e1ebfb;strokeColor=#788ca6;fontColor=#223047;fontSize=16;spacing=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="185" width="230" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value="API modular&#10;[Contenedor · FastAPI/Python]&#10;Plazas + herramienta SQL interna&#10;Paquete RAG / E5 CPU local&#10;Citas y errores seguros&#10;S2: ciclo de preparación&#10;e independencia SQL" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#d9ecf0;strokeColor=#788ca6;fontColor=#223047;fontSize=16;spacing=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="155" width="330" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="Persistencia&#10;[Contenedor · PostgreSQL 16]&#10;Plazas y corpus versionado&#10;pgvector / fragmentos&#10;Migraciones Alembic únicas&#10;Datos de pruebas aislados" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#e6e2f7;strokeColor=#788ca6;fontColor=#223047;fontSize=16;spacing=12;" vertex="1" parent="1">
+          <mxGeometry x="865" y="185" width="245" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="modelo" value="Artefactos E5 locales&#10;[Archivos verificados]&#10;Revisión y hashes fijados&#10;Sin descarga por consulta" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#edf0f5;strokeColor=#788ca6;fontColor=#223047;fontSize=16;spacing=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="455" width="330" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="cli" value="Ingesta manual · CLI de operación&#10;Importación CSV de plazas / ingesta PDF con texto y fuentes autorizadas&#10;Mismos paquetes y esquema; sin endpoint público de administración" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#edf0f5;strokeColor=#788ca6;fontColor=#223047;fontSize=16;spacing=12;" vertex="1" parent="1">
+          <mxGeometry x="45" y="605" width="685" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="arista0" value="" source="flutter" target="api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#52647a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label0" value="HTTP / JSON" style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="210" y="227" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="arista1" value="" source="api" target="db" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#52647a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label1" value="SQL / vectores&#10;lectura por API" style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="671" y="197" width="250" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="arista2" value="" source="api" target="modelo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#52647a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="label2" value="Lectura local" style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="525" y="402" width="250" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="arista3" value="" source="cli" target="db" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;strokeColor=#52647a;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="985" y="655" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="label3" value="Validar y persistir&#10;sin datos inventados" style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="745" y="527" width="250" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="pie" value="Responsable: Juan Josué · Fuentes y datos autorizados; fixtures sintéticas solo para pruebas.&#10;S2: preparación/disponibilidad en construcción. Sin generación LLM ni grafo conversacional implementados." style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+          <mxGeometry x="55" y="730" width="1040" height="65" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
