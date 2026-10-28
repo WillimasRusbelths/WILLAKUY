@@ -1,10 +1,11 @@
 # Arquitectura integrada de WILLAKUY
 
-Responsable: Juan Josué. Vista actualizada el 2026-10-27, America/Lima.
-Base integrada: `75ca8a6` (S1, herramienta SQL y planificación S2).
-La preparación/disponibilidad S2 de esta rama se probó con H1/H2 reales en un
-snapshot temporal. H1/H2 ya están fusionados en `main` (`6eef414`/`b7d72e7`);
-el backend del PR #18 todavía espera su CI e integración autorizada.
+Responsable: Juan Josué. Vista actualizada el 2026-10-28, America/Lima.
+Base integrada: `4bc2625` (S1, herramienta SQL y preparación/disponibilidad S2).
+H1/H2 están fusionados en `main` (`6eef414`/`b7d72e7`); el backend y sus contratos
+se integraron con autorización de Juan mediante el
+[PR #18](https://github.com/WillimasRusbelths/WILLAKUY/pull/18), tras aprobar su CI.
+El sprint S2 completo conserva entregas y revisión conjunta pendientes.
 El [diseño histórico del backend S1](backend-s1.md) se conserva como registro de
 la entrega inicial; el [cierre S1](../00-gestion/cierre-s1.md) acredita su integración.
 
@@ -41,7 +42,7 @@ Jhonathan. Esta vista no representa un despliegue institucional ya operativo.
 
 ## Contratos y datos
 
-[OpenAPI](../api/openapi.yaml) define seis rutas en esta rama: salud SQL,
+[OpenAPI](../api/openapi.yaml) define seis rutas integradas en `main`: salud SQL,
 catálogos, listado, detalle, búsqueda documental y disponibilidad documental S2.
 Las cinco rutas previas conservan schemas/semántica de datos. El
 [contrato RAG](../api/rag-interface.md) añade `preparar` y
@@ -58,7 +59,7 @@ es éxito vacío; fallo de DB/modelo es error seguro. El texto del PDF es dato,
 incluido contenido adversarial: no se ejecuta. Recuperación no implica generación
 ni demuestra vigencia normativa de un documento.
 
-## Ciclo documental de S2 en esta rama
+## Ciclo documental de S2 integrado en main
 
 1. Lifespan crea el Engine SQL e inicia una tarea por proceso, sin esperar pesos
    para habilitar SQL. La fábrica/importación se ejecuta fuera del event loop.
@@ -74,9 +75,18 @@ ni demuestra vigencia normativa de un documento.
    el runner operativo conserva la terminación de proceso con espera acotada.
 
 El motor S1 de la base histórica no ofrecía los métodos H1/H2; Henry los publicó
-en los PR #15/#16, ya fusionados. La combinación temporal previa se comprobó con
-PostgreSQL 16/pgvector y E5 reales: 264 pruebas y 45 subcasos aprobados. Las pruebas con
-proveedores controlados siguen distinguiéndose de esa integración real temporal.
+en los PR #15/#16, ya fusionados. La
+[CI final del PR #18](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40543592695)
+aprobó 279 pruebas Python y 45 subcasos con PostgreSQL 16/pgvector y E5 reales,
+19 pruebas Flutter y aceptación con navegador, además de imagen API y Compose.
+Corresponde al commit `65d1a2d` previo al merge, no a una nueva ejecución del
+commit `4bc2625`. La combinación temporal anterior de 264 pruebas y las pruebas
+con proveedores controlados mantienen su procedencia en la evidencia de entrega.
+
+El runner espera disponibilidad documental antes de la primera búsqueda y tras
+reinicio, con límite configurable de 120 s. Registra la espera separada de la
+latencia de búsqueda, sin precalentar consultas ni ampliar el timeout de Flutter.
+El ajuste puntual solicitado por Juan no cierra las tareas I2/I3 de Jhonathan.
 
 ## Límites y comprobaciones
 
@@ -88,5 +98,12 @@ Los diagramas SVG y sus fuentes `.drawio` comparten nombres y se actualizan junt
 XML, rutas relativas y render local comprobados. SVG y editables están publicados
 en el [PR #18](https://github.com/WillimasRusbelths/WILLAKUY/pull/18) y se verificó
 su contenido mediante el conector GitHub. El navegador sin sesión recibió 404;
-la visualización remota autenticada sigue pendiente. Evidencia de esta rama y
-bloqueos: [entrega S2 de Juan](../00-gestion/entrega-juan-s2.md).
+posteriormente Juan confirmó el 2026-10-28 que ambos diagramas y sus editables
+funcionan en su sesión de GitHub. Evidencia de la entrega
+integrada y pendientes: [entrega S2 de Juan](../00-gestion/entrega-juan-s2.md).
+
+El 2026-10-28 se volvió a comprobar el acceso autenticado a los cuatro archivos
+integrados y se actualizó localmente la leyenda de S2 en ambas parejas SVG/editable.
+Los dos renders locales son legibles y los textos de imagen/fuente coinciden.
+La confirmación de Juan corresponde a la versión publicada en `main`. La corrección
+local de leyendas está pendiente de publicación y comprobación de su render actualizado.

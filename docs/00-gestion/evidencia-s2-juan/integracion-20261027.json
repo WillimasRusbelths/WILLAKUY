@@ -1,7 +1,8 @@
 {
   "fecha": "2026-10-27",
   "zona_horaria": "America/Lima",
-  "estado": "H1/H2 fusionados e incorporados; PR #18 pendiente de CI e integración",
+  "actualizado": "2026-10-28",
+  "estado": "H1/H2 y PR #18 integrados en main; CI final del PR aprobada; cierre S2 pendiente",
   "snapshot": {
     "base": "75ca8a6a8e1ee8a3138b9a106f3f2c15fb94ccbd",
     "dependencias": {
@@ -138,24 +139,42 @@
     "resultado": "aprobado"
   },
   "limites": [
-    "La prueba local corresponde al snapshot previo; H1/H2 ahora están fusionados, PR #18 pendiente de CI",
+    "La prueba local corresponde al snapshot previo; la CI final del PR #18 y su merge se registran por separado",
     "No sustituye I3 de Jhonathan ni W1/W2 de Williams",
     "Checklist compartido sin cambios; Elio coordina su actualización",
-    "Diagramas y editables publicados; visualización remota autenticada pendiente"
+    "Visualización de diagramas y acceso a editables publicados confirmados por Juan; corrección local de leyendas pendiente de publicación y nueva comprobación"
   ],
   "publicacion": {
     "pr": "https://github.com/WillimasRusbelths/WILLAKUY/pull/18",
     "implementacion": "0e8e63e",
     "documentacion": "64a1202",
     "svg_editables": "contenido remoto comprobado mediante conector GitHub",
-    "render_remoto": "pendiente de sesion autenticada; navegador sin sesion devuelve 404"
+    "render_remoto": "Juan confirmó el 2026-10-28 que ambos diagramas y editables publicados funcionan en su sesión de GitHub"
   },
   "integracion_git": {
-    "autorizacion": "Juan autorizó explícitamente fusionar #15/#16 en main en el chat",
+    "autorizacion": "Juan autorizó explícitamente fusionar #15/#16 y posteriormente #18 en main en el chat",
     "merge_h1": "6eef414a4ebc7ba44c24dd7046fefa282b22bf88",
     "merge_h2": "b7d72e75ab874a09351619a09e6031e13bd99825",
     "merge_en_rama_juan": "5be6990",
-    "ci_actualizada": "pendiente"
+    "merge_pr18": "4bc26255a31dff08e9507eebb626b35af208314f",
+    "fecha_merge_pr18": "2026-10-27",
+    "ci_actualizada": "aprobada sobre el commit final del PR; no acredita una nueva CI del commit de merge"
+  },
+  "ci_pr18": {
+    "url": "https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40543592695",
+    "commit_pr": "65d1a2dbf36ccd869c6ec71ce6a62efbcea217bb",
+    "resultado": "aprobado",
+    "jobs": [
+      "specs",
+      "integration"
+    ],
+    "python_aprobadas": 279,
+    "subcasos_aprobados": 45,
+    "flutter_aprobadas": 19,
+    "aceptacion_navegador": "aprobada en modo real",
+    "imagen_api": "construida",
+    "compose": "validado",
+    "verificado": "2026-10-28"
   },
   "ajuste_runner": {
     "solicitante": "Juan, solicitud explícita de realizar el ajuste siguiente en este chat",
@@ -199,5 +218,22 @@
       "tecnologia/infra/acceptance.py": "6daaff0b725ed0b9e21e6370b9204f1ede35b765d7d279b0aa641ab305f558f3",
       "tecnologia/infra/tests/test_disponibilidad.py": "014d064d455904647751355dfcdd333859ab0a791288e198cc516b1918e10d46"
     }
+  },
+  "revision_j4_20261028": {
+    "commit_remoto_comprobado": "4bc26255a31dff08e9507eebb626b35af208314f",
+    "acceso_autenticado_api": "cuatro archivos recuperados mediante conector GitHub",
+    "correccion_local": "leyenda S2 actualizada conjuntamente en ambos SVG y editables",
+    "xml_y_textos_svg_editable": "comprobados",
+    "render_local": "ambas capturas Edge inspeccionadas; legibles y sin recortes",
+    "capturas_locales": ".artifacts/s2/revision-j4-20261028/",
+    "publicacion_correccion": "pendiente",
+    "render_en_github": "confirmado por Juan para la versión publicada en main, anterior a la corrección local de leyendas",
+    "confirmacion_usuario": {
+      "fecha": "2026-10-28",
+      "responsable": "Juan Josué",
+      "respuesta": "Sí, ambos diagramas y editables funcionan",
+      "alcance": "ambos diagramas visibles y sus dos fuentes editables accesibles desde la arquitectura publicada en main"
+    },
+    "render_correccion_publicada": "pendiente: corrección todavía local"
   }
 }

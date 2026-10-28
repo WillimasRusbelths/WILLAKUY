@@ -54,7 +54,7 @@
         <mxCell id="label3" value="Validar y persistir&#10;sin datos inventados" style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
           <mxGeometry x="745" y="527" width="250" height="56" as="geometry" />
         </mxCell>
-        <mxCell id="pie" value="Responsable: Juan Josué · Fuentes y datos autorizados; fixtures sintéticas solo para pruebas.&#10;S2: preparación/disponibilidad en construcción. Sin generación LLM ni grafo conversacional implementados." style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
+        <mxCell id="pie" value="Responsable: Juan Josué · Fuentes y datos autorizados; fixtures sintéticas solo para pruebas.&#10;S2: ciclo documental integrado en main. Sin generación LLM ni grafo conversacional implementados." style="text;html=0;align=left;verticalAlign=middle;fontSize=14;fontColor=#223047;" vertex="1" parent="1">
           <mxGeometry x="55" y="730" width="1040" height="65" as="geometry" />
         </mxCell>
       </root>

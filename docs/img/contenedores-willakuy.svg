@@ -28,5 +28,5 @@
 <text x="650" y="420" text-anchor="middle" font-size="14" font-weight="normal" fill="#223047">Lectura local</text>
 <polyline points="730,655 985,655 985,365" fill="none" stroke="#52647a" stroke-width="2" marker-end="url(#flecha)"/>
 <text x="870" y="545" text-anchor="middle" font-size="14" font-weight="normal" fill="#223047">Validar y persistir</text><text x="870" y="569" text-anchor="middle" font-size="14" font-weight="normal" fill="#223047">sin datos inventados</text>
-<text x="55" y="755" text-anchor="start" font-size="14" font-weight="normal" fill="#223047">Responsable: Juan Josué · Fuentes y datos autorizados; fixtures sintéticas solo para pruebas.</text><text x="55" y="779" text-anchor="start" font-size="14" font-weight="normal" fill="#223047">S2: preparación/disponibilidad en construcción. Sin generación LLM ni grafo conversacional implementados.</text>
+<text x="55" y="755" text-anchor="start" font-size="14" font-weight="normal" fill="#223047">Responsable: Juan Josué · Fuentes y datos autorizados; fixtures sintéticas solo para pruebas.</text><text x="55" y="779" text-anchor="start" font-size="14" font-weight="normal" fill="#223047">S2: ciclo documental integrado en main. Sin generación LLM ni grafo conversacional implementados.</text>
 </g></svg>
