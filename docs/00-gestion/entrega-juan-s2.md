@@ -1,18 +1,38 @@
 # Avance S2 — Juan Josué
 
-Inicio: 2026-10-25; actualización: 2026-10-27, America/Lima. Base: `75ca8a6`.
-Rama: `feat/s2-j1-j3-arranque-documental`.
+Inicio: 2026-10-25; actualización: 2026-10-28, America/Lima. Base inicial: `75ca8a6`.
+Rama de implementación: `feat/s2-j1-j3-arranque-documental`.
 Cambio SDD: `sprint-02-estabilidad-consulta-documental`.
-Estado: **regresión Python real aprobada en snapshot combinado; H1/H2 integrados**.
-La CI actualizada del PR #18, su integración y el cierre conjunto de S2 siguen pendientes.
+Estado: **J1–J3 y documentación J4 integradas en main mediante el PR #18**.
+Juan confirmó la visualización autenticada de J4; la corrección local de leyendas
+y el cierre conjunto de S2 siguen pendientes de publicación y revisión, respectivamente.
 
 Publicación: [PR #18](https://github.com/WillimasRusbelths/WILLAKUY/pull/18),
-en borrador a la espera de repetir CI. Commits de implementación `0e8e63e`
-y documentación `64a1202`. Con autorización explícita de Juan se fusionaron
-#15 en `6eef414` y #16 en `b7d72e7`; esta rama incorporó main mediante `5be6990`.
+fusionado el 2026-10-27 con autorización explícita de Juan en
+`4bc26255a31dff08e9507eebb626b35af208314f`. Commits de implementación `0e8e63e`,
+documentación `64a1202` y ajuste del runner `65d1a2d`. También con autorización
+de Juan se fusionaron #15 en `6eef414` y #16 en `b7d72e7`; la rama de
+implementación incorporó main mediante `5be6990`.
 La combinación temporal aprobada se distingue de la CI remota del PR.
 
 [Resumen verificable de entorno, fuentes y resultados](evidencia-s2-juan/integracion-20261027.json).
+
+## CI aprobada e integración del PR #18
+
+La [CI 40543592695](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40543592695)
+aprobó sobre el commit final del PR, `65d1a2dbf36ccd869c6ec71ce6a62efbcea217bb`:
+
+- **279 pruebas Python y 45 subcasos aprobados**, con PostgreSQL 16/pgvector y E5 reales.
+- **19 pruebas Flutter aprobadas**, análisis y build web correctos.
+- Aceptación completa con navegador y servicios reales, en modo real, con reinicio/reintento.
+- Imagen API construida, Compose validado, OpenSpec y Ruff aprobados.
+
+Esta ejecución corresponde al commit del PR antes de la fusión; no se presenta
+como una nueva CI del commit de merge ni como una ejecución realizada hoy.
+La integración de contratos/backend con H1/H2 está publicada en `main`.
+La evidencia local descrita más abajo conserva su base, entorno y resultados originales.
+La CI de esta entrega no cierra W1/W2, EL2 ni I2/I3 del equipo, ni acredita revisión
+conjunta semanal o aprobación institucional.
 
 ## Ajuste puntual del runner solicitado por Juan
 
@@ -43,7 +63,7 @@ caída de API, reinicio y reintento conservado. Las esperas fueron 14 886,51 ms
 (PID 418) y 16 966,91 ms (PID 572), con límite de 120 s; no son latencia de búsqueda.
 La ejecución registró base `3e71a75` y árbol modificado por este ajuste. Evidencia
 local completa en `.artifacts/s2/aceptacion-runner-20261027/`; se conserva esa
-distinción respecto de una futura CI del commit publicado.
+distinción respecto de la CI aprobada del commit publicado `65d1a2d`.
 
 ## Contrato y coordinación J1
 
@@ -55,8 +75,9 @@ sin atribuir comentarios directos, firmas ni revisiones APPROVED en GitHub.
 Se actualizan conjuntamente OpenAPI, contrato RAG, backend y tests de ejemplos:
 seis rutas, nueva respuesta `Salud` y errores 422/503 existentes. Se conservan
 schemas/argumentos de búsqueda y plazas, fuentes, CORS y configuración SQL interna.
-Los contratos de esta rama se integrarán junto con J2/J3 y H1/H2 reales;
-su presencia local no acredita aceptación del consumidor ni integración funcional.
+Los contratos se integraron junto con J2/J3 en el PR #18, sobre H1/H2 reales ya
+fusionados. La CI citada acredita esa integración funcional; la conformidad de
+consumidores sigue registrada como comunicación de Juan, sin revisión formal atribuida.
 
 ## Construcción J2 y pruebas J3
 
@@ -81,10 +102,10 @@ Los proveedores controlados viven exclusivamente en tests. No se añaden método
 ficticios al motor, fallback de producción ni búsquedas de calentamiento.
 Henry publicó H1/H2 reales en los PR #15/#16 y se probaron juntos con el backend
 mediante un snapshot temporal, sin worktree ni merge. Posteriormente ambos PR se
-fusionaron con autorización explícita en main y esta rama. Un proveedor S1
-incompatible sigue respondiendo 503; la CI del backend debe aprobar antes de integrarlo.
+fusionaron con autorización explícita en main y la rama de implementación. Un proveedor S1
+incompatible sigue respondiendo 503. La CI del backend aprobó antes de su integración.
 
-## Integración real del 2026-10-27
+## Integración local en snapshot del 2026-10-27 (histórico)
 
 Dependencias exactas: H1 `d78ff9120aae39ae3c44c3679a607e98ebe21831`, H2
 `752a70c7d83a4c916fb4b42b4f1d1af83b182752`. Se aplicaron sus deltas sobre la base
@@ -180,18 +201,19 @@ del comprobador local falló al resolver su import desde fuera del workspace,
 antes de crear DB o iniciar escenarios; se corrigió la invocación, sin modificar
 el producto. El resultado aprobado es la ejecución posterior completa.
 
-No se da por terminada I3: faltan las tareas propias de Williams, el entorno de
-aceptación integrado recuperado por Jhonathan, su runner S2 y el cierre conjunto.
-Esta evidencia comprueba la combinación local de backend/motor y la regresión
-del cliente actual, no una integración ya publicada en `main`.
+Este recorrido local no da por terminada I3: no incorpora las tareas propias de
+Williams ni acredita el entorno o la entrega de Jhonathan. Comprueba la combinación
+local de backend/motor y la regresión del cliente de la base. La integración
+posterior publicada en `main` se acredita por separado al inicio de este documento.
 
 ## Arquitectura J4
 
 [Vista integrada](../02-arquitectura-software/arquitectura-integrada.md) con C4 de
 contexto/contenedores, SVG en `docs/img/` y fuentes `.drawio` en
-`docs/img/editables/`. Misma geometría/nombres base, con S2 identificado en
-construcción. No representan generación LLM, un RAG remoto ni despliegue
-institucional implementado. Se preservan históricos S1 y cambios archivados.
+`docs/img/editables/`. Misma geometría/nombres base; el ciclo documental backend/RAG
+está integrado y el sprint completo continúa abierto. No representan generación
+LLM, un RAG remoto ni despliegue institucional implementado. Se preservan
+históricos S1 y cambios archivados.
 
 ## Verificación inicial del 2026-10-25 (histórico)
 
@@ -211,7 +233,7 @@ institucional implementado. Se preservan históricos S1 y cambios archivados.
 - Revisión local de diagramas: render con Edge oculto, XML y enlaces relativos.
   Comprobación de visualización/descarga en GitHub pendiente de publicación.
 
-Comando para completar la aceptación de Python, con H1/H2 integrados, manifiesto
+Comando para reproducir la aceptación de Python, con H1/H2 integrados, manifiesto
 verificado y PostgreSQL 16/pgvector real disponible:
 
 ```bash
@@ -220,25 +242,39 @@ uv run --no-sync python -m tecnologia.infra.test_python
 
 El runner exige `WILLAKUY_TEST_ADMIN_URL` y `RAG_TEST_MODEL_MANIFEST`; crea y
 elimina solo sus bases temporales propias. No usar `--without-model` como cierre.
-La integración navegador/Flutter y el arranque frío de I3 se coordinan con
-Jhonathan, sin modificar su runner, workflow ni pruebas desde esta rama.
+La aceptación completa de I3 se coordina con Jhonathan. La colaboración puntual
+en su runner solicitada por Juan se describe arriba; no equivale a cerrar I3.
 
 ## Resultado actualizado para el seguimiento de Elio
 
 | Tarea | Avance y pendiente antes de cierre |
 |---|---|
-| J1 | Acuerdo comunicado y contrato con ejemplos comprobados, publicado en PR #18; integración conjunta pendiente. |
-| J2 | Backend y escenarios controlados implementados; combinación temporal H1/H2 real aprobada, integración de PR pendiente. |
-| J3 | Regresión completa con H1/H2, PostgreSQL/E5 reales: 264 pruebas y 45 subcasos aprobados. |
-| J4 | Arquitectura y parejas imagen/editable publicadas; contenido accesible mediante el conector GitHub, visualización en sesión autenticada pendiente. |
+| J1 | Acuerdo comunicado y contrato con ejemplos comprobados; integrado en main por PR #18. |
+| J2 | Backend integrado con H1/H2 reales por PR #18; CI aprobada, incluida aceptación con navegador. |
+| J3 | Regresión integrada aprobada: CI final de 279 pruebas Python y 45 subcasos, más 19 Flutter; snapshot local previo de 264 pruebas conservado por separado. |
+| J4 | Arquitectura y parejas imagen/editable integradas; Juan confirmó el 2026-10-28 que ambos diagramas y sus editables funcionan en GitHub. Corrección local de leyendas pendiente de publicación. |
 
 Se comprobó por el conector GitHub el contenido de los dos SVG y sus dos `.drawio`
-publicados en `64a1202`. El navegador sin sesión recibió 404, por lo que no se
-acredita visualización remota; el render local y los enlaces relativos sí se
-verificaron. La comprobación visual autenticada queda pendiente, sin cambiar
-permisos ni visibilidad del repositorio.
+publicados en `64a1202`. El navegador sin sesión recibió 404; ese intento no
+acreditó visualización remota. Posteriormente, el 2026-10-28, Juan respondió
+«Sí, ambos diagramas y editables funcionan» tras solicitarle comprobar la vista
+de arquitectura en `main` desde su sesión de GitHub. Se registra como comprobación
+comunicada por Juan, sin atribuir al agente una inspección del navegador autenticado.
+
+Comprobación adicional del 2026-10-28: el conector autenticado recuperó los cuatro
+archivos del commit integrado `4bc2625`. Se corrigió localmente la leyenda
+«S2: preparación/disponibilidad en construcción» a «S2: ciclo documental integrado
+en main» en ambos SVG y sus editables. XML y correspondencia de textos entre
+imagen/fuente comprobados; ambos renders locales de Edge inspeccionados, sin
+recortes ni texto superpuesto. Capturas en `.artifacts/s2/revision-j4-20261028/`.
+La corrección aún no está publicada y el acceso por API no acredita el render
+dentro de GitHub. La confirmación de Juan corresponde a la versión publicada,
+anterior a esta corrección local; al publicarla debe comprobarse de nuevo su render.
 
 No se modifica el checklist compartido: Elio coordina su actualización contrastando
 esta evidencia y los PR. No se declaran completas las tareas con criterios aún
-pendientes ni se crea un sprint individual. Revisión conjunta semanal, integración
-autorizada y cierre/archivo SDD siguen pendientes.
+pendientes ni se crea un sprint individual. La integración autorizada del PR #18
+está realizada y la comprobación visual de J4 fue confirmada por Juan. Quedan
+publicar la actualización documental y de leyendas, comprobar ese render actualizado,
+el contraste coordinado de evidencia/checklist por Elio, la revisión conjunta semanal y el
+cierre/archivo SDD cuando el equipo complete los criterios del sprint.
