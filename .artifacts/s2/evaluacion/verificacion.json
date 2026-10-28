@@ -1,0 +1,11 @@
+{
+  "enlaces_locales_y_remotos": "sin referencias rotas",
+  "fuentes_medidas": "hashes coinciden con archivos finales",
+  "casos_originales": "18 identicos; solo RAG-019 anadido",
+  "secretos": "sin credenciales reales en archivos publicados",
+  "ruff_check": "aprobado",
+  "ruff_format_check": "12 archivos formateados",
+  "git_diff_check": "aprobado",
+  "pytest_rag": "125 passed, 55 subtests passed",
+  "base_remota": "612dddb35487fdb899c47f39bbef81e33e32121d"
+}

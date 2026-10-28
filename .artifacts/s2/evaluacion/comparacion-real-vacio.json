@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.0",
+  "modo": "real",
+  "corpus_estado": "vacio",
+  "corpus": {
+    "version": "s1-sintetico-3pag-v1",
+    "documento_sha256": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+    "sintetico": true,
+    "paginas_verificadas_con_pdf": 3
+  },
+  "modelo": {
+    "nombre": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "dimension": 384,
+    "normalizado": true,
+    "firma": "239de4605d71068aa8f0655d8806be24a88c65d9cdc1755e69da402bca8dc777",
+    "manifiesto_sha256": "0fa3396210bbda6dc638d4b7a7e2124cccfc3c70f5c2e7b1073376c4ca1298d2"
+  },
+  "ejecuciones": {
+    "base": {
+      "dataset": {
+        "version": "s1-evaluacion-v1",
+        "sha256": "c126b3c91ef81e347ffd623b4a687cd24118513961695f3d034c8a9f8b811e86"
+      },
+      "fecha_utc": "2026-10-28T18:39:58.860918+00:00",
+      "metadata_proveedor": {
+        "corpus_version": "s1-sintetico-3pag-v1",
+        "codigo_revision": "612dddb35487fdb899c47f39bbef81e33e32121d",
+        "revision_significado": "main remoto de partida; fuentes verificadas por blob SHA",
+        "working_tree_dirty": false,
+        "paquete_version": "0.1.0",
+        "db_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+        "modelo": {
+          "nombre": "intfloat/multilingual-e5-small",
+          "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+          "dimension": 384,
+          "normalizado": true,
+          "firma": "239de4605d71068aa8f0655d8806be24a88c65d9cdc1755e69da402bca8dc777",
+          "manifiesto_sha256": "0fa3396210bbda6dc638d4b7a7e2124cccfc3c70f5c2e7b1073376c4ca1298d2"
+        },
+        "archivos_sha256": {
+          "tecnologia/rag/tests/evaluation/core.py": "a1885b70938b9baccd6f345e982ab36182860d71c50715ca56fb0c2f036cbb42",
+          "tecnologia/rag/tests/evaluation/__main__.py": "389690ffd683dcb8f6a0b23f7c6823d6ddeceb94b86816b03dc142aa7ef75665",
+          "tecnologia/rag/src/willakuy_rag/retrieval/__init__.py": "b95d3f3efc2b02d4472ce9ecbe57efd402dcdff706e1528bea6f5f119073fe37",
+          "tecnologia/rag/src/willakuy_rag/embeddings/__init__.py": "888ddb74769f69f5470366049aa2deb39a8f8f9f8d4ada32b81141a02cf32dda",
+          "tecnologia/rag/tests/fixtures/evaluacion.json": "c126b3c91ef81e347ffd623b4a687cd24118513961695f3d034c8a9f8b811e86"
+        },
+        "entorno": "PostgreSQL 16.15/pgvector 0.6.0 nativos, cluster desechable propio en namespace de UID unico; E5 CPU real"
+      }
+    },
+    "nueva": {
+      "dataset": {
+        "version": "s2-evaluacion-v1",
+        "sha256": "09e5e06f54a4f892a344fef8080f9ced1d57be87ed0c997de9b5a4994dd1bc4c"
+      },
+      "fecha_utc": "2026-10-28T18:41:59.082892+00:00",
+      "metadata_proveedor": {
+        "corpus_version": "s1-sintetico-3pag-v1",
+        "codigo_revision": "612dddb35487fdb899c47f39bbef81e33e32121d",
+        "revision_significado": "main remoto de partida; fuentes verificadas por blob SHA",
+        "working_tree_dirty": true,
+        "paquete_version": "0.1.0",
+        "db_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+        "modelo": {
+          "nombre": "intfloat/multilingual-e5-small",
+          "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+          "dimension": 384,
+          "normalizado": true,
+          "firma": "239de4605d71068aa8f0655d8806be24a88c65d9cdc1755e69da402bca8dc777",
+          "manifiesto_sha256": "0fa3396210bbda6dc638d4b7a7e2124cccfc3c70f5c2e7b1073376c4ca1298d2"
+        },
+        "archivos_sha256": {
+          "tecnologia/rag/tests/evaluation/core.py": "3f812d7d11081ab7b258c8047136a41732cfa53546eab393064b70f6c939536e",
+          "tecnologia/rag/tests/evaluation/__main__.py": "389690ffd683dcb8f6a0b23f7c6823d6ddeceb94b86816b03dc142aa7ef75665",
+          "tecnologia/rag/src/willakuy_rag/retrieval/__init__.py": "b95d3f3efc2b02d4472ce9ecbe57efd402dcdff706e1528bea6f5f119073fe37",
+          "tecnologia/rag/src/willakuy_rag/embeddings/__init__.py": "888ddb74769f69f5470366049aa2deb39a8f8f9f8d4ada32b81141a02cf32dda",
+          "tecnologia/rag/tests/fixtures/evaluacion.json": "09e5e06f54a4f892a344fef8080f9ced1d57be87ed0c997de9b5a4994dd1bc4c"
+        },
+        "entorno": "PostgreSQL 16.15/pgvector 0.6.0 nativos, cluster desechable propio en namespace de UID unico; E5 CPU real"
+      }
+    }
+  },
+  "compartidos": {
+    "base": {
+      "ids": [
+        "RAG-001",
+        "RAG-002",
+        "RAG-003",
+        "RAG-004",
+        "RAG-005",
+        "RAG-006",
+        "RAG-007",
+        "RAG-008",
+        "RAG-009",
+        "RAG-010",
+        "RAG-011",
+        "RAG-012",
+        "RAG-013",
+        "RAG-014",
+        "RAG-015",
+        "RAG-016",
+        "RAG-017",
+        "RAG-018"
+      ],
+      "metricas": {
+        "documento_hit_at_5": {
+          "numerador": 0,
+          "denominador": 0,
+          "valor": null
+        },
+        "pagina_hit_at_5": {
+          "numerador": 0,
+          "denominador": 0,
+          "valor": null
+        },
+        "evidencia_hit_at_5": {
+          "numerador": 0,
+          "denominador": 0,
+          "valor": null
+        },
+        "citas_validas": {
+          "numerador": 0,
+          "denominador": 0,
+          "valor": null
+        },
+        "casos_con_error_contrato": 0,
+        "errores_de_cita": {},
+        "sin_evidencia": {
+          "casos": 3,
+          "casos_con_distractores": 0,
+          "fragmentos_distractores": 0,
+          "umbral_abstencion": null
+        },
+        "corpus_vacio": {
+          "numerador": 18,
+          "denominador": 18,
+          "valor": 1.0
+        }
+      },
+      "casos_con_incidencias": 0
+    },
+    "nueva": {
+      "ids": [
+        "RAG-001",
+        "RAG-002",
+        "RAG-003",
+        "RAG-004",
+        "RAG-005",
+        "RAG-006",
+        "RAG-007",
+        "RAG-008",
+        "RAG-009",
+        "RAG-010",
+        "RAG-011",
+        "RAG-012",
+        "RAG-013",
+        "RAG-014",
+        "RAG-015",
+        "RAG-016",
+        "RAG-017",
+        "RAG-018"
+      ],
+      "metricas": {
+        "documento_hit_at_5": {
+          "numerador": 0,
+          "denominador": 0,
+          "valor": null
+        },
+        "pagina_hit_at_5": {
+          "numerador": 0,
+          "denominador": 0,
+          "valor": null
+        },
+        "evidencia_hit_at_5": {
+          "numerador": 0,
+          "denominador": 0,
+          "valor": null
+        },
+        "citas_validas": {
+          "numerador": 0,
+          "denominador": 0,
+          "valor": null
+        },
+        "casos_con_error_contrato": 0,
+        "errores_de_cita": {},
+        "sin_evidencia": {
+          "casos": 3,
+          "casos_con_distractores": 0,
+          "fragmentos_distractores": 0,
+          "umbral_abstencion": null
+        },
+        "corpus_vacio": {
+          "numerador": 18,
+          "denominador": 18,
+          "valor": 1.0
+        }
+      },
+      "casos_con_incidencias": 0
+    }
+  },
+  "anadidos": {
+    "ids": [
+      "RAG-019"
+    ],
+    "metricas": {
+      "documento_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "pagina_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "evidencia_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "citas_validas": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "casos_con_error_contrato": 0,
+      "errores_de_cita": {},
+      "sin_evidencia": {
+        "casos": 1,
+        "casos_con_distractores": 0,
+        "fragmentos_distractores": 0,
+        "umbral_abstencion": null
+      },
+      "corpus_vacio": {
+        "numerador": 1,
+        "denominador": 1,
+        "valor": 1.0
+      }
+    },
+    "casos_con_incidencias": 0
+  },
+  "retirados": {
+    "ids": [],
+    "metricas": {
+      "documento_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "pagina_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "evidencia_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "citas_validas": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "casos_con_error_contrato": 0,
+      "errores_de_cita": {},
+      "sin_evidencia": {
+        "casos": 0,
+        "casos_con_distractores": 0,
+        "fragmentos_distractores": 0,
+        "umbral_abstencion": null
+      },
+      "corpus_vacio": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      }
+    },
+    "casos_con_incidencias": 0
+  },
+  "limitacion": "Comparación de recuperación/citas; no demuestra mejora del motor, abstención generativa ni aceptación institucional."
+}

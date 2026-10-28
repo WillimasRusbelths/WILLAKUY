@@ -1,4 +1,4 @@
-# S1-01: evaluación de recuperación y citas
+# Evaluación de recuperación y citas — S1 y S2
 
 Responsable original: Elio. Rama histórica cerrada: `test/s1-evaluacion-rag`.
 La revisión técnica delegada y los resultados integrados están en el
@@ -7,9 +7,13 @@ Esta carpeta es infraestructura de pruebas; producción no debe importarla.
 
 ## Alcance y resultados disponibles
 
-Se implementan casos, evaluador independiente, CLI y reportes. La suite conserva
-los cuatro IDs originales y amplía a **18 casos**: 12 recuperables, 3 sin evidencia
-y 3 de texto adversarial. El PDF compartido es `../fixtures/convocatoria-sintetica.pdf`,
+S1 entregó casos, evaluador independiente, CLI y reportes con 18 casos.
+S2 conserva íntegros esos 18 IDs y anotaciones; añade únicamente `RAG-019`, correo
+de mesa de partes ausente tras revisar las tres páginas. La suite actual tiene
+**19 casos**: 12 recuperables, 4 sin evidencia y 3 de texto adversarial.
+`RAG-013` ya contenía la advertencia de no ejecución en `main`; se conserva y se
+añade una regresión que distingue esa advertencia de la frase adversarial sola.
+El PDF compartido es `../fixtures/convocatoria-sintetica.pdf`,
 no el antiguo DEDS adjunto: tres páginas, datos sintéticos, sin validación institucional.
 
 La carga comprueba SHA-256, texto extraído de las tres páginas y cada pasaje esperado
@@ -17,7 +21,7 @@ usando `pypdf`. Una evidencia inexistente, hash alterado, caso duplicado o suite
 impide evaluar. Se conservan las claves previas de `evaluacion.json`; se añaden
 versiones, evidencia literal y justificación para preguntas sin respuesta.
 
-Los reportes de `reports/` son **DOBLES DE PRUEBA** y se conservan como ejemplos
+Los reportes históricos de `reports/` son **DOBLES DE PRUEBA** de 18 casos y se conservan como ejemplos
 del evaluador. Los reportes con E5/PostgreSQL reales están en
 [`docs/00-gestion/evidencia-s1/`](../../../../docs/00-gestion/evidencia-s1/):
 15/15 aciertos con evidencia, 54/54 citas válidas y 18/18 consultas vacías en el
@@ -43,15 +47,15 @@ lockfile. Para la prueba completa con DB y modelo reales, seguir la
 Ejecutar desde la raíz; cada comando crea JSON completo y Markdown resumido.
 
 ```bash
-python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:referencia --modo doble --salida tecnologia/rag/tests/evaluation/reports/doble-referencia.json
-python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:vacio --modo doble --corpus-estado vacio --salida tecnologia/rag/tests/evaluation/reports/doble-vacio.json
-python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:fallos --modo doble --salida tecnologia/rag/tests/evaluation/reports/doble-fallos.json
+python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:referencia --modo doble --salida .artifacts/s2/evaluacion/doble-referencia.json
+python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:vacio --modo doble --corpus-estado vacio --salida .artifacts/s2/evaluacion/doble-vacio.json
+python -m tecnologia.rag.tests.evaluation --proveedor tecnologia.rag.tests.evaluation.doubles:fallos --modo doble --salida .artifacts/s2/evaluacion/doble-fallos.json
 ```
 
 | Ejecución | Resultado esperado | Código de salida |
 |---|---|---|
-| Referencia oracular | 15/15 documento, página y evidencia; 18/18 citas; 3 distractores sin evidencia | 0 |
-| Corpus vacío | 18/18 consultas vacías; recuperación y citas N/A | 0 |
+| Referencia oracular | 15/15 documento, página y evidencia; 19/19 citas; 4 distractores sin evidencia | 0 |
+| Corpus vacío | 19/19 consultas vacías; recuperación y citas N/A | 0 |
 | Fallos sembrados | 16 casos con incidencias; versión, página, URL y título inválidos detectados | 1 |
 
 El tercer comando **debe fallar**: comprueba sensibilidad del evaluador. No añadir
@@ -122,7 +126,7 @@ python -m tecnologia.rag.tests.evaluation --proveedor "$RAG_EVAL_FACTORY" --modo
 ```
 
 6. Apuntar la factoría a **otro corpus de pruebas vacío** (sin borrar el cargado),
-   registrar ese estado en sus metadatos y repetir los mismos 18 casos:
+   registrar ese estado en sus metadatos y repetir los mismos 19 casos:
 
 ```bash
 python -m tecnologia.rag.tests.evaluation --proveedor "$RAG_EVAL_FACTORY" --modo real --corpus-estado vacio --metadata /tmp/metadata-rag-vacio.json --salida /tmp/willakuy-rag-vacio.json
@@ -159,3 +163,83 @@ meta estadística de aceptación institucional. Tres páginas y un solo document
 favorecen hit@5; antes del piloto ampliar corpus, distractores y preguntas revisadas.
 Quedan fuera: generación, respaldo de afirmaciones, abstención generativa, costo,
 privacidad completa, rendimiento bajo carga y validación con usuarios.
+
+## S2: línea base y comparación incremental de Elio
+
+Ejecución del 2026-10-28 sobre fuentes de `main` en
+`612dddb35487fdb899c47f39bbef81e33e32121d`, con H1/H2 ya integrados.
+La línea base se capturó antes de modificar casos/evaluador en este clon.
+Se ejecutó nuevamente sobre las mismas dos DB propias: una con el único PDF
+sintético y otra migrada sin documentos. No se cambió el motor, corpus ni modelo.
+Esta comparación mide la ampliación del dataset; no reconstruye retrospectivamente
+el motor anterior a H1/H2 ni demuestra una mejora causada por la estabilización.
+
+Evidencia nueva, separada de S1:
+
+- [Base real cargada](../../../../.artifacts/s2/evaluacion/base-real-cargado.md)
+  y [vacía](../../../../.artifacts/s2/evaluacion/base-real-vacio.md): 18 casos.
+- [Nueva real cargada](../../../../.artifacts/s2/evaluacion/nueva-real-cargado.md)
+  y [vacía](../../../../.artifacts/s2/evaluacion/nueva-real-vacio.md): 19 casos.
+- [Comparación cargada](../../../../.artifacts/s2/evaluacion/comparacion-real-cargado.md)
+  y [vacía](../../../../.artifacts/s2/evaluacion/comparacion-real-vacio.md), con JSON
+  de igual nombre y métricas por IDs compartidos, añadidos y retirados.
+- [Registro de ejecución](../../../../.artifacts/s2/evaluacion/README.md): comandos,
+  hashes, inventario y particularidades del entorno aislado utilizado.
+- [Análisis y requisitos EL3](../../../../docs/01-analisis-de-sistema/02-estabilizacion-documental.md).
+
+| Grupo real | Evidencia hit@5 | Citas válidas | Vacío correcto |
+|---|---|---|---|
+| Base, 18 IDs | 15/15 | 54/54 | 18/18 en DB vacía |
+| Nueva, mismos 18 IDs | 15/15 | 54/54 | 18/18 en DB vacía |
+| Añadido RAG-019 | N/A (0 casos con evidencia) | 3/3 | 1/1 en DB vacía |
+| Nueva completa, 19 IDs | 15/15 | 57/57 | 19/19 en DB vacía |
+
+Los cuatro negativos de la nueva ejecución cargada devolvieron 12 distractores
+en total. El correo sigue ausente: una cita válida de esos distractores no lo
+responde. `umbral_abstencion` permanece `null`.
+
+Para repetir EL2 en un entorno estándar, seguir la guía de arranque y crear dos
+bases temporales propias con `tecnologia.infra.testing.temporary_databases`.
+Migrar ambas mediante `python -m alembic -c tecnologia/backend/alembic.ini upgrade head`
+con su `DATABASE_URL`; ingerir el PDF solo en la cargada. Descargar/verificar E5
+explícitamente con `willakuy-rag descargar-modelo` antes de evaluar. Mantener ambas
+DB durante base/nueva; no borrar ni reingerir entre ejecuciones.
+Los metadatos deben registrar commit, cambios locales, hashes de fuentes, versión
+DB/pgvector, revisión E5, dimensión, normalización y firma/manifiesto verificados.
+En el entorno utilizado se registró la base remota y hashes del árbol modificado;
+no se atribuye a esos cambios un commit remoto todavía inexistente al medir.
+
+Antes de cambiar archivos, guardar el dataset y ejecutar la CLI existente con
+`--modo real`, los metadatos reales y rutas nuevas `base-real-cargado.json` y
+`base-real-vacio.json`. Tras el cambio, repetir los comandos variando solo
+`--salida` a `nueva-real-cargado.json` / `nueva-real-vacio.json` y el archivo de
+metadatos de la nueva ejecución. Verificar que las fuentes del motor y los hashes
+de modelo/PDF permanecen iguales. Los comandos exactos ejecutados están en
+`base-comandos-reales.json` y `nueva-comandos-reales.json` de la evidencia.
+
+Comparar ambos pares con la extensión aditiva de `core.py`:
+
+```bash
+uv run --no-sync python - <<'PY'
+import json
+from pathlib import Path
+from tecnologia.rag.tests.evaluation.core import comparar_reportes, markdown_comparacion
+
+root = Path('.artifacts/s2/evaluacion')
+for estado in ('cargado', 'vacio'):
+    base = json.loads((root / f'base-real-{estado}.json').read_text())
+    nueva = json.loads((root / f'nueva-real-{estado}.json').read_text())
+    comparacion = comparar_reportes(base, nueva)
+    destino = root / f'comparacion-real-{estado}.json'
+    destino.write_text(json.dumps(comparacion, ensure_ascii=False, indent=2) + '\n')
+    destino.with_suffix('.md').write_text(markdown_comparacion(comparacion))
+PY
+```
+
+El comparador recalcula denominadores a partir de los casos, comprueba igualdad de
+modelo/corpus/estado y definición de cada ID compartido, y rechaza mezcla de modo
+real/doble. No usa la diferencia de 54 a 57 citas como mejora. Los reportes
+individuales conservan `schema_version=1.0`; se añaden justificación de ausencia
+y páginas revisadas a cada caso sin eliminar campos. Las anotaciones negativas
+deben declarar la revisión de todas las páginas. El título S1 del renderizador
+histórico no modifica el dataset S2 ni el modo registrado en sus metadatos.
