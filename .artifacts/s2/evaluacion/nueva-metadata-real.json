@@ -1,0 +1,24 @@
+{
+  "corpus_version": "s1-sintetico-3pag-v1",
+  "codigo_revision": "612dddb35487fdb899c47f39bbef81e33e32121d",
+  "revision_significado": "main remoto de partida; fuentes verificadas por blob SHA",
+  "working_tree_dirty": true,
+  "paquete_version": "0.1.0",
+  "db_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+  "modelo": {
+    "nombre": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "dimension": 384,
+    "normalizado": true,
+    "firma": "239de4605d71068aa8f0655d8806be24a88c65d9cdc1755e69da402bca8dc777",
+    "manifiesto_sha256": "0fa3396210bbda6dc638d4b7a7e2124cccfc3c70f5c2e7b1073376c4ca1298d2"
+  },
+  "archivos_sha256": {
+    "tecnologia/rag/tests/evaluation/core.py": "3f812d7d11081ab7b258c8047136a41732cfa53546eab393064b70f6c939536e",
+    "tecnologia/rag/tests/evaluation/__main__.py": "389690ffd683dcb8f6a0b23f7c6823d6ddeceb94b86816b03dc142aa7ef75665",
+    "tecnologia/rag/src/willakuy_rag/retrieval/__init__.py": "b95d3f3efc2b02d4472ce9ecbe57efd402dcdff706e1528bea6f5f119073fe37",
+    "tecnologia/rag/src/willakuy_rag/embeddings/__init__.py": "888ddb74769f69f5470366049aa2deb39a8f8f9f8d4ada32b81141a02cf32dda",
+    "tecnologia/rag/tests/fixtures/evaluacion.json": "09e5e06f54a4f892a344fef8080f9ced1d57be87ed0c997de9b5a4994dd1bc4c"
+  },
+  "entorno": "PostgreSQL 16.15/pgvector 0.6.0 nativos, cluster desechable propio en namespace de UID unico; E5 CPU real"
+}

@@ -76,6 +76,14 @@ def cargar_datos(casos_path=FIXTURES / "evaluacion.json", *, verificar_pdf=True)
                 raise ValueError(
                     "Caso sin evidencia debe justificar ausencia sin inventar respuesta"
                 )
+            revisadas = caso.get("paginas_revisadas", [])
+            if (
+                not isinstance(revisadas, list)
+                or any(type(p) is not int for p in revisadas)
+                or len(revisadas) != len(paginas)
+                or set(revisadas) != set(paginas)
+            ):
+                raise ValueError("La ausencia requiere revisar todas las páginas del corpus")
         else:
             if not esperadas or {e["pagina"] for e in evidencias} != set(esperadas):
                 raise ValueError("Cada página esperada requiere evidencia")
@@ -202,6 +210,8 @@ async def evaluar(proveedor: Proveedor, suite, doc, *, corpus_estado="cargado", 
                 "consulta": caso["consulta"],
                 "paginas_esperadas": caso["paginas_esperadas"],
                 "evidencias_esperadas": caso["evidencias_esperadas"],
+                "justificacion_sin_evidencia": caso.get("justificacion_sin_evidencia"),
+                "paginas_revisadas": caso.get("paginas_revisadas", []),
                 "cantidad_resultados": len(items),
                 "latencia_ms": round(duracion, 3),
                 "errores_contrato": errores,
@@ -222,6 +232,11 @@ async def evaluar(proveedor: Proveedor, suite, doc, *, corpus_estado="cargado", 
                 ),
             }
         )
+    return resumir_casos(resultados, corpus_estado=corpus_estado)
+
+
+def resumir_casos(resultados, *, corpus_estado):
+    """Mismos denominadores para la suite completa o un subconjunto por IDs."""
     con_evidencia = [r for r in resultados if r["acierto_pagina_top5"] is not None]
     citas = [c for r in resultados for c in r["citas"]]
     sin_evidencia = [r for r in resultados if r["tipo"] == "sin_evidencia"]
@@ -264,3 +279,115 @@ async def evaluar(proveedor: Proveedor, suite, doc, *, corpus_estado="cargado", 
         "metricas": metricas,
         "casos_con_incidencias": fallos,
     }
+
+
+def comparar_reportes(base, nueva):
+    """Compara evidencia compatible; separa IDs compartidos, añadidos y retirados.
+
+    Acepta reportes schema 1.0 anteriores a S2. No convierte una comparación de
+    dobles en integración real ni atribuye diferencias del dataset al motor.
+    """
+    for key in ("modo", "corpus_estado", "top_k"):
+        if base[key] != nueva[key]:
+            raise ValueError("Reportes incompatibles: " + key)
+    if base["modo"] not in {"real", "doble"} or base["top_k"] != 5:
+        raise ValueError("Modo o top-k no admitido")
+    for key in ("documento_sha256", "version", "sintetico"):
+        if base["corpus"][key] != nueva["corpus"][key]:
+            raise ValueError("No se puede comparar otro corpus: " + key)
+    if base["metadata_proveedor"]["modelo"] != nueva["metadata_proveedor"]["modelo"]:
+        raise ValueError("No se puede comparar otro modelo o manifiesto")
+    if base["modo"] == "real":
+        modelo = base["metadata_proveedor"]["modelo"]
+        if not isinstance(modelo, dict) or not all(
+            key in modelo for key in ("nombre", "revision", "dimension", "normalizado")
+        ):
+            raise ValueError("La comparación real requiere identidad del modelo")
+
+    def indexar(reporte):
+        casos = {c["id"]: c for c in reporte["casos"]}
+        if len(casos) != len(reporte["casos"]) or not casos:
+            raise ValueError("Reporte sin casos o con IDs duplicados")
+        return casos
+
+    anteriores, actuales = indexar(base), indexar(nueva)
+    compartidos = sorted(anteriores.keys() & actuales.keys())
+    if not compartidos:
+        raise ValueError("No hay IDs compartidos para comparar")
+    for case_id in compartidos:
+        for key in ("consulta", "tipo", "paginas_esperadas", "evidencias_esperadas"):
+            if anteriores[case_id][key] != actuales[case_id][key]:
+                raise ValueError("Cambió la definición del caso compartido: " + case_id)
+
+    def grupo(reporte, ids):
+        resumen = resumir_casos(
+            [c for c in reporte["casos"] if c["id"] in ids],
+            corpus_estado=reporte["corpus_estado"],
+        )
+        return {
+            "ids": sorted(ids),
+            "metricas": resumen["metricas"],
+            "casos_con_incidencias": resumen["casos_con_incidencias"],
+        }
+
+    return {
+        "schema_version": "1.0",
+        "modo": base["modo"],
+        "corpus_estado": base["corpus_estado"],
+        "corpus": base["corpus"],
+        "modelo": base["metadata_proveedor"]["modelo"],
+        "ejecuciones": {
+            nombre: {
+                "dataset": r["dataset"],
+                "fecha_utc": r["fecha_utc"],
+                "metadata_proveedor": r["metadata_proveedor"],
+            }
+            for nombre, r in (("base", base), ("nueva", nueva))
+        },
+        "compartidos": {"base": grupo(base, compartidos), "nueva": grupo(nueva, compartidos)},
+        "anadidos": grupo(nueva, actuales.keys() - anteriores.keys()),
+        "retirados": grupo(base, anteriores.keys() - actuales.keys()),
+        "limitacion": "Comparación de recuperación/citas; no demuestra mejora del motor, "
+        "abstención generativa ni aceptación institucional.",
+    }
+
+
+def markdown_comparacion(reporte):
+    """Resumen legible; el JSON conserva identidades y todos los denominadores."""
+    from .__main__ import porcentaje
+
+    grupos = [
+        ("Compartidos / base", reporte["compartidos"]["base"]),
+        ("Compartidos / nueva", reporte["compartidos"]["nueva"]),
+        ("Añadidos / nueva", reporte["anadidos"]),
+        ("Retirados / base", reporte["retirados"]),
+    ]
+    rows = [
+        "# Comparación incremental S2",
+        "",
+        f"Modo: **{reporte['modo'].upper()}**; corpus: `{reporte['corpus_estado']}`.",
+        "",
+    ]
+    for nombre, ejecucion in reporte["ejecuciones"].items():
+        rows.append(f"Dataset {nombre}: `{ejecucion['dataset']['sha256']}`")
+    rows += [
+        "",
+        "| Grupo | Casos | Evidencia hit@5 | Citas válidas | Vacío correcto | Errores |",
+        "|---|---|---|---|---|---|",
+    ]
+    for nombre, grupo in grupos:
+        m = grupo["metricas"]
+        rows.append(
+            f"| {nombre} | {len(grupo['ids'])} | "
+            f"{porcentaje(m['evidencia_hit_at_5'])} | {porcentaje(m['citas_validas'])} | "
+            f"{porcentaje(m['corpus_vacio'])} | {grupo['casos_con_incidencias']} |"
+        )
+    rows += [
+        "",
+        "IDs añadidos: " + (", ".join(reporte["anadidos"]["ids"]) or "ninguno"),
+        "",
+        "Los negativos registran distractores sin umbral. N/A no significa 100 %.",
+        reporte["limitacion"],
+        "",
+    ]
+    return "\n".join(rows)

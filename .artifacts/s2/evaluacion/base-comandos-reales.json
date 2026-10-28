@@ -1,0 +1,34 @@
+[
+  {
+    "comando": "python -m alembic -c tecnologia/backend/alembic.ini upgrade head",
+    "estado_corpus": "cargado",
+    "salida": 0
+  },
+  {
+    "comprobacion": "version vector / documentos",
+    "estado_corpus": "cargado",
+    "pgvector": "0.6.0",
+    "documentos": 1
+  },
+  {
+    "comando": "python -m tecnologia.rag.tests.evaluation --proveedor willakuy_rag.retrieval:crear_retriever --modo real --corpus-estado cargado --metadata .artifacts/s2/evaluacion/base-metadata-real.json --salida .artifacts/s2/evaluacion/base-real-cargado.json",
+    "salida": 0,
+    "stdout": "REAL: 18 casos; 0 con incidencias. /workspace/scratch/0faa666a25bb/WILLAKUY/.artifacts/s2/evaluacion/base-real-cargado.json"
+  },
+  {
+    "comando": "python -m alembic -c tecnologia/backend/alembic.ini upgrade head",
+    "estado_corpus": "vacio",
+    "salida": 0
+  },
+  {
+    "comprobacion": "version vector / documentos",
+    "estado_corpus": "vacio",
+    "pgvector": "0.6.0",
+    "documentos": 0
+  },
+  {
+    "comando": "python -m tecnologia.rag.tests.evaluation --proveedor willakuy_rag.retrieval:crear_retriever --modo real --corpus-estado vacio --metadata .artifacts/s2/evaluacion/base-metadata-real.json --salida .artifacts/s2/evaluacion/base-real-vacio.json",
+    "salida": 0,
+    "stdout": "REAL: 18 casos; 0 con incidencias. /workspace/scratch/0faa666a25bb/WILLAKUY/.artifacts/s2/evaluacion/base-real-vacio.json"
+  }
+]
