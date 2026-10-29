@@ -1,6 +1,10 @@
 # Sprint 2 — estabilización de la consulta documental
 
-**Estado: planificación propuesta; no implementada ni aprobada como entrega.**
+**Estado: integración final en curso, autorizada por Williams.**
+H1/H2, backend y evaluación ya están en main. Se completan Flutter, documentación
+y aceptación final. Evidencia: [ejecución S2](ejecucion-s2.md). El plan original
+se conserva debajo como referencia de alcance y estimaciones; sus frases de
+«no implementado» describen la planificación del 21 de octubre, no el estado actual.
 Una semana, sin fechas de inicio/fin ni disponibilidad confirmadas. Este documento
 registra la solicitud del usuario; no atribuye aprobación humana del plan,
 dedicación trabajada ni autorización institucional.
