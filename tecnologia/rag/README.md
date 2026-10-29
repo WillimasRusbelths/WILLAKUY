@@ -17,7 +17,7 @@ Documentos relacionados (se enlazan, no se repiten aquí):
 [contrato interno RAG](../../docs/api/rag-interface.md) ·
 [contrato HTTP](../../docs/api/openapi.yaml) ·
 [evaluación de recuperación](tests/evaluation/README.md) ·
-[diseño de S2](../../openspec/changes/sprint-02-estabilidad-consulta-documental/design.md) ·
+[diseño de S2](../../openspec/changes/archive/2026-10-28-sprint-02-estabilidad-consulta-documental/design.md) ·
 [evidencia histórica de S1](../../docs/00-gestion/entrega-henry-s1.md)
 
 ## 1. Estado de este documento
@@ -353,3 +353,5 @@ documenta en [su README](tests/evaluation/README.md).
 - Un único corpus por consulta; sin caché del modelo entre procesos.
 - La aceptación usa un corpus sintético de tres páginas. Su éxito no acredita calidad
   general, corpus institucional autorizado ni un despliegue de producción.
+
+Estado de la integración: [S2 cerrado técnicamente](../../docs/00-gestion/cierre-s2.md), con evidencia y límites documentados.

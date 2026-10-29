@@ -42,8 +42,10 @@ context: |
   consulta-sql-asistente queda consolidada; su cambio se archivó el 2026-10-21.
   Contrato y evidencia en docs/api/asistente-sql-interface.md y
   docs/00-gestion/evidencia-herramienta-sql-juan.md. No incluye conexión al grafo.
-  S2 se propone en docs/00-gestion/sprint-02.md para estabilizar arranque documental,
-  interacción y evaluación; sus artefactos no acreditan implementación ni aprobación.
+  S2 quedó cerrado técnicamente por delegación de Williams a Codex: preparación y
+  disponibilidad documental, guardas Flutter, evaluación e integración reales verificadas.
+  Acta/evidencia en docs/00-gestion/cierre-s2.md; 17/17 tareas y tres deltas archivados.
+  La nueva planificación de S3 debe crear otro cambio sin reabrir S1 ni S2.
   Diagramas nuevos: imagen PNG/SVG en docs/img y fuente en docs/img/editables,
   mismo nombre base sin espacios, responsable único y enlaces relativos comprobados.
   La generación, corpus institucional y despliegue del piloto requieren cambios nuevos;

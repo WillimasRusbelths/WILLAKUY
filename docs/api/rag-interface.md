@@ -67,13 +67,17 @@ No cambia `Fragmento`, consulta/límite, rutas SQL, CORS ni configuración SQL i
 Flutter conserva su timeout de 15 s y no necesita polling nuevo: operación espera
 disponibilidad antes de la primera búsqueda del proceso.
 
-Estado al 2026-10-27: backend construido sobre D1/D3 y probado en snapshot temporal
+Registro de validación histórica al 2026-10-27: backend construido sobre D1/D3 y probado en snapshot temporal
 con H1 (`d78ff91`, PR #15) y H2 (`752a70c`, PR #16). La suite completa aprobó
 264 pruebas y 45 subcasos con PostgreSQL 16/pgvector y E5 reales. H1/H2 ya se
 fusionaron con autorización en `main` (`6eef414` y `b7d72e7`) y se incorporaron
 a esta rama; la CI del PR #18 se repite sobre esa combinación. Un proveedor
 S1 sin el ciclo completo responde 503 seguro; no se añade un adaptador ficticio.
 Evidencia y alcance: `docs/00-gestion/entrega-juan-s2.md`.
+
+Estado vigente: H1/H2 y backend integrados por #15/#16/#18. La aceptación de
+#21 comprobó frío, reinicio, continuidad SQL con manifiesto inválido y recuperación
+de DB sin recarga. [Cierre y evidencia S2](../00-gestion/cierre-s2.md).
 
 ## Persistencia y propiedad
 

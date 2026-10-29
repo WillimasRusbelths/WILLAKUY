@@ -1,0 +1,21 @@
+{
+  "pid": 7190,
+  "estado": "listo",
+  "cargas_e5": 1,
+  "busquedas": 4,
+  "modelo": {
+    "model_id": "intfloat/multilingual-e5-small",
+    "dimension": 384,
+    "normalize": true,
+    "query_prefix": "query: ",
+    "passage_prefix": "passage: ",
+    "pooling": "mean",
+    "max_seq_length": 512,
+    "license": "mit",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+  },
+  "firma_modelo": "239de4605d71068aa8f0655d8806be24a88c65d9cdc1755e69da402bca8dc777",
+  "tiempo_preparacion_ms": 6108.33,
+  "latencia_ultima_busqueda_ms": 52.94,
+  "latencia_primera_busqueda_ms": 126.65
+}

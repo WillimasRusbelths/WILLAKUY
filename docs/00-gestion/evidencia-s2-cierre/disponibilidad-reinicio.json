@@ -1,0 +1,7 @@
+{
+  "pid": 7487,
+  "limite_segundos": 120,
+  "intentos": 24,
+  "resultado": "disponible",
+  "espera_disponibilidad_ms": 6360.52
+}

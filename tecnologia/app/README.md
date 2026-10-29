@@ -128,3 +128,5 @@ borrador diferente y primera búsqueda de un proceso nuevo con E5/PostgreSQL rea
 El bloqueo local del 24 de octubre anterior pertenece a esa ejecución histórica.
 La evidencia posterior se registra en [ejecución S2](../../docs/00-gestion/ejecucion-s2.md);
 las pruebas locales con dobles y la aceptación integrada tienen alcances diferentes.
+
+Estado de la integración: [S2 cerrado técnicamente](../../docs/00-gestion/cierre-s2.md), con evidencia y límites documentados.

@@ -106,6 +106,9 @@ búsqueda. La copia alterada conserva pesos y cambia un checksum en su manifiest
 no altera los artefactos válidos. Los pesos temporales no se publican como evidencia.
 
 Comandos: los de [la guía vigente](arranque-s1.md). El límite operativo es 120 s,
-configurable; Flutter conserva 15 s. Resultados finales, commit y CI se incorporan
-al acta de cierre una vez ejecutados. Hasta entonces esta sección describe las
-comprobaciones implementadas, no acredita su aprobación.
+configurable; Flutter conserva 15 s. Resultados aprobados: [CI 40793128304](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40793128304),
+285 pruebas Python + 55 subcasos, 32 Flutter y aceptación completa en modo real.
+Las 18 comprobaciones, PID, tiempos separados, hashes y migración Alembic están en
+[el acta de cierre](cierre-s2.md) y [resultado JSON](evidencia-s2-cierre/resultado.json).
+La recuperación local de I1 se conserva como evidencia histórica; la aceptación
+final demuestra la operación integrada en CI, no cambios en otra computadora.

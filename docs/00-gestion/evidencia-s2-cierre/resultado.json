@@ -1,0 +1,198 @@
+{
+  "modo": "real",
+  "codigo_revision": "71d045e76722a3513c02e856373164c6a6e9d543",
+  "working_tree_dirty": false,
+  "csv": {
+    "simulacion": false,
+    "aceptadas": 4,
+    "existentes": 0,
+    "rechazadas": 1,
+    "filas": [
+      {
+        "fila": 2,
+        "resultado": "aceptada",
+        "id": "demo-001"
+      },
+      {
+        "fila": 3,
+        "resultado": "aceptada",
+        "id": "demo-002"
+      },
+      {
+        "fila": 4,
+        "resultado": "aceptada",
+        "id": "demo-vencida"
+      },
+      {
+        "fila": 5,
+        "resultado": "aceptada",
+        "id": "demo-privada"
+      },
+      {
+        "fila": 6,
+        "resultado": "rechazada",
+        "motivo": "Campos invalidos: fuente_url"
+      }
+    ]
+  },
+  "checks": [
+    "evaluador_real_cargado",
+    "evaluador_real_vacio",
+    "pdf_invalido_rechazado",
+    "salud_sql_200",
+    "filtro_plaza",
+    "privada_404",
+    "filtro_vacio",
+    "consulta_invalida_422",
+    "sql_operativo_durante_preparacion_real",
+    "db_caida_503_y_recuperacion_200",
+    "disponibilidad_documental_inicial_200",
+    "doble_envio_flutter_una_solicitud",
+    "db_documental_caida_recuperada_sin_recarga",
+    "modelo_ausente_sql_operativo",
+    "modelo_alterado_sql_operativo",
+    "disponibilidad_documental_reinicio_200",
+    "recuperacion_modelo_reinicio_primera_busqueda_flutter",
+    "browser_caida_y_reintento"
+  ],
+  "timeout_cliente_segundos": 15,
+  "dataset_sha256": "09e5e06f54a4f892a344fef8080f9ced1d57be87ed0c997de9b5a4994dd1bc4c",
+  "ingesta_pdf": {
+    "documento_id": "doc-demo-001",
+    "version": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+    "paginas": 3,
+    "estado": "indexado",
+    "fragmentos": 3
+  },
+  "pgvector_version": "0.8.1",
+  "alembic_revision": "0002_corpus_rag",
+  "disponibilidad_documental": [
+    {
+      "pid": 7190,
+      "limite_segundos": 120,
+      "intentos": 22,
+      "resultado": "disponible",
+      "espera_disponibilidad_ms": 5304.31
+    },
+    {
+      "pid": 7487,
+      "limite_segundos": 120,
+      "intentos": 24,
+      "resultado": "disponible",
+      "espera_disponibilidad_ms": 6360.52
+    }
+  ],
+  "browser_http": [
+    {
+      "path": "/api/v1/plazas?pagina=1",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/catalogos",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/plazas/demo-001",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/plazas?pagina=1&ugel=UGEL-DEMO-A",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/catalogos",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/documentos/buscar?q=Qu%C3%A9+formulario+se+requiere+para+postular%3F&limite=5",
+      "status": 200
+    }
+  ],
+  "primera_busqueda_frio": {
+    "pid": 7190,
+    "estado": "listo",
+    "cargas_e5": 1,
+    "busquedas": 1,
+    "modelo": {
+      "model_id": "intfloat/multilingual-e5-small",
+      "dimension": 384,
+      "normalize": true,
+      "query_prefix": "query: ",
+      "passage_prefix": "passage: ",
+      "pooling": "mean",
+      "max_seq_length": 512,
+      "license": "mit",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+    },
+    "firma_modelo": "239de4605d71068aa8f0655d8806be24a88c65d9cdc1755e69da402bca8dc777",
+    "tiempo_preparacion_ms": 6108.33,
+    "latencia_ultima_busqueda_ms": 126.65,
+    "latencia_primera_busqueda_ms": 126.65
+  },
+  "doble_envio": {
+    "solicitudes": 1,
+    "demora_controlada_ms": 750,
+    "resultado": "aprobado"
+  },
+  "db_recuperada_modelo_residente": {
+    "pid": 7190,
+    "estado": "listo",
+    "cargas_e5": 1,
+    "busquedas": 4,
+    "modelo": {
+      "model_id": "intfloat/multilingual-e5-small",
+      "dimension": 384,
+      "normalize": true,
+      "query_prefix": "query: ",
+      "passage_prefix": "passage: ",
+      "pooling": "mean",
+      "max_seq_length": 512,
+      "license": "mit",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+    },
+    "firma_modelo": "239de4605d71068aa8f0655d8806be24a88c65d9cdc1755e69da402bca8dc777",
+    "tiempo_preparacion_ms": 6108.33,
+    "latencia_ultima_busqueda_ms": 52.94,
+    "latencia_primera_busqueda_ms": 126.65
+  },
+  "fallos_modelo": [
+    {
+      "escenario": "ausente",
+      "pid": 7431,
+      "estado": "fallido",
+      "cargas_e5": 0,
+      "busquedas": 0,
+      "tiempo_preparacion_ms": 133.71
+    },
+    {
+      "escenario": "alterado",
+      "pid": 7461,
+      "estado": "fallido",
+      "cargas_e5": 0,
+      "busquedas": 0,
+      "tiempo_preparacion_ms": 82.08
+    }
+  ],
+  "primera_busqueda_reinicio": {
+    "pid": 7487,
+    "estado": "listo",
+    "cargas_e5": 1,
+    "busquedas": 1,
+    "modelo": {
+      "model_id": "intfloat/multilingual-e5-small",
+      "dimension": 384,
+      "normalize": true,
+      "query_prefix": "query: ",
+      "passage_prefix": "passage: ",
+      "pooling": "mean",
+      "max_seq_length": 512,
+      "license": "mit",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+    },
+    "firma_modelo": "239de4605d71068aa8f0655d8806be24a88c65d9cdc1755e69da402bca8dc777",
+    "tiempo_preparacion_ms": 6488.67,
+    "latencia_ultima_busqueda_ms": 138.54,
+    "latencia_primera_busqueda_ms": 138.54
+  },
+  "db_version": "16.12 (Debian 16.12-1.pgdg12+1)"
+}

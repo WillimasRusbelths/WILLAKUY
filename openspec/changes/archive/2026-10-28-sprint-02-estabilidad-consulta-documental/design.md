@@ -138,7 +138,7 @@ consume recursos y no satisface prevención de duplicados.
 ### D5. Operación y aceptación sin calentar previamente el proceso probado
 
 Cada integrante puede preparar y usar su propio PostgreSQL 16/pgvector aislado
-siguiendo la [guía vigente](../../../docs/00-gestion/arranque-s1.md), con su proyecto,
+siguiendo la [guía vigente](../../../../docs/00-gestion/arranque-s1.md), con su proyecto,
 puerto y configuración local, sin compartir secretos ni tocar datos ajenos. H2 y
 EL2 requieren DB/modelo reales disponibles y verificables; no dependen de que
 Jhonathan repare PostgreSQL en otra computadora. J3 puede comprobar regresión

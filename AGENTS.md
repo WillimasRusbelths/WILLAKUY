@@ -12,6 +12,9 @@ usuario prevalecen sobre estos documentos.
 - `tecnologia/rag/` contiene el módulo RAG; se integra con el backend de
   `tecnologia/backend/`. Flutter vive en `tecnologia/app/` y el entorno reproducible en
   `tecnologia/infra/`. S1 está implementado y probado con API/DB/modelo reales.
+- S2 está cerrado: preparación/disponibilidad E5, guardas Flutter y aceptación
+  fría/reinicio/fallos verificadas. Evidencia en `docs/00-gestion/cierre-s2.md`.
+  Planificar S3 como un cambio nuevo; no reabrir checklists archivados.
 - El primer sprint entrega recuperación documental con páginas y una consulta de
   plazas. La generación de respuestas RAG se incorpora y evalúa después.
 - No copiar el alcance ni los roles de `feat/bootstrap-willakuy`: contradicen la

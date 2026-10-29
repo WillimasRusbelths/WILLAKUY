@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.0",
+  "modo": "real",
+  "corpus_estado": "cargado",
+  "corpus": {
+    "version": "s1-sintetico-3pag-v1",
+    "documento_sha256": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+    "sintetico": true,
+    "paginas_verificadas_con_pdf": 3
+  },
+  "modelo": {
+    "nombre": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "dimension": 384,
+    "normalizado": true
+  },
+  "ejecuciones": {
+    "base": {
+      "dataset": {
+        "version": "s1-evaluacion-v1",
+        "sha256": "c126b3c91ef81e347ffd623b4a687cd24118513961695f3d034c8a9f8b811e86"
+      },
+      "fecha_utc": "2026-10-25T01:26:46.468775+00:00",
+      "metadata_proveedor": {
+        "corpus_version": "s1-sintetico-3pag-v1",
+        "codigo_revision": "81586b683d0755fe7c9d661d543d24f6697a442d",
+        "paquete_version": "0.1.0",
+        "db_version": "16.12 (Debian 16.12-1.pgdg12+1)",
+        "pgvector_version": "0.8.1",
+        "manifest_sha256": "0fa3396210bbda6dc638d4b7a7e2124cccfc3c70f5c2e7b1073376c4ca1298d2",
+        "firma_embeddings": "239de4605d71068aa8f0655d8806be24a88c65d9cdc1755e69da402bca8dc777",
+        "fragmentacion": {
+          "tokens": 256,
+          "overlap": 32
+        },
+        "modelo": {
+          "nombre": "intfloat/multilingual-e5-small",
+          "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+          "dimension": 384,
+          "normalizado": true
+        },
+        "alcance_comparacion": "Cambio de dataset sobre el mismo código; contraste H2 pendiente"
+      }
+    },
+    "nueva": {
+      "dataset": {
+        "version": "s2-evaluacion-v1",
+        "sha256": "09e5e06f54a4f892a344fef8080f9ced1d57be87ed0c997de9b5a4994dd1bc4c"
+      },
+      "fecha_utc": "2026-10-29T00:21:55.804890+00:00",
+      "metadata_proveedor": {
+        "corpus_version": "s1-sintetico-3pag-v1",
+        "codigo_revision": "71d045e76722a3513c02e856373164c6a6e9d543",
+        "working_tree_dirty": false,
+        "paquete_version": "0.1.0",
+        "db_version": "16.12 (Debian 16.12-1.pgdg12+1)",
+        "modelo": {
+          "nombre": "intfloat/multilingual-e5-small",
+          "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+          "dimension": 384,
+          "normalizado": true
+        }
+      }
+    }
+  },
+  "compartidos": {
+    "base": {
+      "ids": [
+        "RAG-001",
+        "RAG-002",
+        "RAG-003",
+        "RAG-004",
+        "RAG-005",
+        "RAG-006",
+        "RAG-007",
+        "RAG-008",
+        "RAG-009",
+        "RAG-010",
+        "RAG-011",
+        "RAG-012",
+        "RAG-013",
+        "RAG-014",
+        "RAG-015",
+        "RAG-016",
+        "RAG-017",
+        "RAG-018"
+      ],
+      "metricas": {
+        "documento_hit_at_5": {
+          "numerador": 15,
+          "denominador": 15,
+          "valor": 1.0
+        },
+        "pagina_hit_at_5": {
+          "numerador": 15,
+          "denominador": 15,
+          "valor": 1.0
+        },
+        "evidencia_hit_at_5": {
+          "numerador": 15,
+          "denominador": 15,
+          "valor": 1.0
+        },
+        "citas_validas": {
+          "numerador": 54,
+          "denominador": 54,
+          "valor": 1.0
+        },
+        "casos_con_error_contrato": 0,
+        "errores_de_cita": {},
+        "sin_evidencia": {
+          "casos": 3,
+          "casos_con_distractores": 3,
+          "fragmentos_distractores": 9,
+          "umbral_abstencion": null
+        },
+        "corpus_vacio": {
+          "numerador": 0,
+          "denominador": 0,
+          "valor": null
+        }
+      },
+      "casos_con_incidencias": 0
+    },
+    "nueva": {
+      "ids": [
+        "RAG-001",
+        "RAG-002",
+        "RAG-003",
+        "RAG-004",
+        "RAG-005",
+        "RAG-006",
+        "RAG-007",
+        "RAG-008",
+        "RAG-009",
+        "RAG-010",
+        "RAG-011",
+        "RAG-012",
+        "RAG-013",
+        "RAG-014",
+        "RAG-015",
+        "RAG-016",
+        "RAG-017",
+        "RAG-018"
+      ],
+      "metricas": {
+        "documento_hit_at_5": {
+          "numerador": 15,
+          "denominador": 15,
+          "valor": 1.0
+        },
+        "pagina_hit_at_5": {
+          "numerador": 15,
+          "denominador": 15,
+          "valor": 1.0
+        },
+        "evidencia_hit_at_5": {
+          "numerador": 15,
+          "denominador": 15,
+          "valor": 1.0
+        },
+        "citas_validas": {
+          "numerador": 54,
+          "denominador": 54,
+          "valor": 1.0
+        },
+        "casos_con_error_contrato": 0,
+        "errores_de_cita": {},
+        "sin_evidencia": {
+          "casos": 3,
+          "casos_con_distractores": 3,
+          "fragmentos_distractores": 9,
+          "umbral_abstencion": null
+        },
+        "corpus_vacio": {
+          "numerador": 0,
+          "denominador": 0,
+          "valor": null
+        }
+      },
+      "casos_con_incidencias": 0
+    }
+  },
+  "anadidos": {
+    "ids": [
+      "RAG-019"
+    ],
+    "metricas": {
+      "documento_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "pagina_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "evidencia_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "citas_validas": {
+        "numerador": 3,
+        "denominador": 3,
+        "valor": 1.0
+      },
+      "casos_con_error_contrato": 0,
+      "errores_de_cita": {},
+      "sin_evidencia": {
+        "casos": 1,
+        "casos_con_distractores": 1,
+        "fragmentos_distractores": 3,
+        "umbral_abstencion": null
+      },
+      "corpus_vacio": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      }
+    },
+    "casos_con_incidencias": 0
+  },
+  "retirados": {
+    "ids": [],
+    "metricas": {
+      "documento_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "pagina_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "evidencia_hit_at_5": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "citas_validas": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      },
+      "casos_con_error_contrato": 0,
+      "errores_de_cita": {},
+      "sin_evidencia": {
+        "casos": 0,
+        "casos_con_distractores": 0,
+        "fragmentos_distractores": 0,
+        "umbral_abstencion": null
+      },
+      "corpus_vacio": {
+        "numerador": 0,
+        "denominador": 0,
+        "valor": null
+      }
+    },
+    "casos_con_incidencias": 0
+  },
+  "limitacion": "Comparación de recuperación/citas; no demuestra mejora del motor, abstención generativa ni aceptación institucional."
+}

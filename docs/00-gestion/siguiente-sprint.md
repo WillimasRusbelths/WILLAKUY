@@ -1,9 +1,11 @@
 # Base para planificar el siguiente sprint
 
-La [propuesta de S2](sprint-02.md) prioriza estabilización del arranque documental,
-interacción y aceptación reproducible. Está en planificación, no implementada.
-El backlog de este documento se conserva como trabajo posterior; no todo entra
-en esa semana ni implica que generación o conexión conversacional estén entregadas.
+S2 está [cerrado técnicamente](cierre-s2.md): arranque documental, interacción Flutter,
+evaluación y aceptación con fallos verificadas. El [plan de S2](sprint-02.md)
+se conserva como referencia de alcance y estimaciones. Se puede planificar S3
+sobre main actualizado, con nuevo objetivo, tareas y capacidad acordados.
+El backlog siguiente conserva candidatos; no se da por implementado ni se inicia
+S3 automáticamente por cerrar S2.
 
 S1 deja funcionando los dos recorridos, contratos compartidos, corpus versionado,
 evaluador, CI y arranque reproducible. La generación de respuestas sigue dentro

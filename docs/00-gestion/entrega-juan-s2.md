@@ -4,8 +4,10 @@ Inicio: 2026-10-25; actualización: 2026-10-28, America/Lima. Base inicial: `75c
 Rama de implementación: `feat/s2-j1-j3-arranque-documental`.
 Cambio SDD: `sprint-02-estabilidad-consulta-documental`.
 Estado: **J1–J3 y documentación J4 integradas en main mediante el PR #18**.
-Juan confirmó la visualización autenticada de J4; la corrección local de leyendas
-y el cierre conjunto de S2 siguen pendientes de publicación y revisión, respectivamente.
+Juan confirmó la visualización autenticada de J4; el PR #19 publicó las leyendas
+corregidas. La aceptación final y el cierre técnico delegado a Codex están en
+[el acta S2](cierre-s2.md). Los resultados de las ejecuciones previas que siguen
+conservan su fecha y alcance; no se presentan como nuevas aprobaciones humanas.
 
 Publicación: [PR #18](https://github.com/WillimasRusbelths/WILLAKUY/pull/18),
 fusionado el 2026-10-27 con autorización explícita de Juan en

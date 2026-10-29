@@ -1,0 +1,13 @@
+{
+  "corpus_version": "s1-sintetico-3pag-v1",
+  "codigo_revision": "71d045e76722a3513c02e856373164c6a6e9d543",
+  "working_tree_dirty": false,
+  "paquete_version": "0.1.0",
+  "db_version": "16.12 (Debian 16.12-1.pgdg12+1)",
+  "modelo": {
+    "nombre": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "dimension": 384,
+    "normalizado": true
+  }
+}

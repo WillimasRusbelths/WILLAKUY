@@ -6,9 +6,11 @@ Cambio SDD: `sprint-02-estabilidad-consulta-documental`.
 Rama: `test/s2-elio-evaluacion-corpus`.
 Base de implementación: `612dddb35487fdb899c47f39bbef81e33e32121d`.
 
-Estado: **EL1, EL2 y EL3 implementadas y comprobadas localmente; entrega publicada
-en el [PR #20](https://github.com/WillimasRusbelths/WILLAKUY/pull/20), en borrador,
-pendiente de revisión conjunta e integración a main**.
+Estado: **EL1–EL3 integradas en main mediante el
+[PR #20](https://github.com/WillimasRusbelths/WILLAKUY/pull/20)**.
+La aceptación y comparación adicionales del cierre técnico delegado a Codex
+están en [el acta S2](cierre-s2.md). Se conservan a continuación los resultados
+locales y la procedencia de esta entrega.
 Implementación publicada en `551c6c1`; normalización del log de pruebas en
 `72a7b2c`. Este registro reúne la entrega individual dentro del sprint compartido.
 

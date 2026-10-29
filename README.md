@@ -3,6 +3,7 @@
 Consulta de plazas y evidencia documental del MVP1. El primer sprint integra
 FastAPI, PostgreSQL 16/pgvector, recuperación E5 multilingüe real y Flutter web.
 La aplicación recupera fragmentos con documento, versión, página y fuente.
+S2 estabiliza preparación E5, disponibilidad y consultas/reintentos sin duplicados.
 La generación de respuestas se implementará en otro cambio del MVP1.
 
 La herramienta interna SQL del asistente está integrada mediante el PR #9:
@@ -19,7 +20,8 @@ de solo lectura. Su conexión al asistente conversacional requiere otro cambio.
 - [Archivo del cambio S1](openspec/changes/archive/2026-10-19-sprint-01-base-plazas-rag/)
 - [Consulta SQL interna: contrato](docs/api/asistente-sql-interface.md), [evidencia y cierre](docs/00-gestion/evidencia-herramienta-sql-juan.md) y [archivo del cambio](openspec/changes/archive/2026-10-21-herramienta-sql-asistente/)
 - [Base para el siguiente sprint](docs/00-gestion/siguiente-sprint.md)
-- [Plan propuesto de S2: estabilización documental](docs/00-gestion/sprint-02.md)
+- [S2 cerrado: acta, pruebas y evidencia](docs/00-gestion/cierre-s2.md)
+- [Plan histórico de S2: estabilización documental](docs/00-gestion/sprint-02.md)
 - [Instrucciones para agentes](AGENTS.md)
 
 Código en `tecnologia/backend/`, `tecnologia/rag/` y `tecnologia/app/`; entorno y
