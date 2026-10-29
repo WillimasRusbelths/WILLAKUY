@@ -45,7 +45,10 @@ context: |
   S2 quedó cerrado técnicamente por delegación de Williams a Codex: preparación y
   disponibilidad documental, guardas Flutter, evaluación e integración reales verificadas.
   Acta/evidencia en docs/00-gestion/cierre-s2.md; 17/17 tareas y tres deltas archivados.
-  La nueva planificación de S3 debe crear otro cambio sin reabrir S1 ni S2.
+  S3 está planificado en docs/00-gestion/sprint-03.md y en el cambio activo
+  sprint-03-respuestas-documentales-citadas, con 15 tareas todavía abiertas.
+  Propone respuesta documental breve con citas/abstención y perfil LLM local;
+  no hay generación implementada por integrar la planificación. No reabrir S1/S2.
   Diagramas nuevos: imagen PNG/SVG en docs/img y fuente en docs/img/editables,
   mismo nombre base sin espacios, responsable único y enlaces relativos comprobados.
   La generación, corpus institucional y despliegue del piloto requieren cambios nuevos;

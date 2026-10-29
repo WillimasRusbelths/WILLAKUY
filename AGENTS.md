@@ -14,7 +14,9 @@ usuario prevalecen sobre estos documentos.
   `tecnologia/infra/`. S1 está implementado y probado con API/DB/modelo reales.
 - S2 está cerrado: preparación/disponibilidad E5, guardas Flutter y aceptación
   fría/reinicio/fallos verificadas. Evidencia en `docs/00-gestion/cierre-s2.md`.
-  Planificar S3 como un cambio nuevo; no reabrir checklists archivados.
+  S3 está planificado en `docs/00-gestion/sprint-03.md` y en el cambio activo
+  `sprint-03-respuestas-documentales-citadas`: 0/15 tareas; generación pendiente.
+  Leer sus contratos/dependencias antes de implementar; no reabrir archivos de S1/S2.
 - El primer sprint entrega recuperación documental con páginas y una consulta de
   plazas. La generación de respuestas RAG se incorpora y evalúa después.
 - No copiar el alcance ni los roles de `feat/bootstrap-willakuy`: contradicen la
@@ -30,7 +32,7 @@ usuario prevalecen sobre estos documentos.
 - Comprueba rama, estado local y remoto antes de editar. Conserva cambios ajenos.
 - Cada tarea tiene responsable único, rutas previstas y un criterio de aceptación.
   Cada integrante implementa y prueba su trabajo; la revisión es conjunta al cierre
-  semanal con apoyo de Codex, según el acuerdo del usuario para S2. No se exigen
+  semanal con apoyo de Codex, manteniendo en S3 el flujo solicitado por el usuario. No se exigen
   revisores individuales por tarea ni se atribuyen aprobaciones aún no realizadas.
   Implementa solo la sección asignada; empieza por construcción independiente.
   Lee docs/api/openapi.yaml y rag-interface.md; dobles solo en tests y mock HTTP
@@ -75,7 +77,7 @@ usuario prevalecen sobre estos documentos.
 
 - La documentación vigente distingue lo implementado de lo propuesto. Conserva
   intactos los históricos de S1 y cambios archivados; no uses `backend-s1.md` como
-  única arquitectura actual. La planificación S2 está en `docs/00-gestion/sprint-02.md`.
+  única arquitectura actual. S2 está cerrado; la planificación actual está en `docs/00-gestion/sprint-03.md`.
 - Cada diagrama tiene un responsable. Exporta PNG o SVG en `docs/img/` y guarda
   su fuente editable en `docs/img/editables/` (por ejemplo `.drawio`); no crees
   una carpeta paralela `imagenes`. Ambos comparten nombre base descriptivo sin espacios.
