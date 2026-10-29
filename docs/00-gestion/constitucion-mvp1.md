@@ -39,6 +39,11 @@ a una aprobación formal. Juanjo coordina arquitectura y contratos; Elio coordin
 alcance y consulta a la contraparte cuando afecte compromisos institucionales.
 Las reglas de protección de GitHub siguen aplicando; no se inventan revisiones ni firmas.
 
+Para S3, Williams solicitó continuar el mismo flujo y autorizó crear e integrar
+la planificación. Se mantiene entrega individual con pruebas/documentación y
+revisión conjunta con apoyo de Codex; fechas y disponibilidad siguen pendientes
+de confirmación. El reparto concreto está en [sprint-03.md](sprint-03.md).
+
 ## Reglas del sprint
 
 1. Un objetivo de equipo y un backlog de sprint, con tareas individuales y dependencias.

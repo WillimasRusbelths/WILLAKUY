@@ -22,6 +22,7 @@ de solo lectura. Su conexión al asistente conversacional requiere otro cambio.
 - [Base para el siguiente sprint](docs/00-gestion/siguiente-sprint.md)
 - [S2 cerrado: acta, pruebas y evidencia](docs/00-gestion/cierre-s2.md)
 - [Plan histórico de S2: estabilización documental](docs/00-gestion/sprint-02.md)
+- [Planificación S3: respuestas documentales con citas — 0/15 tareas](docs/00-gestion/sprint-03.md)
 - [Instrucciones para agentes](AGENTS.md)
 
 Código en `tecnologia/backend/`, `tecnologia/rag/` y `tecnologia/app/`; entorno y
