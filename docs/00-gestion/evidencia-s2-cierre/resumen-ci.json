@@ -1,0 +1,47 @@
+{
+  "fecha_lima": "2026-10-28",
+  "reviewer": "Codex por delegación explícita de Williams",
+  "pr": 21,
+  "run_id": 40793128304,
+  "url": "https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/40793128304",
+  "head_sha": "e54edf955d5037561731362e5011064b360365fd",
+  "checkout_sha": "71d045e76722a3513c02e856373164c6a6e9d543",
+  "merge_sha": "8cdc8d1f219c800ee441a48715d0c99d7de03756",
+  "tree_sha": "0564a48ae4449215764b3ba939cd56ec9250fed5",
+  "trees_verificados": {
+    "71d045e76722a3513c02e856373164c6a6e9d543": "0564a48ae4449215764b3ba939cd56ec9250fed5",
+    "8cdc8d1f219c800ee441a48715d0c99d7de03756": "0564a48ae4449215764b3ba939cd56ec9250fed5"
+  },
+  "resultado": "aprobado",
+  "python": {
+    "passed": 285,
+    "subtests": 55,
+    "skipped": 0,
+    "warnings": 1
+  },
+  "flutter": {
+    "passed": 32,
+    "analyze": "sin incidencias",
+    "build_web": "aprobado"
+  },
+  "dev_unittest": {
+    "passed": 4
+  },
+  "checks": {
+    "specs": "success",
+    "integration": "success",
+    "gitguardian": "success"
+  },
+  "artifact": {
+    "id": 12862009753,
+    "name": "evidencia-s1",
+    "sha256": "6bcc612eff8a72f70115ef65e360830c707501c1c6c6efd07116580e53f9c1ea"
+  },
+  "origen_previo": {
+    "pr": 14,
+    "checkout": "81586b683d0755fe7c9d661d543d24f6697a442d",
+    "retrieval_blob_sha": "b09bbe2103e0a6bb8feb1628a67b39c019eff2fb",
+    "preparar_presente": false,
+    "comprobar_disponibilidad_presente": false
+  }
+}

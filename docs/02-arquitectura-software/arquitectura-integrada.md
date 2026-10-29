@@ -5,7 +5,8 @@ Base integrada: `4bc2625` (S1, herramienta SQL y preparación/disponibilidad S2)
 H1/H2 están fusionados en `main` (`6eef414`/`b7d72e7`); el backend y sus contratos
 se integraron con autorización de Juan mediante el
 [PR #18](https://github.com/WillimasRusbelths/WILLAKUY/pull/18), tras aprobar su CI.
-El sprint S2 completo conserva entregas y revisión conjunta pendientes.
+S2 se completó mediante el PR #21 y su cierre técnico delegado a Codex.
+El [acta vigente](../00-gestion/cierre-s2.md) registra integración, 17 tareas y límites.
 El [diseño histórico del backend S1](backend-s1.md) se conserva como registro de
 la entrega inicial; el [cierre S1](../00-gestion/cierre-s1.md) acredita su integración.
 

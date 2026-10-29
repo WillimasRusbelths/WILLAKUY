@@ -1,0 +1,87 @@
+{
+  "codigo_revision": "81586b683d0755fe7c9d661d543d24f6697a442d",
+  "ingesta": {
+    "documento_id": "doc-demo-001",
+    "version": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+    "paginas": 3,
+    "estado": "indexado",
+    "fragmentos": 3
+  },
+  "comandos": [
+    [
+      "/home/runner/work/WILLAKUY/WILLAKUY/.venv/bin/python",
+      "-m",
+      "tecnologia.rag.tests.evaluation",
+      "--proveedor",
+      "willakuy_rag.retrieval:crear_retriever",
+      "--modo",
+      "real",
+      "--corpus-estado",
+      "cargado",
+      "--casos",
+      "/home/runner/work/WILLAKUY/WILLAKUY/tecnologia/rag/tests/fixtures/evaluacion-s1-base.json",
+      "--metadata",
+      "/home/runner/work/WILLAKUY/WILLAKUY/.artifacts/s2/evaluacion/real-3b3783d4b691/metadata-real.json",
+      "--salida",
+      "/home/runner/work/WILLAKUY/WILLAKUY/.artifacts/s2/evaluacion/real-3b3783d4b691/base-real-cargado.json"
+    ],
+    [
+      "/home/runner/work/WILLAKUY/WILLAKUY/.venv/bin/python",
+      "-m",
+      "tecnologia.rag.tests.evaluation",
+      "--proveedor",
+      "willakuy_rag.retrieval:crear_retriever",
+      "--modo",
+      "real",
+      "--corpus-estado",
+      "vacio",
+      "--casos",
+      "/home/runner/work/WILLAKUY/WILLAKUY/tecnologia/rag/tests/fixtures/evaluacion-s1-base.json",
+      "--metadata",
+      "/home/runner/work/WILLAKUY/WILLAKUY/.artifacts/s2/evaluacion/real-3b3783d4b691/metadata-real.json",
+      "--salida",
+      "/home/runner/work/WILLAKUY/WILLAKUY/.artifacts/s2/evaluacion/real-3b3783d4b691/base-real-vacio.json"
+    ],
+    [
+      "/home/runner/work/WILLAKUY/WILLAKUY/.venv/bin/python",
+      "-m",
+      "tecnologia.rag.tests.evaluation",
+      "--proveedor",
+      "willakuy_rag.retrieval:crear_retriever",
+      "--modo",
+      "real",
+      "--corpus-estado",
+      "cargado",
+      "--casos",
+      "/home/runner/work/WILLAKUY/WILLAKUY/tecnologia/rag/tests/fixtures/evaluacion.json",
+      "--metadata",
+      "/home/runner/work/WILLAKUY/WILLAKUY/.artifacts/s2/evaluacion/real-3b3783d4b691/metadata-real.json",
+      "--salida",
+      "/home/runner/work/WILLAKUY/WILLAKUY/.artifacts/s2/evaluacion/real-3b3783d4b691/nueva-real-cargado.json"
+    ],
+    [
+      "/home/runner/work/WILLAKUY/WILLAKUY/.venv/bin/python",
+      "-m",
+      "tecnologia.rag.tests.evaluation",
+      "--proveedor",
+      "willakuy_rag.retrieval:crear_retriever",
+      "--modo",
+      "real",
+      "--corpus-estado",
+      "vacio",
+      "--casos",
+      "/home/runner/work/WILLAKUY/WILLAKUY/tecnologia/rag/tests/fixtures/evaluacion.json",
+      "--metadata",
+      "/home/runner/work/WILLAKUY/WILLAKUY/.artifacts/s2/evaluacion/real-3b3783d4b691/metadata-real.json",
+      "--salida",
+      "/home/runner/work/WILLAKUY/WILLAKUY/.artifacts/s2/evaluacion/real-3b3783d4b691/nueva-real-vacio.json"
+    ]
+  ],
+  "codigos_salida": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "db_aislada": "esquema temporal propio; corpus cargado/vacio separados"
+}

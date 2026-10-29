@@ -1,20 +1,23 @@
 # Sprint 2 — estabilización de la consulta documental
 
-**Estado: integración final en curso, autorizada por Williams.**
-H1/H2, backend y evaluación ya están en main. Se completan Flutter, documentación
-y aceptación final. Evidencia: [ejecución S2](ejecucion-s2.md). El plan original
-se conserva debajo como referencia de alcance y estimaciones; sus frases de
-«no implementado» describen la planificación del 21 de octubre, no el estado actual.
+**Estado: cerrado técnicamente, 17/17 tareas verificadas.**
+Integración funcional: [PR #21](https://github.com/WillimasRusbelths/WILLAKUY/pull/21).
+Resultado y procedencia: [acta de cierre](cierre-s2.md) y [ejecución](ejecucion-s2.md).
+Williams delegó a Codex completar, corregir, integrar y revisar el cierre; no se
+atribuye reunión de los cinco ni horas humanas no registradas. El contenido que
+sigue conserva el plan y sus comprobaciones históricas del 21 de octubre; sus
+frases de «propuesto/no implementado» describen ese momento de planificación.
+
 Una semana, sin fechas de inicio/fin ni disponibilidad confirmadas. Este documento
 registra la solicitud del usuario; no atribuye aprobación humana del plan,
 dedicación trabajada ni autorización institucional.
 
-Cambio SDD: [`sprint-02-estabilidad-consulta-documental`](../../openspec/changes/sprint-02-estabilidad-consulta-documental/proposal.md).
-Consultar su [diseño y contratos propuestos](../../openspec/changes/sprint-02-estabilidad-consulta-documental/design.md),
-[tareas verificables](../../openspec/changes/sprint-02-estabilidad-consulta-documental/tasks.md)
-y deltas de [motor](../../openspec/changes/sprint-02-estabilidad-consulta-documental/specs/recuperacion-documental/spec.md),
-[cliente](../../openspec/changes/sprint-02-estabilidad-consulta-documental/specs/cliente-consulta/spec.md)
-y [operación](../../openspec/changes/sprint-02-estabilidad-consulta-documental/specs/desarrollo-reproducible/spec.md).
+Cambio SDD: [`sprint-02-estabilidad-consulta-documental`](../../openspec/changes/archive/2026-10-28-sprint-02-estabilidad-consulta-documental/proposal.md).
+Consultar su [diseño y contratos propuestos](../../openspec/changes/archive/2026-10-28-sprint-02-estabilidad-consulta-documental/design.md),
+[tareas verificables](../../openspec/changes/archive/2026-10-28-sprint-02-estabilidad-consulta-documental/tasks.md)
+y deltas de [motor](../../openspec/changes/archive/2026-10-28-sprint-02-estabilidad-consulta-documental/specs/recuperacion-documental/spec.md),
+[cliente](../../openspec/changes/archive/2026-10-28-sprint-02-estabilidad-consulta-documental/specs/cliente-consulta/spec.md)
+y [operación](../../openspec/changes/archive/2026-10-28-sprint-02-estabilidad-consulta-documental/specs/desarrollo-reproducible/spec.md).
 
 ## Base y evidencia disponible
 

@@ -1,0 +1,20 @@
+{
+  "corpus_version": "s1-sintetico-3pag-v1",
+  "codigo_revision": "81586b683d0755fe7c9d661d543d24f6697a442d",
+  "paquete_version": "0.1.0",
+  "db_version": "16.12 (Debian 16.12-1.pgdg12+1)",
+  "pgvector_version": "0.8.1",
+  "manifest_sha256": "0fa3396210bbda6dc638d4b7a7e2124cccfc3c70f5c2e7b1073376c4ca1298d2",
+  "firma_embeddings": "239de4605d71068aa8f0655d8806be24a88c65d9cdc1755e69da402bca8dc777",
+  "fragmentacion": {
+    "tokens": 256,
+    "overlap": 32
+  },
+  "modelo": {
+    "nombre": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "dimension": 384,
+    "normalizado": true
+  },
+  "alcance_comparacion": "Cambio de dataset sobre el mismo código; contraste H2 pendiente"
+}

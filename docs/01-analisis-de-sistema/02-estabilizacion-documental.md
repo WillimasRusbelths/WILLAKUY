@@ -1,8 +1,9 @@
 # Estabilización documental: requisitos, corpus y evaluación de Elio
 
 Responsable: Elio (E5). Entrega EL1/EL2/EL3 del sprint 02, preparada y comprobada
-el 2026-10-28. La revisión conjunta y la integración del PR son pasos posteriores;
-este documento no acredita aprobación institucional ni cierre de todo el sprint.
+el 2026-10-28. La entrega se integró mediante #20; el cierre técnico delegado a Codex y el
+contraste con la línea base previa a H1/H2 constan en [el acta S2](../00-gestion/cierre-s2.md).
+Este documento no acredita aprobación institucional.
 
 ## Necesidad y alcance de esta entrega
 
@@ -41,7 +42,7 @@ tickets externos ni aprobaciones de terceros.
 
 Pruebas en [test_evaluation.py](../../tecnologia/rag/tests/evaluation/test_evaluation.py).
 Los escenarios corresponden al requisito «Evaluación trazable de recuperación y
-citas» del [delta S2](../../openspec/changes/sprint-02-estabilidad-consulta-documental/specs/recuperacion-documental/spec.md).
+citas» del [delta S2](../../openspec/changes/archive/2026-10-28-sprint-02-estabilidad-consulta-documental/specs/recuperacion-documental/spec.md).
 
 ## Inventario del corpus disponible
 
