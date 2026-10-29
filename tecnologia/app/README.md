@@ -85,7 +85,7 @@ Plazas conserva listado, filtro UGEL, paginación y detalle del mismo ID con est
 y fuente. Sus registros y vigencia proceden de la API/SQL. La guarda documental
 no cambia ese recorrido ni los widgets compartidos de resultados.
 
-## Entrega W1–W3 y límites de verificación
+## Entrega W1–W3 y evidencia histórica
 
 W1 (guardas/coherencia), W2 (pruebas del comportamiento) y W3 (este documento)
 se agrupan como una entrega pequeña de Williams en
@@ -119,3 +119,12 @@ La aceptación completa queda bloqueada por esa conexión; no se inició su runn
 ni se modificaron servicios, datos, configuración compartida o volúmenes. El
 arranque frío/reinicio y la preparación E5 siguen requiriendo integración y
 aceptación reales coordinadas con backend, motor e infraestructura.
+
+## Integración final de S2
+
+La integración conserva los cuatro archivos del PR #13 y sus 13 escenarios nuevos.
+La aceptación final añade doble envío desde navegador, reintento tras 503 con un
+borrador diferente y primera búsqueda de un proceso nuevo con E5/PostgreSQL reales.
+El bloqueo local del 24 de octubre anterior pertenece a esa ejecución histórica.
+La evidencia posterior se registra en [ejecución S2](../../docs/00-gestion/ejecucion-s2.md);
+las pruebas locales con dobles y la aceptación integrada tienen alcances diferentes.

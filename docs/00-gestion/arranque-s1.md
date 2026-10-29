@@ -1,4 +1,4 @@
-# Arranque del primer sprint integrado
+# Arranque integrado de WILLAKUY
 
 Desde la raíz del clon. Python 3.12, uv 0.12.23, Flutter 3.35.7 / Dart 3.9.2,
 Docker con Compose v2 y Node >=20.19.0 para OpenSpec 1.14.1. Un monolito API con
@@ -128,9 +128,13 @@ son una medición interna exacta de carga del modelo ni un SLO. El modo
 `--without-model` conserva su identificación como comprobación parcial y no
 exige disponibilidad de un modelo deliberadamente ausente.
 
-Este ajuste puntual fue solicitado por Juan para resolver la integración de su
-backend en el PR #18. I2/I3 y la evidencia final del sprint siguen coordinadas
-por Jhonathan; no se atribuye su revisión ni se cierran sus tareas por este ajuste.
+La espera inicial llegó con el PR #18. La aceptación final de S2 extiende el
+recorrido con doble envío, manifiesto ausente/alterado, continuidad SQL y caída
+documental de la DB temporal con recuperación sin recargar E5. Registra
+`proceso-<PID>.json` para separar preparación y latencia de primera búsqueda y
+comprobar una carga por proceso. La pausa de 750 ms solo permite observar el
+doble envío; no se aplica a la primera búsqueda medida. Resultado y límites
+en [ejecución S2](ejecucion-s2.md).
 
 Usar un PostgreSQL local de pruebas donde se permita crear bases, nunca una DB
 institucional. El runner crea nombres aleatorios terminados en `_test` y elimina

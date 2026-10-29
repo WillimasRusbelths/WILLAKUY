@@ -22,19 +22,19 @@ Documentos relacionados (se enlazan, no se repiten aquí):
 
 ## 1. Estado de este documento
 
-Describe `main` en `75ca8a6`. Dos cambios de S2 siguen en revisión y **no están en
-`main`**; se documentan como funcionalidad propuesta y llevan ese rótulo en cada sección.
+Describe el ciclo integrado de S2: H1/H2 llegaron a `main` mediante los PR #15/#16
+y el backend mediante #18. Esta revisión actualiza la documentación de #17 para
+que corresponda con esas implementaciones. La aceptación final y sus límites
+se registran en [la ejecución de S2](../../docs/00-gestion/ejecucion-s2.md).
 
 | Capacidad | Estado | Referencia |
 |---|---|---|
-| Ingesta, búsqueda, CLI, carga diferida del modelo | En `main` | este documento |
-| `preparar()` explícita e idempotente (H1) | **Propuesta**, PR #15 (CI aprobado, sin fusionar) | rama `feat/s2-h1-preparacion-e5`, commit `d78ff91` |
-| `comprobar_disponibilidad()` (H2) | **Propuesta**, PR #16 (CI aprobado, sin fusionar) | rama `feat/s2-h2-disponibilidad-documental`, commit `752a70c` |
-| Preparación al arrancar la API y ruta HTTP de disponibilidad (J2) | **Pendiente**: propuesta de diseño (D2/D3), sin implementar en `main` ni en los PR #15 y #16 | integración del backend, a cargo de otro integrante |
+| Ingesta, búsqueda, CLI y carga diferida independiente | Implementada | este documento |
+| `preparar()` explícita e idempotente (H1) | Integrada | PR #15 |
+| `comprobar_disponibilidad()` (H2) | Integrada | PR #16 |
+| Preparación por lifespan y disponibilidad HTTP (J2) | Integrada | PR #18; `GET /api/v1/documentos/disponibilidad` |
 
-Al fusionarse cada PR hay que cambiar su rótulo y volver a comprobar este texto contra `main`.
-
-### Pruebas: ejecutadas y pendientes
+### Evidencia histórica de las entregas individuales
 
 La columna «Origen» distingue las ejecuciones locales de las de GitHub Actions (CI).
 El CI ejecuta la suite completa, con PostgreSQL 16/pgvector y el modelo E5 de
@@ -42,7 +42,7 @@ revisión fija (sección 9).
 
 | Alcance | Resultado | Origen |
 |---|---|---|
-| `main`, sin PostgreSQL ni E5 real | 65 pasadas, 10 deseleccionadas, 45 subtests | ejecución local sobre este árbol |
+| `main`, sin PostgreSQL ni E5 real | 65 pasadas, 10 deseleccionadas, 45 subtests | ejecución local histórica sobre `75ca8a6` |
 | H1, sin PostgreSQL ni E5 real | 19 pasadas, 1 deseleccionada | ejecución local en la rama de H1 |
 | H1, modelo E5 real (`real_model`) | 1 pasada en 27,67 s; Windows, Python 3.12.2 | **reportado por el autor de H1**; sin fecha registrada; evidencia local, no CI |
 | H2, sin PostgreSQL ni E5 real | 76 pasadas, 23 deseleccionadas | ejecución local en la rama de H2 |
@@ -195,7 +195,7 @@ uv run --no-sync willakuy-rag extraer tecnologia/rag/tests/fixtures/convocatoria
 ```
 
 **Ingesta y búsqueda** (necesitan `DATABASE_URL`, migraciones y modelo; la sintaxis
-sigue la CLI real, pero estos dos comandos no se ejecutaron al escribir este documento):
+sigue la CLI real; la aceptación integrada ejecuta ingesta y búsqueda con servicios reales):
 
 ```bash
 uv run --no-sync willakuy-rag ingerir tecnologia/rag/tests/fixtures/convocatoria-sintetica.pdf \
@@ -224,12 +224,12 @@ store **sin conectar**. `Retriever.buscar(consulta, limite=5)` es asíncrona:
 
 1. Valida: consulta no vacía de hasta 500 caracteres, `limite` entero de 1 a 5; si no, `ValueError`.
 2. En un hilo, comprueba la conexión, la firma y la dimensión del corpus y si hay documentos activos. Sin documentos activos devuelve `[]` y **no codifica nada**.
-3. Codifica la consulta (aquí se carga el modelo la primera vez en ese proceso) y busca por distancia coseno entre fragmentos de documentos activos.
+3. Codifica la consulta (carga diferida en CLI/evaluador; en la API se reutiliza el modelo preparado) y busca por distancia coseno entre fragmentos de documentos activos.
 4. Devuelve diccionarios con `documento_id`, `titulo`, `version`, `pagina`, `texto`, `fuente_url` y `puntuacion`, ordenados por similitud, como máximo `limite`. `puntuacion` no es una probabilidad de veracidad.
 
 Cualquier fallo de DB, modelo o firma lanza `RagUnavailableError`; no hay resultados de ejemplo.
 
-### 8.2 Preparar (propuesta, PR #15)
+### 8.2 Preparar (H1 integrada)
 
 `await retriever.preparar()` carga el modelo y comprueba un vector técnico real
 (texto fijo con el prefijo de consulta, 384 dimensiones, finito, normalizado) antes
@@ -237,26 +237,27 @@ de dar éxito. No consulta la DB ni el corpus y no descarga. Solo publica un mod
 completamente válido; si algo falla no queda estado parcial. Es idempotente: una
 instancia ya preparada vuelve de inmediato, sin recargar.
 
-### 8.3 Comprobar disponibilidad (propuesta, PR #16)
+### 8.3 Comprobar disponibilidad (H2 integrada)
 
 `await retriever.comprobar_disponibilidad()` es **de solo lectura y no usa el
 modelo**: abre una conexión, lee la fila del corpus y comprueba firma y dimensión,
 y sondea `rag_documento` y `rag_fragmento`. Un corpus vacío con infraestructura
 válida está **disponible**. Falla con `RagUnavailableError` si la DB, la extensión,
 las migraciones, la firma o la dimensión no permiten consultar. No equivale a que
-el modelo esté preparado: la API propuesta combina ambas comprobaciones.
+el modelo esté preparado: la API combina ambas comprobaciones.
 
 ### 8.4 Concurrencia
 
-| | `main` | Con PR #15 |
-|---|---|---|
-| Cargas simultáneas | un `Lock` serializa la codificación; el modelo se carga una vez por instancia | un solo intento activo; los demás llamantes se unen y reciben el mismo resultado |
-| Carga fallida | el siguiente uso lo intenta de nuevo, cada llamante por su cuenta | todos los llamantes del intento reciben el fallo; **no se recuerda** y una llamada posterior inicia otro intento |
-| Cancelar el `await` | — | no detiene el hilo; una nueva llamada se une al intento en curso |
+| Operación | Comportamiento integrado |
+|---|---|
+| Preparaciones simultáneas | Un solo intento activo; los demás consumidores comparten resultado o fallo |
+| Preparación fallida del encoder | No publica estado parcial; una llamada explícita posterior puede iniciar otro intento |
+| API fallida | Ningún GET reintenta la fábrica; corregir configuración y reiniciar el proceso |
+| Cancelación del await | No detiene el hilo de carga; el cierre observa la tarea antes de liberar recursos |
+| Comprobaciones simultáneas | Una conexión de lectura por llamada, sin codificación ni resultado cacheado |
 
-Cada llamada pendiente a `preparar()` ocupa un hilo del executor; debe lanzarse una
-sola tarea por proceso. Con PR #16, las comprobaciones simultáneas son
-independientes (una conexión por llamada) y no deben cachearse.
+Cada preparación pendiente ocupa un hilo del executor. La API inicia una sola tarea
+por lifespan; el modelo y sus locks pertenecen a ese proceso.
 
 ### 8.5 CPU e inicialización por proceso
 
@@ -265,17 +266,17 @@ proceso y **no se comparte** entre procesos: "frío" significa sin modelo reside
 en ese proceso, aunque los archivos estén en la caché del sistema. El diseño de S2
 asume un worker de CPU. Según ese diseño, reiniciar el proceso es la vía de
 recuperación de un modelo fallido, y una DB caída se recupera sin recargar el modelo
-ya residente. Las pruebas de H2 solo simulan la caída de conexión; la caída real de
-la DB y el reinicio de la API quedan para la aceptación integrada.
+ya residente. Además de las pruebas aisladas de H2, la aceptación integrada interrumpe solo
+su DB temporal y comprueba recuperación sin recarga, con contadores por PID.
 
 ### 8.6 CLI y API
 
 | | CLI | API (backend) |
 |---|---|---|
-| Instancia | `crear_retriever()` en cada invocación | una por proceso, en `app.state.proveedor_rag`, bajo `rag_lock` |
-| Carga del modelo | cada invocación, en su primera codificación | en `main`, durante la primera búsqueda válida (también se verifica el manifiesto); preparación al arrancar: **propuesta** |
+| Instancia | `crear_retriever()` en cada invocación | una por lifespan, gestionada por `app.state.documental` |
+| Carga del modelo | cada invocación, en su primera codificación | preparación en segundo plano al arrancar; manifiesto verificado y vector técnico real antes de servir búsquedas |
 | Errores | JSON con salida 2 o 3 | 422 por entrada, 503 por DB o modelo, esquema `Error` |
-| Disponibilidad | no aplica | ruta documental propuesta (D3), **no existe en `main`** |
+| Disponibilidad | no aplica | `GET /api/v1/documentos/disponibilidad`: 200 disponible; 503 preparando/fallido o almacenamiento incompatible |
 
 La CLI y el evaluador conservan la carga diferida y no exigen `preparar()`.
 
@@ -323,11 +324,11 @@ fijado en el workflow) y el modelo descargado y verificado en un paso previo.
 
 | Archivo | Qué cubre |
 |---|---|
-| `test_model_artifacts.py` | manifiesto, descarga, vectores inválidos; con PR #16, disponibilidad con conexión simulada |
+| `test_model_artifacts.py` | manifiesto, descarga, vectores inválidos; disponibilidad integrada con conexión simulada |
 | `test_pdf_engine.py` | extracción, fragmentos, CLI y contrato sin DB |
-| `test_postgres_engine.py` (`postgres`) | persistencia, versiones, firma; con PR #16, disponibilidad |
-| `test_real_engine.py` (`postgres`, `real_model`) | E5 y PostgreSQL reales; con PR #16, cargas del modelo |
-| `test_preparacion_engine.py` (solo PR #15) | preparación: barreras de concurrencia, contadores de carga, fallos sembrados, identidad del modelo |
+| `test_postgres_engine.py` (`postgres`) | persistencia, versiones, firma; disponibilidad integrada |
+| `test_real_engine.py` (`postgres`, `real_model`) | E5 y PostgreSQL reales; reutilización del modelo |
+| `test_preparacion_engine.py` (H1 integrada) | preparación: barreras de concurrencia, contadores de carga, fallos sembrados, identidad del modelo |
 
 El evaluador de recuperación (casos, `hit@5`, citas) es de otro integrante y se
 documenta en [su README](tests/evaluation/README.md).
@@ -341,7 +342,7 @@ documenta en [su README](tests/evaluation/README.md).
 | `ENTRADA_INVALIDA`, salida 2 | PDF cifrado o sin texto, fuente no HTTP(S) o con credenciales, `--limite` fuera de 1 a 5 | corregir la entrada; no hay OCR |
 | `resultados: []` con salida 0 | corpus vacío o consulta sin documentos activos | no es un error; ingestar el PDF |
 | «El modelo de consulta no coincide con el índice» | el corpus se indexó con otro modelo o firma | usar otro `RAG_CORPUS`; no borrar tablas |
-| La primera ejecución es lenta | carga del modelo y verificación del manifiesto en ese proceso | esperar; adelantar esa carga al arranque de la API es una propuesta (sección 8.6) |
+| La primera ejecución es lenta | carga del modelo y verificación del manifiesto en ese proceso | CLI: esperar la carga diferida; API: esperar disponibilidad antes de buscar (sección 8.6) |
 | Windows: JSON con acentos ilegible al redirigir | codificación de la consola (cp1252) | definir `PYTHONUTF8=1` (`$env:PYTHONUTF8 = '1'`) |
 | Dimensión o longitud incompatible | modelo distinto del perfil | usar la revisión de `model.json` |
 
@@ -350,7 +351,5 @@ documenta en [su README](tests/evaluation/README.md).
 - Solo PDFs con texto extraíble; sin OCR; corpus institucional sujeto a autorización.
 - Sin generación de respuestas ni abstención generativa; sin LLM.
 - Un único corpus por consulta; sin caché del modelo entre procesos.
-- Dos de las capacidades descritas dependen de PR abiertos (sección 1): aunque su CI
-  está aprobado, no deben darse por entregadas hasta su fusión, y la preparación al
-  arrancar la API sigue pendiente de la integración del backend y de su aceptación
-  integrada con servicios reales.
+- La aceptación usa un corpus sintético de tres páginas. Su éxito no acredita calidad
+  general, corpus institucional autorizado ni un despliegue de producción.
