@@ -42,6 +42,19 @@ lo editan simultáneamente. Nadie sustituye sus pruebas por la revisión final.
 - [ ] 5.2 (EL2, P0) Implementar el evaluador de respuestas y ejecutar una evaluación real. Responsable: Elio (E5). Rutas: `tecnologia/rag/tests/evaluation_respuestas/` (nuevo, CLI separada) y `.artifacts/s3/evaluacion/`. Dependencia: EL1 y contrato J1 para construcción con dobles; ejecución real requiere H2/H3 e I1, con DB/E5 propios, sin esperar I3 ni reparar otra computadora. Estimación: 1,75 h. Aceptación: detecta cita falsa, falta de respaldo y abstención indebida; reporta denominadores, salida completa y revisión semántica identificada por afirmación/pasaje, perfil/prompt/dataset/corpus/commit/latencia. Evalúa generador real y conserva pruebas sembradas como dobles; cero incidencias abiertas en suite acotada antes de aceptar. Evidencia: JSON/Markdown y comandos, sin confundir hit@5 con calidad generada.
 - [ ] 5.3 (EL3, P0) Documentar trazabilidad, resultados y límites; coordinar el seguimiento con evidencia. Responsable: Elio (E5). Rutas: `docs/01-analisis-de-sistema/03-respuestas-documentales.md` (nuevo), README del evaluador y checklist/estado compartidos bajo su coordinación. Dependencia: EL1/EL2 para resultados finales; puede preparar trazabilidad desde el inicio; la comprobación final de estado requiere PR/evidencias de todos. Estimación: 1,00 h. Aceptación: necesidad → escenarios → casos → resultados, separación de revisión automática/semántica/real, corpus sintético frente a institucional pendiente y limitaciones; actualizar tasks solo contrastando PRs. Evidencia: análisis verificable, enlaces y registro de revisión, sin atribuir horas o firmas no registradas. Su trabajo de desarrollo incluye EL1/EL2, no solo revisar al equipo.
 
+### Avance de Elio registrado el 2026-11-01
+
+Construcción independiente publicada para revisión: EL1 tiene 11 casos y rúbrica
+con integridad PDF/pasajes comprobada; EL2 incorpora evaluador separado y 26
+pruebas aprobadas con dobles; EL3 aporta análisis, trazabilidad y contraste de PRs.
+[Entrega y evidencia](../../../docs/00-gestion/entrega-elio-s3.md).
+
+EL2 real sigue bloqueada: en main `c90b9d9` no hay contrato J1, perfil H1,
+servicio H2/H3 ni entorno I1; el último PR contrastado es #23 (planificación).
+EL3 final requiere además resultados/evidencias de todos. Las casillas conservan
+su estado abierto: no se declara aceptación generativa ni revisión conjunta por
+publicar esta construcción. No se alteran estados de tareas de otros autores.
+
 ## Workflow follow-up
 
 - Confirmar fechas/disponibilidad; integrar primero este plan y crear ramas cortas

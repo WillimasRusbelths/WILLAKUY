@@ -1,0 +1,36 @@
+{
+  "fecha": "2026-11-01",
+  "base_commit": "c90b9d9caee8cbe35432db3e0b43f3d437df725c",
+  "python": "3.12.14",
+  "pypdf": "6.10.0",
+  "ruff": "0.17.1",
+  "unittest": {
+    "resultado": "aprobado",
+    "pruebas": 26,
+    "comando": "python -m unittest tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas -v"
+  },
+  "ruff_check": "aprobado",
+  "ruff_format": "6 archivos aprobados",
+  "enlaces_relativos": {
+    "count": 27,
+    "failures": []
+  },
+  "sha256_archivos": {
+    ".artifacts/s3/evaluacion/README.md": "4380263a75bd6d31deac2761e49286a7dda4e49781ddc85e6a7cd1ec9abc7cb4",
+    ".artifacts/s3/evaluacion/bloqueo-real.json": "d4ca4d76bd2eb12864d02ec73458106253dfb2dc30d6e9a43a85561ef3c2351e",
+    "docs/00-gestion/entrega-elio-s3.md": "38b7819e3481e5f9a6070e43bbd5f9ed587ab99d19279410b02caa980e4132ef",
+    "docs/00-gestion/sprint-03.md": "cb98d02adf09b53e1416194ff94df0b773817c9b021540993641bc5d10e5376e",
+    "docs/01-analisis-de-sistema/03-respuestas-documentales.md": "f49bc129f0dfd14f937274e51d403ebb06b108b8a03e4579671b252f328012e8",
+    "openspec/changes/sprint-03-respuestas-documentales-citadas/tasks.md": "4fc024ae9b2eb9337428f8a65e592f358bd5b26000b62e9314389c4b1a188e85",
+    "tecnologia/rag/tests/evaluation_respuestas/README.md": "30100d6bef17049b5247c88bf3953d135b2639c43058ac8bf8478aa37a3a7c25",
+    "tecnologia/rag/tests/evaluation_respuestas/__init__.py": "a04d739aa8274b31325716b8e9ce9a47597d8c868f3eb721ff91786ec94f2c26",
+    "tecnologia/rag/tests/evaluation_respuestas/__main__.py": "693169dbcb6937bd41c1debbcc4c719a7a83c4aa18719b2719d2f7753cea0c0f",
+    "tecnologia/rag/tests/evaluation_respuestas/core.py": "0a8e3c317b18ac49202570695f79305f169abcf9a23c4e73289c5b7db43f50bb",
+    "tecnologia/rag/tests/evaluation_respuestas/dobles.py": "5c746d513f5ffa97812c8d2d9590328bfb1a1795669e42ebd768b32171662f3e",
+    "tecnologia/rag/tests/evaluation_respuestas/test_evaluation_respuestas.py": "49f6e7e317ed9c8ac6860dc2ffd4e90ef170e8d4f76d8ca467a7a7f77c5402cb",
+    "tecnologia/rag/tests/fixtures/respuestas/casos.json": "7b849608733b41e35aa699f637b7dda4f94f96e0ec9e7b499c358c4fbe73c305",
+    "tecnologia/rag/tests/fixtures/respuestas/rubrica.md": "e11ed6f465712117907c8e67fa8b0bd444aa189233f6d01bf58de1482b6bd831"
+  },
+  "ejecucion_generativa_real": "bloqueada_no_ejecutada",
+  "regresion_completa_s2": "no_ejecutada_en_esta_entrega_aislada"
+}
