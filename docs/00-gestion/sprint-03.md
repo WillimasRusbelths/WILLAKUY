@@ -156,6 +156,15 @@ Fuera de la semana: chat con memoria, SQL conversacional, grafo/agentes, OCR,
 Android/WhatsApp, ampliación institucional sin autorización y despliegue público.
 Permanecen en backlog. Corpus sintético y tamaño pequeño limitan las conclusiones.
 
+## Avance individual de Elio — 2026-11-01
+
+[Entrega EL1–EL3](entrega-elio-s3.md): casos/rúbrica y evaluador separado con
+26 pruebas aisladas aprobadas; análisis y seguimiento documentados. Se propone
+para revisión en su rama, sin cierre conjunto. La evaluación real EL2 está
+bloqueada por J1 y H1/H2/H3/I1 ausentes en la base `c90b9d9`; EL3 final
+espera evidencia de todos. Se mantienen 0/15 tareas aceptadas: implementación
+parcial verificable no equivale a cierre. Los resultados sembrados no miden LLM.
+
 ## Validación de la planificación
 
 OpenSpec 1.14.1: propuesta, tres deltas, diseño y tareas creados; 15 tareas abiertas.

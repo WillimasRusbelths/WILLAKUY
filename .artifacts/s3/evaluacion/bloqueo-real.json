@@ -1,0 +1,37 @@
+{
+  "fecha": "2026-11-01",
+  "base_commit": "c90b9d9caee8cbe35432db3e0b43f3d437df725c",
+  "ultimo_pr": {
+    "numero": 23,
+    "estado": "integrado",
+    "entrega": "planificacion S3"
+  },
+  "rutas_ausentes": [
+    "docs/api/respuesta-documental-interface.md",
+    "tecnologia/rag/src/willakuy_rag/llm/perfil.json",
+    "tecnologia/rag/src/willakuy_rag/respuestas",
+    "tecnologia/infra/llm"
+  ],
+  "observado": {
+    "llm": [
+      ".gitkeep"
+    ],
+    "prompts": [
+      ".gitkeep"
+    ]
+  },
+  "estado": "bloqueado_no_ejecutado",
+  "dependencias": [
+    "J1",
+    "H1",
+    "H2",
+    "H3",
+    "I1"
+  ],
+  "no_acredita": [
+    "generacion_real",
+    "aceptacion_integrada",
+    "revision_conjunta"
+  ],
+  "accion": "Contrastar J1 y conectar captura al servicio H2 cuando existan; ejecutar con DB/E5/LLM propios y revisar todas las salidas."
+}
