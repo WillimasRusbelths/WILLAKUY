@@ -91,9 +91,10 @@ def test_variable_ausente_falla_y_no_imprime_el_valor(tmp_path):
     resultado = ag.comprobar_variable("WILLAKUY_TEST_ADMIN_URL", entorno=secreto)
     assert resultado["estado"] == "aprobado" and "clave-SINTETICA" not in str(resultado)
     manifiesto = {"RAG_MODEL_MANIFEST": str(tmp_path / "no-existe.json")}
-    assert ag.comprobar_variable("RAG_MODEL_MANIFEST", archivo=True, entorno=manifiesto)[
-        "estado"
-    ] == "fallido"
+    assert (
+        ag.comprobar_variable("RAG_MODEL_MANIFEST", archivo=True, entorno=manifiesto)["estado"]
+        == "fallido"
+    )
 
 
 def test_ruta_responder_ausente_bloquea_y_presente_aprueba(tmp_path):

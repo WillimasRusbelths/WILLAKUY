@@ -15,7 +15,6 @@ from urllib.parse import urlsplit
 
 import httpx
 
-
 # Misma raíz que tecnologia/infra/testing.py, sin cargar psycopg en el preflight.
 ROOT = Path(__file__).resolve().parents[2]
 PERFIL_MODELO = "qwen2.5:1.5b-instruct-q4_K_M"
@@ -99,7 +98,7 @@ def comprobar_variable(nombre, *, archivo=False, entorno=None):
 def comprobar_build_flutter(raiz=ROOT):
     if not (Path(raiz) / BUILD_FLUTTER).is_file():
         return _resultado(
-            "build_flutter_web", "fallido", "Compile Flutter web con API_BASE_URL antes de ejecutar."
+            "build_flutter_web", "fallido", "Compile Flutter web con API_BASE_URL primero."
         )
     return _resultado("build_flutter_web", "aprobado", "Build web encontrado.")
 
@@ -158,9 +157,7 @@ def main(argv=None):
     parser.add_argument(
         "--llm-url", default=os.environ.get("WILLAKUY_LLM_BASE_URL", LLM_URL_DEFECTO)
     )
-    parser.add_argument(
-        "--llm-model", default=os.environ.get("WILLAKUY_LLM_MODEL", PERFIL_MODELO)
-    )
+    parser.add_argument("--llm-model", default=os.environ.get("WILLAKUY_LLM_MODEL", PERFIL_MODELO))
     parser.add_argument("--output", type=Path, default=ROOT / SALIDA_DEFECTO)
     args = parser.parse_args(argv)
     comprobaciones = ejecutar_preflight(args.llm_url, args.llm_model)
