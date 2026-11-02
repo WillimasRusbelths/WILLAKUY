@@ -153,13 +153,19 @@ def _git(*argumentos):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--modo", choices=["preflight"], default="preflight")
+    parser.add_argument("--modo", choices=["preflight", "controlado"], default="preflight")
     parser.add_argument(
         "--llm-url", default=os.environ.get("WILLAKUY_LLM_BASE_URL", LLM_URL_DEFECTO)
     )
     parser.add_argument("--llm-model", default=os.environ.get("WILLAKUY_LLM_MODEL", PERFIL_MODELO))
     parser.add_argument("--output", type=Path, default=ROOT / SALIDA_DEFECTO)
+    parser.add_argument("--api-url", default="http://127.0.0.1:8000")
+    parser.add_argument("--proveedor-puerto", type=int, default=11435)
     args = parser.parse_args(argv)
+    if args.modo == "controlado":
+        from tecnologia.infra.acceptance_controlado import main_controlado
+
+        return main_controlado(args)
     comprobaciones = ejecutar_preflight(args.llm_url, args.llm_model)
     informe = {
         "modo": args.modo,
