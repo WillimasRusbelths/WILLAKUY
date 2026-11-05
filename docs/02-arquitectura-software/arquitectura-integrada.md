@@ -1,6 +1,6 @@
 # Arquitectura integrada de WILLAKUY
 
-Responsable: Juan Josué. Vista actualizada el 2026-10-28, America/Lima.
+Responsable: Juan Josué. Vista actualizada el 2026-11-04, America/Lima.
 Base integrada: `4bc2625` (S1, herramienta SQL y preparación/disponibilidad S2).
 H1/H2 están fusionados en `main` (`6eef414`/`b7d72e7`); el backend y sus contratos
 se integraron con autorización de Juan mediante el
@@ -43,7 +43,7 @@ Jhonathan. Esta vista no representa un despliegue institucional ya operativo.
 
 ## Contratos y datos
 
-[OpenAPI](../api/openapi.yaml) define seis rutas integradas en `main`: salud SQL,
+[OpenAPI](../api/openapi.yaml) conserva las seis rutas de la base `main`: salud SQL,
 catálogos, listado, detalle, búsqueda documental y disponibilidad documental S2.
 Las cinco rutas previas conservan schemas/semántica de datos. El
 [contrato RAG](../api/rag-interface.md) añade `preparar` y
@@ -59,6 +59,27 @@ RAG devuelve fragmentos con documento, hash/versión, página y URL. Corpus vac�
 es éxito vacío; fallo de DB/modelo es error seguro. El texto del PDF es dato,
 incluido contenido adversarial: no se ejecuta. Recuperación no implica generación
 ni demuestra vigencia normativa de un documento.
+
+## Construcción S3 en esta rama
+
+J2 añade el POST `/api/v1/documentos/responder` y su séptimo contrato HTTP con
+validación, errores, cupo/plazo y CORS; no está integrado en `main` ni conectado
+todavía a H1/H2. El backend recupera evidencia mediante el proveedor preparado S2,
+deduplica y mantiene su mapa de fuentes. El adaptador de servicio de respuesta
+recibe copias de ese contexto; toda salida se valida contra el mapa original.
+Sin servicio, conserva abstención para corpus vacío y 503 con fuentes si hay evidencia.
+
+La fábrica inyectable de `create_app` es una frontera de composición local del
+backend pendiente de conciliar con la interfaz pública de Henry. No se atribuye
+al paquete RAG un símbolo Python inexistente ni se implementan allí prompts o LLM.
+El servicio real/perfil, el transporte y los presupuestos internos siguen pendientes
+de H1/H2/H3. Los diagramas conservan la arquitectura integrada S2: no muestran un
+generador ni un despliegue S3 ficticios. No se modifica su geometría ni sus fuentes.
+
+El cierre espera el trabajo iniciado antes de cerrar el adaptador y liberar el
+Engine. Tras timeout HTTP o cancelación, la recuperación tardía sigue observada,
+retiene el cupo y no inicia inferencia nueva. Pruebas y límites en la
+[entrega S3 de Juan](../00-gestion/entrega-juan-s3.md).
 
 ## Ciclo documental de S2 integrado en main
 
