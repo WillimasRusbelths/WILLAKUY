@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/app_config.dart';
 import '../domain/consulta_repository.dart';
+import '../domain/respuesta_documental.dart';
 
 class HttpConsultaRepository implements ConsultaRepository {
   HttpConsultaRepository({
@@ -192,5 +193,202 @@ class HttpConsultaRepository implements ConsultaRepository {
         );
       }).toList();
     });
+  }
+
+  @override
+  Future<RespuestaDocumental> responder(String consulta) async {
+    final q = normalizarConsultaRespuesta(consulta);
+    if (q.isEmpty || q.runes.length > 500) {
+      throw const ConsultaFailure(
+        'Escribe una consulta de 1 a 500 caracteres.',
+      );
+    }
+    final uri = _baseUrl.replace(
+      pathSegments: ['api', 'v1', 'documentos', 'responder'],
+    );
+    final http.Response response;
+    try {
+      response = await _client
+          .post(
+            uri,
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json; charset=utf-8',
+            },
+            body: jsonEncode({'consulta': q}),
+          )
+          .timeout(const Duration(seconds: 30));
+    } on TimeoutException {
+      throw const ConsultaFailure(
+        'La solicitud tardó demasiado. Puedes reintentar.',
+      );
+    } on http.ClientException {
+      throw const ConsultaFailure(
+        'No se pudo conectar con el servicio. Puedes reintentar.',
+      );
+    }
+    return _decode(() {
+      final status = response.statusCode;
+      if (!{200, 422, 429, 503, 504}.contains(status)) {
+        throw const ConsultaFailure(
+          'No se pudo generar la respuesta. Puedes buscar evidencia o reintentar.',
+        );
+      }
+      final json =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      if (status != 200) throw _falloRespuesta(json, status);
+      return _respuesta(json, q);
+    });
+  }
+
+  static Map<String, dynamic> _objeto(Object? value, Set<String> campos) {
+    if (value is! Map<String, dynamic> ||
+        value.length != campos.length ||
+        !campos.every(value.containsKey)) {
+      throw const FormatException();
+    }
+    return value;
+  }
+
+  static String _texto(Map<String, dynamic> json, String key) {
+    final value = _string(json, key);
+    if (normalizarConsultaRespuesta(value).isEmpty) {
+      throw const FormatException();
+    }
+    return value;
+  }
+
+  static final _idCita = RegExp(r'^F[1-5]$');
+  static final _version = RegExp(r'^[a-f0-9]{64}$');
+  static final _urlFuente = RegExp(r'^https?://[^/?#@]+(?:[/?#].*)?$');
+  static final _espacioOBarra = RegExp(
+    r'[\u0000-\u0020\u007f-\u009f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\\]',
+  );
+
+  static Map<String, FuenteRespuesta> _fuentes(Object? value) {
+    if (value is! List || value.length > 5) throw const FormatException();
+    final fuentes = <String, FuenteRespuesta>{};
+    for (final item in value) {
+      final json = _objeto(item, {
+        'cita_id',
+        'documento_id',
+        'titulo',
+        'version',
+        'pagina',
+        'texto',
+        'fuente_url',
+      });
+      final id = _string(json, 'cita_id');
+      final version = _string(json, 'version');
+      final url = _string(json, 'fuente_url');
+      if (!_idCita.hasMatch(id) ||
+          fuentes.containsKey(id) ||
+          !_version.hasMatch(version) ||
+          !_urlFuente.hasMatch(url) ||
+          _espacioOBarra.hasMatch(url)) {
+        throw const FormatException();
+      }
+      fuentes[id] = FuenteRespuesta(
+        citaId: id,
+        documentoId: _texto(json, 'documento_id'),
+        titulo: _texto(json, 'titulo'),
+        version: version,
+        pagina: _int(json, 'pagina', minimum: 1),
+        texto: _texto(json, 'texto'),
+        fuente: _source(json),
+      );
+    }
+    return Map.unmodifiable(fuentes);
+  }
+
+  static RespuestaDocumental _respuesta(
+    Map<String, dynamic> json,
+    String consulta,
+  ) {
+    _objeto(json, {'consulta', 'estado', 'afirmaciones', 'fuentes'});
+    if (_string(json, 'consulta') != consulta) throw const FormatException();
+    final estado = switch (json['estado']) {
+      'respondida' => EstadoRespuestaDocumental.respondida,
+      'sin_evidencia' => EstadoRespuestaDocumental.sinEvidencia,
+      _ => throw const FormatException(),
+    };
+    final fuentes = _fuentes(json['fuentes']);
+    final items = json['afirmaciones'] as List<dynamic>;
+    if (estado == EstadoRespuestaDocumental.sinEvidencia) {
+      if (items.isNotEmpty || fuentes.isNotEmpty) throw const FormatException();
+    } else if (items.isEmpty || items.length > 3 || fuentes.isEmpty) {
+      throw const FormatException();
+    }
+    final usadas = <String>{};
+    final afirmaciones = items.map((item) {
+      final json = _objeto(item, {'texto', 'citas'});
+      final texto = _texto(json, 'texto');
+      final citas = (json['citas'] as List<dynamic>).cast<String>();
+      if (texto.runes.length > 400 ||
+          citas.isEmpty ||
+          citas.length > 5 ||
+          citas.toSet().length != citas.length ||
+          !citas.every(fuentes.containsKey)) {
+        throw const FormatException();
+      }
+      usadas.addAll(citas);
+      return AfirmacionDocumental(
+        texto: texto,
+        citas: List.unmodifiable(citas),
+      );
+    }).toList();
+    if (usadas.length != fuentes.length) throw const FormatException();
+    return RespuestaDocumental(
+      consulta: consulta,
+      estado: estado,
+      afirmaciones: List.unmodifiable(afirmaciones),
+      fuentes: fuentes,
+    );
+  }
+
+  static RespuestaFailure _falloRespuesta(
+    Map<String, dynamic> json,
+    int status,
+  ) {
+    final (codigo, esperado, mensaje) = switch (status) {
+      422 => (
+        CodigoFalloRespuesta.entradaInvalida,
+        'ENTRADA_INVALIDA',
+        'Revisa la consulta e inténtalo nuevamente.',
+      ),
+      429 => (
+        CodigoFalloRespuesta.generacionOcupada,
+        'GENERACION_OCUPADA',
+        'Ya hay una generación en curso. Puedes reintentar.',
+      ),
+      503 => (
+        CodigoFalloRespuesta.generacionNoDisponible,
+        'GENERACION_NO_DISPONIBLE',
+        'No se pudo generar la respuesta. Puedes reintentar.',
+      ),
+      _ => (
+        CodigoFalloRespuesta.generacionAgotada,
+        'GENERACION_AGOTADA',
+        'La generación tardó demasiado. Puedes reintentar.',
+      ),
+    };
+    _objeto(json, {
+      'codigo',
+      'mensaje',
+      'id_solicitud',
+      if (status != 422) 'fuentes',
+    });
+    _texto(json, 'mensaje');
+    if (_string(json, 'codigo') != esperado) throw const FormatException();
+    final fuentes = status == 422
+        ? const <String, FuenteRespuesta>{}
+        : _fuentes(json['fuentes']);
+    if (status == 429 && fuentes.isNotEmpty) throw const FormatException();
+    return RespuestaFailure(
+      mensaje,
+      codigo: codigo,
+      idSolicitud: _texto(json, 'id_solicitud'),
+      fuentes: fuentes,
+    );
   }
 }
