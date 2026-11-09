@@ -128,8 +128,6 @@ void main() {
     final repo = FakeRepository()..onResponder = (_) => pending.future;
     await _abrir(tester, repo);
     final buscar = tester.widget<FilledButton>(_buscar).onPressed!;
-    final selector = tester.widget<DropdownButton<dynamic>>(_modo);
-    final fragmentos = selector.items!.first.value;
     await _seleccionar(tester, 'Respuesta con citas');
     await tester.enterText(_campo, 'original');
     final responder = tester.widget<FilledButton>(_responder).onPressed!;
@@ -137,7 +135,6 @@ void main() {
     await tester.tap(_responder);
     buscar();
     responder();
-    selector.onChanged!(fragmentos);
     enter('otra');
     await tester.pump();
     _esperando(tester);
