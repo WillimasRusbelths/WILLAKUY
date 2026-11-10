@@ -97,6 +97,12 @@ Informes locales (ignorados por git) en `.artifacts/s3/henry/`. Commit base `c90
   PYTHONPATH="$TMP/httpx_pkg" tecnologia/rag/.venv/Scripts/python.exe     tecnologia/rag/tests/smoke_beatapi.py --recuperador real --pausa 10
   ```
 
+  **Segundo intento (2026-11-10, tarde):** la clave seguía ausente (proceso, usuario y máquina), así que no se
+  hizo ninguna llamada. Quedó preparada la base persistente `willakuy_henry_s3_smoke_test` (PostgreSQL
+  16.12/pgvector 0.8.1 en el contenedor propio `willakuy-henry-s3-pg`, tablas `rag_*` migradas) y un lanzador
+  local no versionado, `.artifacts/s3/henry/ejecutar-smoke-real.sh`, que arranca el contenedor, fija las
+  variables de §4 y ejecuta el smoke con `--recuperador real --pausa 10`; sin clave sale con código 2.
+
   Sin `--recuperador real` usa los fragmentos sintéticos de siempre. Una llamada por caso, sin reintentos; si
   el proveedor devuelve 429 se detiene y lo registra como resultado.
 
