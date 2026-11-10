@@ -106,9 +106,39 @@ class GeneradorMedido:
             self.segundos = time.monotonic() - inicio
 
 
-async def ejecutar_caso(caso, cliente):
+def crear_recuperador_real():
+    """Recuperador REAL (E5 + PostgreSQL/pgvector) sobre el PDF SINTÉTICO de tests.
+
+    Usa las mismas variables que las pruebas reales del proyecto: `RAG_TEST_DATABASE_URL` (una
+    base propia de pruebas) y `RAG_TEST_MODEL_MANIFEST`. La base debe estar migrada hasta
+    `0002_corpus_rag`, como la deja el fixture `postgres_url`. La ingesta es idempotente.
+    """
+    from willakuy_rag.config import Settings
+    from willakuy_rag.retrieval import Retriever
+
+    url, manifiesto = (
+        os.environ.get("RAG_TEST_DATABASE_URL"),
+        os.environ.get("RAG_TEST_MODEL_MANIFEST"),
+    )
+    if not url or not manifiesto:
+        raise SystemExit(
+            "Defina RAG_TEST_DATABASE_URL y RAG_TEST_MODEL_MANIFEST para --recuperador real."
+        )
+    fixtures = RAIZ / "tecnologia" / "rag" / "tests" / "fixtures"
+    documento = json.loads((fixtures / "api.json").read_text(encoding="utf-8"))["documento"]
+    retriever = Retriever(Settings(url, Path(manifiesto)))
+    retriever.ingest(
+        fixtures / "convocatoria-sintetica.pdf",
+        document_id=documento["documento_id"],
+        title=documento["titulo"],
+        source_url=documento["fuente_url"],
+    )
+    return retriever
+
+
+async def ejecutar_caso(caso, cliente, retriever=None):
     generador = GeneradorMedido(cliente)
-    retriever = RetrieverSintetico()
+    retriever = retriever or RetrieverSintetico()
     servicio = ServicioRespuesta(retriever, generador)
     registro = {"id": caso["id"], "pregunta": caso["pregunta"], "esperado": caso["esperado"]}
     inicio = time.monotonic()
@@ -173,6 +203,11 @@ def seleccionar(ids):
 
 async def ejecutar(args, clave, transporte=None):
     """`transporte` solo lo usan los tests (httpx.MockTransport); en real es None."""
+    retriever = None
+    if getattr(args, "recuperador", "sintetico") == "real":
+        inicio = time.monotonic()
+        retriever = crear_recuperador_real()
+        print(f"Recuperador real preparado e ingesta sintética: {time.monotonic() - inicio:.1f}s")
     cliente = ClienteChatCompletions(
         base_url=args.base_url,
         modelo=args.modelo,
@@ -189,7 +224,7 @@ async def ejecutar(args, clave, transporte=None):
             continue
         if indice:
             await asyncio.sleep(args.pausa)
-        registro = await ejecutar_caso(caso, cliente)
+        registro = await ejecutar_caso(caso, cliente, retriever)
         registros.append(registro)
         print(
             f"[{registro['id']}] resultado={registro['resultado']}"
@@ -213,6 +248,12 @@ def main(argv=None):
         choices=[caso["id"] for caso in CASOS],
         help="ejecuta solo este caso (repetible); sin la opción se ejecutan todos",
     )
+    parser.add_argument(
+        "--recuperador",
+        choices=("sintetico", "real"),
+        default="sintetico",
+        help="'real' usa E5 + PostgreSQL/pgvector con el PDF sintético de tests",
+    )
     parser.add_argument("--salida", type=Path, default=None)
     args = parser.parse_args(argv)
 
@@ -232,9 +273,11 @@ def main(argv=None):
 
     informe = {
         "aviso": (
-            "Prueba real acotada con corpus SINTÉTICO y retriever controlado. No es integración "
-            "con PostgreSQL/E5, ni aceptación semántica general, ni cierre de H2 o H3."
+            "Prueba real acotada con corpus SINTÉTICO. Con recuperador 'sintetico' no es "
+            "integración con PostgreSQL/E5; en ningún caso es aceptación semántica ni cierre de "
+            "H2 o H3."
         ),
+        "recuperador": args.recuperador,
         "fecha_utc": inicio.isoformat(timespec="seconds"),
         "commit": _git("rev-parse", "--short", "HEAD"),
         "arbol_modificado": bool(_git("status", "--porcelain")),

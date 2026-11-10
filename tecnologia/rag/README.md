@@ -405,8 +405,7 @@ defecto: sin `WILLAKUY_LLM_BASE_URL`, `WILLAKUY_LLM_MODEL` y `WILLAKUY_LLM_API_K
 paquete: Juanjo debe declararlo y reconciliar `uv.lock`; este cambio no toca ni `pyproject.toml`
 ni el lockfile (propuesta exacta en [la entrega](../../docs/00-gestion/entrega-henry-s3.md)).
 (2) El PR #28 sigue en borrador y no está en `main`; el nombre de la fábrica y las variables son
-propuestas. (3) La verificación con PostgreSQL/pgvector y E5 reales no se ha podido ejecutar
-(ver la entrega). (4) Falta la aprobación del equipo del cambio de proveedor.
+propuestas. (3) Falta la prueba con BeatAPI real sobre el recuperador real (necesita la clave; ver la entrega). (4) Falta la aprobación del equipo del cambio de proveedor.
 
 **Pruebas.** `tests/test_respuestas_{validacion,servicio,cliente,adaptador}.py` no necesitan PostgreSQL
 ni E5. Usan dobles identificados como solo para tests (retriever, generador y
@@ -440,8 +439,8 @@ PYTHONPATH="$TMP/httpx_pkg" tecnologia/rag/.venv/Scripts/python.exe -m pytest \
 (`$TMP` es un directorio desechable fuera del repositorio; esta dependencia temporal no
 sustituye la declaración runtime que debe coordinar Juanjo.) Esta suite **no** usa
 PostgreSQL, E5 ni BeatAPI: el `Retriever` real se ejercita con el almacén y el codificador
-sustituidos por dobles. Las pruebas con PostgreSQL y modelo real (`-m 'postgres or real_model'`)
-no se ejecutaron para este cambio.
+sustituidos por dobles. Las 24 pruebas con PostgreSQL y modelo real (`-m 'postgres or real_model'`) se ejecutaron el
+2026-11-10 en una base propia y pasaron; el detalle está en la entrega.
 
 **Prueba real acotada (opcional, manual).** `tests/smoke_beatapi.py` (no lo recoge pytest) usa
 el cliente y el servicio reales con un retriever de fragmentos **sintéticos**: un caso positivo
@@ -449,7 +448,8 @@ con cita y un negativo que exige abstención, una llamada por caso, sin reintent
 detiene si el proveedor limita. Necesita `BEATAPI_API_KEY` en el entorno de la terminal (se lee
 solo de ahí; no se imprime ni se escribe) y escribe un JSON en `.artifacts/s3/henry/`
 (ignorado por git) con modelo devuelto, resultado, `finish_reason`, tokens y tiempos.
-No es integración con PostgreSQL/E5, ni aceptación semántica, ni cierre de H2/H3.
+Con `--recuperador real` usa E5 + PostgreSQL/pgvector (base propia `*_test` migrada, `RAG_TEST_DATABASE_URL`
+y `RAG_TEST_MODEL_MANIFEST`) sobre el PDF sintético. No es aceptación semántica ni cierre de H2/H3.
 
 ```bash
 PYTHONPATH="$TMP/httpx_pkg" tecnologia/rag/.venv/Scripts/python.exe tecnologia/rag/tests/smoke_beatapi.py

@@ -1,10 +1,11 @@
 # Entrega S3 — Henry (H1, H2, H3)
 
 Fecha: 2026-11-10, America/Lima. Rama local: `feat/s3-h1-h3-generacion-local`, creada desde
-`c90b9d9` (`main` remoto avanzó a `6d6c4a2`). Cambio: `sprint-03-respuestas-documentales-citadas`.
+`c90b9d9` y con `origin/main` (`6d6c4a2`) integrado por merge normal. Cambio: `sprint-03-respuestas-documentales-citadas`.
 
-**Estado: trabajo aislado, probado con dobles y con una prueba real parcial de BeatAPI. No está
-integrado, no hay prueba con PostgreSQL/pgvector ni E5 reales, y el proveedor BeatAPI no ha sido
+**Estado: trabajo aislado, no integrado en `main`. Probado con dobles, con recuperación real (E5 +
+PostgreSQL 16/pgvector, datos sintéticos) y con una prueba real parcial de BeatAPI del 2026-11-04. La
+prueba de BeatAPI sobre el recuperador real está pendiente de la clave, y el proveedor BeatAPI no ha sido
 aprobado por el equipo.** Este documento no marca el checklist compartido (lo coordina Elio) ni
 declara cerrado H1, H2, H3 ni el sprint. No se han atribuido revisiones o conformidades que no
 consten.
@@ -14,8 +15,8 @@ consten.
 | Tarea | Entregable | Verificación realizada | Qué falta |
 |---|---|---|---|
 | H1 | [`llm/perfil.json`](../../tecnologia/rag/src/willakuy_rag/llm/perfil.json) y [propuesta BeatAPI](propuesta-h1-beatapi.md) | Documental. El alias `glm-5.3-flash-free` no publica versión, digest ni licencia: quedan `null` y no se inventan | Acuerdo de Juanjo/Jhonathan sobre el proveedor; licencia, retención y términos de BeatAPI |
-| H2 | `respuestas/`, `prompts/`, `llm/cliente.py`, `respuestas/adaptador.py`, `respuestas/fabrica.py` | 248 pruebas con dobles solo de tests; 349 en la regresión RAG sin DB/E5; compatibilidad con el backend del PR #28 (§2) | Ejecución con PostgreSQL/pgvector y E5 reales; integración en `main` |
-| H3 | Límites y fallos (20 s total, 2 s conexión, 64 KiB, una llamada, sin reintento, cierre) y `tests/smoke_beatapi.py` | Límites con `httpx.MockTransport`. Smoke real con BeatAPI el 2026-11-04 (tabla de §3) | Repetir el smoke (hoy no hay clave en la sesión) y la corrida con DB/E5 |
+| H2 | `respuestas/`, `prompts/`, `llm/cliente.py`, `respuestas/adaptador.py`, `respuestas/fabrica.py` | 279 pruebas S3 con dobles solo de tests; regresión RAG completa; 24 pruebas reales con E5 + pgvector; compatibilidad con J1 y con el backend del PR #28 (§2, §4) | Integración en `main` y recorrido con DB completa (J2/I3) |
+| H3 | Límites y fallos (20 s total, 2 s conexión, 64 KiB, una llamada, sin reintento, cierre) y `tests/smoke_beatapi.py` | Límites con `httpx.MockTransport`. Smoke real con BeatAPI el 2026-11-04 (tabla de §3) | Repetir el smoke con clave y recuperador real (comando en §3) |
 
 Las pruebas con dobles verifican estructura, orquestación, límites y manejo de errores. **No
 acreditan respaldo semántico**, compatibilidad con otro proveedor ni aceptación del sprint (EL2 evalúa
@@ -84,25 +85,45 @@ Informes locales (ignorados por git) en `.artifacts/s3/henry/`. Commit base `c90
   inferencia del código; solo se observó una, rechazada por clave inválida). Contenían fragmentos sintéticos,
   nunca la clave real ni documentos reales. Corregido: el fixture impone el transporte simulado y se
   verificó con un proxy muerto. La cifra exacta no se puede recuperar.
-- **Hoy (2026-11-10) no se repitió el smoke:** `BEATAPI_API_KEY` no está definida en la sesión (comprobado
-  solo su presencia, nunca su valor). Para repetirlo, desde su terminal:
-  `BEATAPI_API_KEY=… PYTHONPATH="$TMP/httpx_pkg" tecnologia/rag/.venv/Scripts/python.exe tecnologia/rag/tests/smoke_beatapi.py`.
+- **Hoy (2026-11-10) no se repitió el smoke con BeatAPI:** `BEATAPI_API_KEY` no está definida en la sesión
+  (se comprobó solo su presencia, en proceso y en el entorno de usuario, nunca su valor). Comando exacto para
+  ejecutarlo después, con la clave definida solo en la terminal (`export BEATAPI_API_KEY=…` sin escribirla en
+  archivos), con recuperación **real** y una pausa que respete los límites del proveedor:
 
-## 4. Entorno para la prueba con PostgreSQL/pgvector y E5 (2026-11-10)
+  ```bash
+  # DB propia terminada en _test, migrada hasta 0002_corpus_rag, y E5 descargado (ver §4)
+  export RAG_TEST_DATABASE_URL='postgresql+psycopg://USUARIO:CLAVE_LOCAL@127.0.0.1:PUERTO/BASE_test'
+  export RAG_TEST_MODEL_MANIFEST="$HOME/.cache/willakuy/e5/willakuy-model.json" HF_HUB_OFFLINE=1
+  PYTHONPATH="$TMP/httpx_pkg" tecnologia/rag/.venv/Scripts/python.exe     tecnologia/rag/tests/smoke_beatapi.py --recuperador real --pausa 10
+  ```
+
+  Sin `--recuperador real` usa los fragmentos sintéticos de siempre. Una llamada por caso, sin reintentos; si
+  el proveedor devuelve 429 se detiene y lo registra como resultado.
+
+## 4. Entorno y prueba real con PostgreSQL/pgvector y E5 (2026-11-10)
+
+Preparado de forma aislada, con las versiones y mecanismos fijados por el proyecto:
 
 | Recurso | Estado |
 |---|---|
-| Docker | Instalado; el daemon no corre (`dockerDesktopLinuxEngine` ausente) |
-| pgvector | PostgreSQL 18 local (puerto 5432) sin `vector`; el proyecto usa pgvector sobre PostgreSQL 16 |
-| E5 | Sin manifiesto ni caché; `RAG_MODEL_MANIFEST` y `RAG_TEST_MODEL_MANIFEST` sin definir |
-| Variables de DB | `WILLAKUY_TEST_ADMIN_URL` sin definir; `tecnologia/infra/.env` no existe |
+| Docker Desktop | Iniciado (29.2.1). Contenedores ajenos existentes no se tocaron |
+| PostgreSQL | Contenedor propio `willakuy-henry-s3-pg`: imagen `pgvector/pgvector:0.8.1-pg16` por el digest de `compose.yaml`; PostgreSQL 16.12 y extensión `vector` 0.8.1; solo en `127.0.0.1:55432`, contraseña aleatoria fuera del repositorio. El PostgreSQL 18 local no se usó |
+| E5 | `willakuy-rag descargar-modelo` (`intfloat/multilingual-e5-small`, revisión fijada `614241f6…`, MIT) con verificación de hashes, en `~/.cache/willakuy/e5`, fuera de Git |
+| Entorno Python | `tecnologia/rag/.venv` de Henry (versiones idénticas a las del paquete: torch 2.8.0+cpu, transformers 4.57.1, sentence-transformers 5.1.1…) más `httpx==0.28.1` temporal fuera del repositorio |
 | Clave BeatAPI | No definida |
-| `uv` | No está en PATH; se usó `pip` para dependencias temporales |
-| `.venv` raíz | Sin dependencias; `tecnologia/rag/.venv` tiene numpy/psycopg/torch/pytest, no `httpx` |
+| `uv` | No está en PATH; el runner global `tecnologia.infra.test_python` no se usó (exige además dependencias del backend). Se reutilizó `temporary_databases` del proyecto para crear/borrar bases `*_test` |
+| LLM local | No se instaló ni descargó ninguno |
 
-Por tanto, **la prueba real acotada con PostgreSQL/E5 no se ejecutó**. No se descargó el modelo E5 (unos
-GB), no se arrancó Docker ni se instaló ningún LLM. Observación de seguridad local: PostgreSQL 18 escucha en
-`0.0.0.0:5432`; confirmar que el equipo del integrante no está expuesto.
+Resultados:
+
+| Prueba | Resultado |
+|---|---|
+| Las 24 pruebas `postgres`/`real_model` de `tecnologia/rag/tests` (E5 CPU y pgvector reales, base temporal propia) | **24 aprobadas**, 151 s. Salida: `.artifacts/s3/henry/20261110/rag-postgres-e5-real.txt` |
+| Recuperador **real** (PDF sintético ingerido, E5 + pgvector) → `ServicioRespuesta` y → `ServicioGeneracion.responder(fuentes numeradas)` con proveedor LLM **simulado** | respondida con F1 = página 2 por ambos caminos; abstención con fuentes vacías. Los fragmentos reales (siete claves) pasan la validación de J1 incluida `fuente_url`. Carga de E5 + ingesta: 56,7 s en frío. Salida: `.artifacts/s3/henry/20261110/retriever-real-llm-simulado.txt` |
+
+Lo que **no** está probado: el recorrido con BeatAPI real sobre el recuperador real (falta la clave),
+la fidelidad semántica (EL2) y el backend real con la DB completa (J2/I3). Observación de seguridad local:
+el PostgreSQL 18 de Windows escucha en `0.0.0.0:5432`; confirmar que el equipo no está expuesto.
 
 ## 5. `httpx` como dependencia runtime (para Juanjo; no aplicado)
 
@@ -139,12 +160,14 @@ PYTHONPATH="$TMP/httpx_pkg" tecnologia/rag/.venv/Scripts/python.exe -m pytest \
 | Suite anterior (línea base, antes de los cambios) | 217 aprobadas |
 | Suite S3 anterior más `test_respuestas_adaptador.py` | 248 aprobadas |
 | Con `test_respuestas_url.py` (corrección de `fuente_url`) | **279 aprobadas** |
-| `pytest tecnologia/rag/tests -m "not postgres and not real_model"` | **380 aprobadas**, 24 deseleccionadas (requieren PostgreSQL/E5) |
+| `pytest tecnologia/rag/tests -m "not postgres and not real_model"` | **406 aprobadas** tras el merge con `main`, 24 deseleccionadas (las reales, abajo) |
+| `pytest … -m 'postgres or real_model'` (E5 + pgvector reales) | **24 aprobadas** (§4) |
 | Backend PR #28 + integración temporal | **41 aprobadas** (copia temporal, §2) |
+| Salida del adaptador frente a los ejemplos `respondida` y `sin_evidencia` de `contrato.openapi.json` (J1) | idéntica |
 | `ruff check` y `ruff format --check` sobre archivos de S3 | sin hallazgos / 17 formateados |
 
-No se ejecutaron las 24 pruebas `postgres`/`real_model`, ni Flutter, ni la aceptación de S2, porque este
-cambio no toca esos recorridos y faltan los recursos de §4.
+No se ejecutaron Flutter, la aceptación de S2 ni la suite del backend con DB completa: este cambio no
+toca esos recorridos.
 
 ## 7. Estado frente a los demás avances (solo lectura, sin atribuir aprobaciones)
 
@@ -165,7 +188,5 @@ con Elio, no se inventa aquí.
 - **Jhonathan:** decidir proveedor (BeatAPI externo u Ollama local) y adaptar el preflight de I2/I3.
 - **Elio:** conectar la captura de EL2 con `contexto` enviado; el checklist lo actualiza al contrastar evidencia.
 - **Williams:** sin cambio de contrato.
-- **Henry:** repetir el smoke con clave en su terminal; ejecutar la corrida con PostgreSQL/pgvector y E5 cuando
-  Docker y el modelo estén disponibles; revisión conjunta del equipo antes de integrar.
-- **Git:** la rama no tiene commits propios; todos los cambios están sin confirmar. Integrar `origin/main` no
-  genera conflictos de archivos, pero no se ha fusionado: requiere confirmación.
+- **Henry:** repetir el smoke con clave y `--recuperador real` (§3); revisión conjunta del equipo antes de integrar.
+- **Git:** commits locales sin publicar (`cec91d2` y el merge normal de `origin/main`); sin push.
