@@ -1,0 +1,522 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WILLAKUY S3 J1 — borrador, sin ruta runtime",
+    "version": "0.1.0-propuesta"
+  },
+  "x-estado": "contrato-http-coordinado-conformidad-comunicada-por-juan",
+  "x-sintetico": true,
+  "paths": {
+    "/api/v1/documentos/responder": {
+      "post": {
+        "operationId": "responder_documentos",
+        "summary": "PROPUESTA J1: responder con evidencia documental",
+        "description": "No implementado. Contrato para coordinación D2. Sin parámetros URL. Normalizar consulta con str.strip antes de validar su longitud. Reglas entre campos en respuesta-documental-interface.md.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SolicitudRespuesta"
+              },
+              "examples": {
+                "consulta": {
+                  "value": {
+                    "consulta": "Qué formulario se requiere para postular?"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Respuesta o abstención válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaDocumental"
+                },
+                "examples": {
+                  "respondida": {
+                    "summary": "SINTÉTICO: respuesta de forma, no generación ejecutada",
+                    "value": {
+                      "consulta": "Qué formulario se requiere para postular?",
+                      "estado": "respondida",
+                      "afirmaciones": [
+                        {
+                          "texto": "Se requiere el formulario DEMO-A y una copia del diploma.",
+                          "citas": [
+                            "F1"
+                          ]
+                        }
+                      ],
+                      "fuentes": [
+                        {
+                          "documento_id": "doc-demo-001",
+                          "titulo": "Convocatoria sintética de prueba",
+                          "version": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+                          "fuente_url": "https://example.org/fixtures/convocatoria-sintetica.pdf",
+                          "cita_id": "F1",
+                          "pagina": 2,
+                          "texto": "DOCUMENTO SINTETICO: Requisitos de demostracion.\nPara postular se requiere el formulario DEMO-A y una copia del diploma.\nLos documentos se presentan en la mesa de partes de prueba."
+                        }
+                      ]
+                    }
+                  },
+                  "sin_evidencia": {
+                    "summary": "SINTÉTICO: abstención sin afirmaciones ni fuentes",
+                    "value": {
+                      "consulta": "Cuál es el correo de mesa de partes?",
+                      "estado": "sin_evidencia",
+                      "afirmaciones": [],
+                      "fuentes": []
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "ID generado por el servidor; coincide con id_solicitud en errores",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Entrada inválida antes de consultar servicios",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "entrada_invalida": {
+                    "value": {
+                      "codigo": "ENTRADA_INVALIDA",
+                      "mensaje": "Revise los parametros de entrada.",
+                      "id_solicitud": "solicitud-sintetica"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "ID generado por el servidor; coincide con id_solicitud en errores",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Ya hay una generacion en curso. Intente nuevamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorGeneracion429"
+                },
+                "examples": {
+                  "sin_fuentes": {
+                    "value": {
+                      "codigo": "GENERACION_OCUPADA",
+                      "mensaje": "Ya hay una generacion en curso. Intente nuevamente.",
+                      "id_solicitud": "solicitud-sintetica",
+                      "fuentes": []
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "ID generado por el servidor; coincide con id_solicitud en errores",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Generacion temporalmente no disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorGeneracion503"
+                },
+                "examples": {
+                  "sin_fuentes": {
+                    "value": {
+                      "codigo": "GENERACION_NO_DISPONIBLE",
+                      "mensaje": "Generacion temporalmente no disponible.",
+                      "id_solicitud": "solicitud-sintetica",
+                      "fuentes": []
+                    }
+                  },
+                  "con_fuentes": {
+                    "value": {
+                      "codigo": "GENERACION_NO_DISPONIBLE",
+                      "mensaje": "Generacion temporalmente no disponible.",
+                      "id_solicitud": "solicitud-sintetica",
+                      "fuentes": [
+                        {
+                          "documento_id": "doc-demo-001",
+                          "titulo": "Convocatoria sintética de prueba",
+                          "version": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+                          "fuente_url": "https://example.org/fixtures/convocatoria-sintetica.pdf",
+                          "cita_id": "F1",
+                          "pagina": 2,
+                          "texto": "DOCUMENTO SINTETICO: Requisitos de demostracion.\nPara postular se requiere el formulario DEMO-A y una copia del diploma.\nLos documentos se presentan en la mesa de partes de prueba."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "ID generado por el servidor; coincide con id_solicitud en errores",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Se agoto el tiempo de generacion.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorGeneracion504"
+                },
+                "examples": {
+                  "sin_fuentes": {
+                    "value": {
+                      "codigo": "GENERACION_AGOTADA",
+                      "mensaje": "Se agoto el tiempo de generacion.",
+                      "id_solicitud": "solicitud-sintetica",
+                      "fuentes": []
+                    }
+                  },
+                  "con_fuentes": {
+                    "value": {
+                      "codigo": "GENERACION_AGOTADA",
+                      "mensaje": "Se agoto el tiempo de generacion.",
+                      "id_solicitud": "solicitud-sintetica",
+                      "fuentes": [
+                        {
+                          "documento_id": "doc-demo-001",
+                          "titulo": "Convocatoria sintética de prueba",
+                          "version": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+                          "fuente_url": "https://example.org/fixtures/convocatoria-sintetica.pdf",
+                          "cita_id": "F1",
+                          "pagina": 2,
+                          "texto": "DOCUMENTO SINTETICO: Requisitos de demostracion.\nPara postular se requiere el formulario DEMO-A y una copia del diploma.\nLos documentos se presentan en la mesa de partes de prueba."
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-ID": {
+                "description": "ID generado por el servidor; coincide con id_solicitud en errores",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SolicitudRespuesta": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "consulta"
+        ],
+        "properties": {
+          "consulta": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "maxLength": 500
+          }
+        }
+      },
+      "FuenteRespuesta": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cita_id",
+          "documento_id",
+          "titulo",
+          "version",
+          "pagina",
+          "texto",
+          "fuente_url"
+        ],
+        "properties": {
+          "cita_id": {
+            "type": "string",
+            "pattern": "^F[1-5]$"
+          },
+          "documento_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "pagina": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "fuente_url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://[^/?#@\\s]+(?:[/?#][^\\s]*)?$"
+          }
+        }
+      },
+      "Afirmacion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "texto",
+          "citas"
+        ],
+        "properties": {
+          "texto": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "maxLength": 400
+          },
+          "citas": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^F[1-5]$"
+            }
+          }
+        }
+      },
+      "Respondida": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "consulta",
+          "estado",
+          "afirmaciones",
+          "fuentes"
+        ],
+        "properties": {
+          "consulta": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "maxLength": 500
+          },
+          "estado": {
+            "const": "respondida"
+          },
+          "afirmaciones": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/Afirmacion"
+            }
+          },
+          "fuentes": {
+            "type": "array",
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/FuenteRespuesta"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "SinEvidencia": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "consulta",
+          "estado",
+          "afirmaciones",
+          "fuentes"
+        ],
+        "properties": {
+          "consulta": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "maxLength": 500
+          },
+          "estado": {
+            "const": "sin_evidencia"
+          },
+          "afirmaciones": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "fuentes": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      },
+      "RespuestaDocumental": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Respondida"
+          },
+          {
+            "$ref": "#/components/schemas/SinEvidencia"
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "mensaje": {
+            "type": "string"
+          },
+          "id_solicitud": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "mensaje",
+          "id_solicitud"
+        ]
+      },
+      "ErrorGeneracion429": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codigo",
+          "mensaje",
+          "id_solicitud",
+          "fuentes"
+        ],
+        "properties": {
+          "codigo": {
+            "const": "GENERACION_OCUPADA"
+          },
+          "mensaje": {
+            "const": "Ya hay una generacion en curso. Intente nuevamente."
+          },
+          "id_solicitud": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "fuentes": {
+            "type": "array",
+            "maxItems": 0,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/FuenteRespuesta"
+            }
+          }
+        }
+      },
+      "ErrorGeneracion503": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codigo",
+          "mensaje",
+          "id_solicitud",
+          "fuentes"
+        ],
+        "properties": {
+          "codigo": {
+            "const": "GENERACION_NO_DISPONIBLE"
+          },
+          "mensaje": {
+            "const": "Generacion temporalmente no disponible."
+          },
+          "id_solicitud": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "fuentes": {
+            "type": "array",
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/FuenteRespuesta"
+            }
+          }
+        }
+      },
+      "ErrorGeneracion504": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "codigo",
+          "mensaje",
+          "id_solicitud",
+          "fuentes"
+        ],
+        "properties": {
+          "codigo": {
+            "const": "GENERACION_AGOTADA"
+          },
+          "mensaje": {
+            "const": "Se agoto el tiempo de generacion."
+          },
+          "id_solicitud": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "fuentes": {
+            "type": "array",
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/FuenteRespuesta"
+            }
+          }
+        }
+      }
+    }
+  }
+}

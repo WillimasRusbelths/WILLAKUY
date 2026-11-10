@@ -1,0 +1,33 @@
+test_adversarial_cases_are_positive_document_questions (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_adversarial_cases_are_positive_document_questions) ... ok
+test_bound_malformed_claim_is_rejected (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_bound_malformed_claim_is_rejected) ... ok
+test_cli_writes_complete_report_without_overwriting (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_cli_writes_complete_report_without_overwriting) ... Evaluación no completada: [Errno 17] File exists: '/tmp/tmpce5tjrvt/report'
+ok
+test_dataset_hash_required (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_dataset_hash_required) ... ok
+test_dataset_integrity_changes_rejected (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_dataset_integrity_changes_rejected) ... ok
+test_duplicate_or_missing_cases_rejected (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_duplicate_or_missing_cases_rejected) ... ok
+test_empty_corpus_never_invokes_llm (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_empty_corpus_never_invokes_llm) ... ok
+test_false_page_version_url_and_text (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_false_page_version_url_and_text) ... ok
+test_http_error_is_not_successful_abstention (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_http_error_is_not_successful_abstention) ... ok
+test_invalid_latency (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_invalid_latency) ... ok
+test_invalid_root_inputs_rejected (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_invalid_root_inputs_rejected) ... ok
+test_invalid_shapes_do_not_pass (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_invalid_shapes_do_not_pass) ... ok
+test_missing_identity (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_missing_identity) ... ok
+test_missing_semantic_review (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_missing_semantic_review) ... ok
+test_negative_answer_fails (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_negative_answer_fails) ... ok
+test_negative_requires_distractors (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_negative_requires_distractors) ... ok
+test_omitted_required_fact (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_omitted_required_fact) ... ok
+test_real_label_requires_provenance (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_real_label_requires_provenance) ... ok
+test_real_page_but_not_sent_to_generator (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_real_page_but_not_sent_to_generator) ... ok
+test_review_requires_cited_passage (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_review_requires_cited_passage) ... ok
+test_seeded_reference_is_not_real_acceptance (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_seeded_reference_is_not_real_acceptance) ... ok
+test_semantically_unsupported_claim_with_valid_citation (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_semantically_unsupported_claim_with_valid_citation) ... ok
+test_stale_review_cannot_validate_changed_output (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_stale_review_cannot_validate_changed_output) ... ok
+test_total_budget_is_not_silently_increased (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_total_budget_is_not_silently_increased) ... ok
+test_undue_abstention (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_undue_abstention) ... ok
+test_unknown_citation (tecnologia.rag.tests.evaluation_respuestas.test_evaluation_respuestas.ResponseEvaluationTests.test_unknown_citation) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.101s
+
+OK
+Reporte conservado; ejecución 5a8123e0679834b926bf3631d04630d10a1df90e3d3fb9b0fdf009423df64ba9
