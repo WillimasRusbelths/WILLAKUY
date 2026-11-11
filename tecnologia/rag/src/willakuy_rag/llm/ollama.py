@@ -19,7 +19,8 @@ MAX_RESPUESTA = 64 * 1024
 
 MAX_TOKENS_SELECCION = 64
 PROMPT_SELECCION = (
-    "Selecciona los números de las oraciones que contienen el dato exacto de la pregunta. "
+    "Cada fila contiene número, página y texto. Selecciona los números de las filas "
+    "que contienen el dato exacto de la pregunta. "
     "Si falta el dato, devuelve {\"s\":[]}, aunque haya datos parecidos (apertura y cierre "
     "son distintos). Si hay evidencia, devuelve {\"s\":[n]} con hasta tres números. "
     "Elige las oraciones completas que sustentan la respuesta, sin añadir otras. "
@@ -28,17 +29,16 @@ PROMPT_SELECCION = (
 )
 
 
-def _oraciones(texto: str) -> Iterator[str]:
-    for parte in re.split(r"(?<=[.!?])\s+|\s*\n\s*", texto):
-        parte = parte.strip()
-        while len(parte) > MAX_TEXTO:
-            corte = parte.rfind(" ", 0, MAX_TEXTO + 1)
-            if corte <= 0:
-                corte = MAX_TEXTO
-            yield parte[:corte].rstrip()
-            parte = parte[corte:].lstrip()
-        if parte:
-            yield parte
+def _partes_acotadas(texto: str) -> Iterator[str]:
+    texto = texto.strip()
+    while len(texto) > MAX_TEXTO:
+        corte = texto.rfind(" ", 0, MAX_TEXTO + 1)
+        if corte <= 0:
+            corte = MAX_TEXTO
+        yield texto[:corte].rstrip()
+        texto = texto[corte:].lstrip()
+    if texto:
+        yield texto
 
 
 def preparar_seleccion(
@@ -47,10 +47,12 @@ def preparar_seleccion(
     """Numera citas textuales dentro del conjunto de fuentes ya autorizado."""
     datos = json.loads(mensajes[1]["content"])
     fragmentos = datos["fragmentos"]
+    paginas = {f["id"]: f["pagina"] for f in fragmentos}
     segmentos = [
         (fragmento["id"], parte)
         for fragmento in fragmentos
-        for parte in _oraciones(fragmento["texto"])
+        for oracion in re.split(r"(?<=[.!?])\s+|\s*\n\s*", fragmento["texto"])
+        for parte in _partes_acotadas(oracion)
     ]
     nativos = [
         {"role": "system", "content": PROMPT_SELECCION},
@@ -60,15 +62,14 @@ def preparar_seleccion(
     for dividir in (True, False):
         if not dividir:
             segmentos = [
-                (f["id"], f["texto"][inicio : inicio + MAX_TEXTO].strip())
-                for f in fragmentos
-                for inicio in range(0, len(f["texto"]), MAX_TEXTO)
-                if f["texto"][inicio : inicio + MAX_TEXTO].strip()
+                (f["id"], parte) for f in fragmentos for parte in _partes_acotadas(f["texto"])
             ]
         nativos[1]["content"] = json.dumps(
             {
                 "pregunta": datos["pregunta"],
-                "oraciones": [[n, texto] for n, (_, texto) in enumerate(segmentos, 1)],
+                "oraciones": [
+                    [n, paginas[fuente], texto] for n, (fuente, texto) in enumerate(segmentos, 1)
+                ],
             },
             ensure_ascii=False,
             separators=(",", ":"),
