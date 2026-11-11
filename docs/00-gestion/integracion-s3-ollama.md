@@ -51,7 +51,9 @@ La CI del PR de integración ejecuta también el recorrido con Flutter real.
 Para repetirlo en un host de pruebas, preparar Ollama y el modelo sin dejar
 otro servidor escuchando en el puerto 11435, compilar Flutter web con la URL
 de API `http://127.0.0.1:8000` e instalar Chromium de Playwright. El runner
-inicia y detiene su propia instancia de Ollama, API y servidor web:
+inicia y detiene su propia instancia de Ollama, API y servidor web. Antes de
+iniciar o reanudar el recorrido, carga el modelo y prepara el prefijo con una
+consulta sintética independiente. Su tiempo queda registrado como preparación:
 
 ```bash
 uv run --no-sync python -m tecnologia.infra.acceptance_ollama \

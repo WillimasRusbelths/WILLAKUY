@@ -1,6 +1,7 @@
 """Aceptación S3 en Flutter y la API con PostgreSQL, E5 y Ollama reales."""
 
 import argparse
+import asyncio
 import json
 import os
 import sys
@@ -10,6 +11,7 @@ from time import monotonic
 
 import httpx
 from playwright.sync_api import expect, sync_playwright
+from willakuy_rag.llm.ollama import ClienteOllama
 
 from tecnologia.infra.acceptance import esperar_documental, run, server
 from tecnologia.infra.testing import ROOT, temporary_databases
@@ -51,6 +53,26 @@ def iniciar_ollama(stack, binario, output, nombre, perfil):
                 "options": {"num_ctx": perfil["contexto_tokens"]},
             },
         ).raise_for_status()
+    # La carga de pesos no procesa el prefijo compartido. Esta consulta de preparación
+    # usa datos independientes de la aceptación y no se cuenta como un caso de usuario.
+    cliente = ClienteOllama(OLLAMA, perfil["modelo"])
+    mensajes = [
+        {"role": "system", "content": ""},
+        {
+            "role": "user",
+            "content": json.dumps(
+                {
+                    "pregunta": "¿De qué color es la ficha de calibración?",
+                    "fragmentos": [
+                        {"id": "F1", "pagina": 1, "texto": "La ficha de calibración es azul."}
+                    ],
+                }
+            ),
+        },
+    ]
+    prueba = asyncio.run(cliente.generar(mensajes))
+    if prueba.propuesta["sin_evidencia"]:
+        raise RuntimeError("Ollama no respondió a la consulta sintética de preparación.")
     return {"pid": proceso.pid, "preparacion_ms": round((monotonic() - inicio) * 1000, 2)}
 
 
