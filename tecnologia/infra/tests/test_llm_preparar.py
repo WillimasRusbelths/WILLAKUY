@@ -60,7 +60,13 @@ def test_modelo_preparado_usa_parametros_del_diseno_y_no_descarga():
     estado, cliente = nuevo({MODELO: DIGEST})
     informe = llm.ejecutar(URL, MODELO, digest_esperado=DIGEST, cliente=cliente)
     assert "/api/pull" not in rutas(estado)
-    assert estado["opciones"] == {"temperature": 0, "seed": 42, "num_ctx": 8192, "num_predict": 256}
+    assert estado["opciones"] == {
+        "temperature": 0,
+        "seed": 42,
+        "num_ctx": 8192,
+        "num_predict": 256,
+        "num_thread": 2,
+    }
     assert estado["formato"] == llm.ESQUEMA
     assert informe["preparacion"]["accion"] == "ya_preparado"
     assert informe["salida_repetible"] is True and informe["contexto_efectivo_ok"] is True
