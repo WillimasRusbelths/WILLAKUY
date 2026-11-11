@@ -17,6 +17,8 @@ usuario prevalecen sobre estos documentos.
   S3 está planificado en `docs/00-gestion/sprint-03.md` y en el cambio activo
   `sprint-03-respuestas-documentales-citadas`: 0/15 tareas; generación pendiente.
   Leer sus contratos/dependencias antes de implementar; no reabrir archivos de S1/S2.
+  S4 se abre en paralelo con la aceptación de S3. Su planificación en
+  `docs/00-gestion/sprint-04.md` se limita al asistente de plazas sobre SQL en main.
 - El primer sprint entrega recuperación documental con páginas y una consulta de
   plazas. La generación de respuestas RAG se incorpora y evalúa después.
 - No copiar el alcance ni los roles de `feat/bootstrap-willakuy`: contradicen la
@@ -77,7 +79,7 @@ usuario prevalecen sobre estos documentos.
 
 - La documentación vigente distingue lo implementado de lo propuesto. Conserva
   intactos los históricos de S1 y cambios archivados; no uses `backend-s1.md` como
-  única arquitectura actual. S2 está cerrado; la planificación actual está en `docs/00-gestion/sprint-03.md`.
+  única arquitectura actual. S2 está cerrado; S3 y S4 tienen planes en `docs/00-gestion/sprint-03.md` y `docs/00-gestion/sprint-04.md`.
 - Cada diagrama tiene un responsable. Exporta PNG o SVG en `docs/img/` y guarda
   su fuente editable en `docs/img/editables/` (por ejemplo `.drawio`); no crees
   una carpeta paralela `imagenes`. Ambos comparten nombre base descriptivo sin espacios.
