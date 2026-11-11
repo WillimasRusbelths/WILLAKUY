@@ -3,7 +3,7 @@ from datetime import date
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
 
 
 def entero_http(value: object) -> int:
@@ -100,3 +100,66 @@ class Fragmento(Modelo):
 class BusquedaDocumental(Modelo):
     consulta: str
     resultados: list[Fragmento] = Field(max_length=5)
+
+
+class SolicitudRespuesta(Modelo):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    consulta: str = Field(min_length=1, max_length=500, pattern=r"\S")
+
+    @field_validator("consulta", mode="before")
+    @classmethod
+    def normalizar(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
+
+
+class FuenteRespuesta(Modelo):
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+    cita_id: str = Field(pattern=r"^F[1-5]$")
+    documento_id: str = Field(min_length=1, pattern=r"\S")
+    titulo: str = Field(min_length=1, pattern=r"\S")
+    version: str = Field(pattern=r"^[a-f0-9]{64}$")
+    pagina: int = Field(ge=1)
+    texto: str = Field(min_length=1, pattern=r"\S")
+    fuente_url: str = Field(
+        pattern=r"^https?://[^/?#@\s]+(?:[/?#][^\s]*)?$",
+        json_schema_extra={"format": "uri"},
+    )
+
+    _fuente = field_validator("fuente_url")(validar_fuente)
+
+
+class Afirmacion(Modelo):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    texto: str = Field(min_length=1, max_length=400, pattern=r"\S")
+    citas: list[Annotated[str, Field(pattern=r"^F[1-5]$")]] = Field(min_length=1, max_length=5)
+
+    @field_validator("citas")
+    @classmethod
+    def unicas(cls, value: list[str]) -> list[str]:
+        if len(value) != len(set(value)):
+            raise ValueError("Referencias repetidas")
+        return value
+
+
+class RespuestaDocumental(Modelo):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    consulta: str = Field(min_length=1, max_length=500, pattern=r"\S")
+    estado: Literal["respondida", "sin_evidencia"]
+    afirmaciones: list[Afirmacion] = Field(max_length=3)
+    fuentes: list[FuenteRespuesta] = Field(max_length=5)
+
+    @model_validator(mode="after")
+    def coherencia(self) -> "RespuestaDocumental":
+        if self.estado == "sin_evidencia":
+            if self.afirmaciones or self.fuentes:
+                raise ValueError("Abstencion con contenido")
+            return self
+        ids = [f.cita_id for f in self.fuentes]
+        referencias = {c for a in self.afirmaciones for c in a.citas}
+        if not self.afirmaciones or not ids or len(ids) != len(set(ids)) or referencias != set(ids):
+            raise ValueError("Afirmaciones y fuentes incompatibles")
+        return self
+
+
+class ErrorGeneracion(Error):
+    fuentes: list[FuenteRespuesta] = Field(max_length=5)

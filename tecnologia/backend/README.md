@@ -75,3 +75,44 @@ Fábrica configurada: `willakuy_rag.retrieval:crear_retriever`. Alembic mantiene
 una sola cadena: `0001_plazas` → `0002_corpus_rag`. El proveedor no crea tablas
 al consultar. El backend devuelve 422 por entrada inválida y 503 por DB/modelo
 no disponibles, conservando el contrato de errores sin respuestas ficticias.
+
+## Construcción independiente S3 — J2
+
+Esta rama añade `POST /api/v1/documentos/responder` según el
+[contrato J1](../../docs/api/respuesta-documental-interface.md), junto con schemas,
+OpenAPI y CORS GET/POST para los orígenes configurados. El motor real H1/H2 de
+Henry todavía no está publicado; no se presenta generación real como entregada.
+
+La composición usa `create_app(settings, respuesta_factory=...)`. Es una frontera
+del backend para conectar posteriormente el adaptador del servicio público de
+Henry, no una fábrica atribuida a `willakuy_rag`. La fábrica debe devolver un
+servicio con métodos async `responder(consulta, fuentes)` y `cerrar()`; responder
+devuelve la forma HTTP completa de J1. El backend valida eco, estructura, citas
+y fuentes contra su mapa recuperado. Prompt, selección del contexto de 6000 bytes,
+transporte de 20 s/64 KiB y perfil siguen siendo responsabilidad de H1/H2/H3.
+Esos métodos del adaptador deben conciliarse con la interfaz real al publicarse H1.
+
+`WILLAKUY_LLM_ENABLED` solo habilita composición con el literal `true`; ausente
+o cualquier otro valor mantiene generación desactivada. Sin fábrica compatible
+se conserva el arranque: corpus vacío da abstención sin inferencia; con evidencia
+devuelve 503 y fuentes verificadas. No hay proveedor ficticio ni descarga automática.
+No se añaden variables de URL/modelo ni dependencias HTTP antes de conectar H1/H2.
+
+El POST toma un cupo por proceso sin cola y responde dentro de un plazo de 25 s
+cuando el event loop está disponible. Una recuperación tardía no inicia inferencia
+ni publica éxito; el cupo permanece ocupado hasta que termina el trabajo observado.
+Se conservan las tareas tras cancelación/plazo HTTP, evitando olvidar hilos RAG;
+el cierre las espera antes de cerrar servicio y liberar Engine. Un trabajo bloqueado
+puede requerir terminación operativa acotada del proceso, como en S2. El plazo HTTP
+no demuestra cancelación del cómputo dentro de un proveedor externo.
+
+Pruebas independientes (proveedores controlados solo en tests):
+
+```bash
+uv run --no-sync pytest tecnologia/backend/tests -m 'not postgres' -q
+```
+
+La regresión PostgreSQL/E5 añade al ciclo real existente la abstención vacía, el
+modo degradado con fuentes auténticas y continuidad de SQL con LLM desactivado.
+Requiere ejecutar el runner completo indicado arriba; una selección sin PostgreSQL
+no acredita esos escenarios ni aceptación generativa S3.

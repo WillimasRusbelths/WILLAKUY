@@ -1,0 +1,16 @@
+{
+  "proveedor": "ollama-local",
+  "version_servidor_referencia": "0.40.13",
+  "modelo": "qwen2.5:1.5b-instruct-q4_K_M",
+  "digest_manifiesto": "sha256:65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "licencia_modelo": "Apache-2.0",
+  "endpoint": "/api/chat",
+  "temperatura": 0,
+  "semilla": 42,
+  "contexto_tokens": 8192,
+  "max_tokens_salida": 256,
+  "presupuesto_mensajes_bytes": 6000,
+  "plazo_total_segundos": 20,
+  "conexion_segundos": 2,
+  "max_respuesta_bytes": 65536
+}
