@@ -88,7 +88,7 @@ def recorrido(page, output, detener, restaurar, dataset):
     expect(page.get_by_role("button", name="Ver detalle").first).to_be_visible(timeout=30000)
     page.get_by_role("tab", name="Documentos").click()
     page.get_by_role("button", name="Fragmentos").click()
-    page.get_by_text("Respuesta con citas", exact=True).last.click()
+    page.get_by_label("Respuesta con citas", exact=True).last.click()
     positiva, negativa = dataset["casos"][0]["consulta"], dataset["casos"][5]["consulta"]
 
     correcta = consultar(page, "Responder", positiva, 200, "respuesta")
