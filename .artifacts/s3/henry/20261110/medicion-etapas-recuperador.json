@@ -1,0 +1,39 @@
+{
+ "modo": "sin_preparar",
+ "1_construir_retriever_(manifiesto)": 0.968,
+ "2_ingest_existente": 0.11,
+ "2_estado_ingesta": "existente",
+ "modelo_ya_cargado_antes_de_buscar": false,
+ "4a_cargar_modelo_E5": 23.094,
+ "4b_codificar_consulta": 0.188,
+ "4c_sql_pgvector": 0.093,
+ "5_buscar_caliente_1_(total)": 0.219,
+ "5_buscar_caliente_2_(total)": 0.203,
+ "5_buscar_caliente_3_(total)": 0.203
+}
+{
+ "modo": "preparar",
+ "1_construir_retriever_(manifiesto)": 0.906,
+ "2_ingest_existente": 0.094,
+ "2_estado_ingesta": "existente",
+ "3_preparar_E5": 21.375,
+ "modelo_ya_cargado_antes_de_buscar": true,
+ "4b_codificar_consulta": 0.047,
+ "4c_sql_pgvector": 0.093,
+ "5_buscar_caliente_1_(total)": 0.219,
+ "5_buscar_caliente_2_(total)": 0.203,
+ "5_buscar_caliente_3_(total)": 0.219
+}
+{
+ "modo": "sin_preparar",
+ "1_construir_retriever_(manifiesto)": 0.968,
+ "2_ingest_existente": 0.094,
+ "2_estado_ingesta": "existente",
+ "modelo_ya_cargado_antes_de_buscar": false,
+ "4a_cargar_modelo_E5": 22.5,
+ "4b_codificar_consulta": 0.203,
+ "4c_sql_pgvector": 0.078,
+ "5_buscar_caliente_1_(total)": 0.235,
+ "5_buscar_caliente_2_(total)": 0.203,
+ "5_buscar_caliente_3_(total)": 0.219
+}

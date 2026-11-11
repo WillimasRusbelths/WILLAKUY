@@ -3,12 +3,19 @@
 Fecha: 2026-11-10, America/Lima. Rama local: `feat/s3-h1-h3-generacion-local`, creada desde
 `c90b9d9` y con `origin/main` (`6d6c4a2`) integrado por merge normal. Cambio: `sprint-03-respuestas-documentales-citadas`.
 
-**Estado: trabajo aislado, no integrado en `main`. Probado con dobles, con recuperación real (E5 +
-PostgreSQL 16/pgvector, datos sintéticos) y con una prueba real parcial de BeatAPI del 2026-11-04. La
-prueba de BeatAPI sobre el recuperador real está pendiente de la clave, y el proveedor BeatAPI no ha sido
-aprobado por el equipo.** Este documento no marca el checklist compartido (lo coordina Elio) ni
-declara cerrado H1, H2, H3 ni el sprint. No se han atribuido revisiones o conformidades que no
-consten.
+**Estado: borrador para revisión conjunta; trabajo aislado, no integrado en `main`, sin aprobación del equipo.**
+Hay tres niveles de evidencia que no deben mezclarse:
+
+1. **Pruebas con dobles** (proveedor, recuperador y backend simulados, solo en tests): estructura, límites y
+   errores; no acreditan fidelidad semántica.
+2. **Recuperación real** (E5 + PostgreSQL 16/pgvector, corpus sintético): 24 pruebas reales y el recuperador real
+   alimentando al servicio, con proveedor LLM simulado o con BeatAPI.
+3. **BeatAPI real** (corpus sintético): cinco ejecuciones entre 2026-11-04 y 2026-11-11, con **dos errores 429
+   conservados** y tres respuestas válidas; sin revisión humana. No mide la API integrada ni Flutter.
+
+Este documento no marca el checklist compartido (lo coordina Elio) ni declara cerrado H1, H2, H3 ni el sprint.
+No se han atribuido revisiones, firmas o conformidades que no consten. Evidencia compartible, con SHA-256, en
+[`.artifacts/s3/henry/README.md`](../../.artifacts/s3/henry/README.md).
 
 ## 1. Qué hay y cómo se verificó
 
@@ -16,7 +23,7 @@ consten.
 |---|---|---|---|
 | H1 | [`llm/perfil.json`](../../tecnologia/rag/src/willakuy_rag/llm/perfil.json) y [propuesta BeatAPI](propuesta-h1-beatapi.md) | Documental. El alias `glm-5.3-flash-free` no publica versión, digest ni licencia: quedan `null` y no se inventan | Acuerdo de Juanjo/Jhonathan sobre el proveedor; licencia, retención y términos de BeatAPI |
 | H2 | `respuestas/`, `prompts/`, `llm/cliente.py`, `respuestas/adaptador.py`, `respuestas/fabrica.py` | 279 pruebas S3 con dobles solo de tests; regresión RAG completa; 24 pruebas reales con E5 + pgvector; compatibilidad con J1 y con el backend del PR #28 (§2, §4) | Integración en `main` y recorrido con DB completa (J2/I3) |
-| H3 | Límites y fallos (20 s total, 2 s conexión, 64 KiB, una llamada, sin reintento, cierre) y `tests/smoke_beatapi.py` | Límites con `httpx.MockTransport`. Smoke real con BeatAPI el 2026-11-04 (tabla de §3) | Repetir el smoke con clave y recuperador real (comando en §3) |
+| H3 | Límites y fallos (20 s total, 2 s conexión, 64 KiB, una llamada, sin reintento, cierre) y `tests/smoke_beatapi.py` | Límites con `httpx.MockTransport`. Smoke real con BeatAPI: cinco ejecuciones, dos con 429 (§3) | Más muestras si el equipo lo pide; aceptación integrada (I3) |
 
 Las pruebas con dobles verifican estructura, orquestación, límites y manejo de errores. **No
 acreditan respaldo semántico**, compatibilidad con otro proveedor ni aceptación del sprint (EL2 evalúa
@@ -54,8 +61,8 @@ ramas): 6 pruebas que ejercitan HTTP → backend → `ServicioGeneracion` → `C
 `httpx.MockTransport`, validadas con el esquema OpenAPI del PR, más las 35 del PR: **41 aprobadas**. Cubre
 200 respondida, 200 abstención, 429 del proveedor → 503 con fuentes, timeout → 504 con fuentes, cita falsa
 → 503 sin texto del modelo, y que el prompt no contiene la clave. La prueba está en
-`.artifacts/s3/henry/20261110/test_integracion_backend_pr28.py` (ignorado por git); no se añade al
-repositorio porque pertenece al backend de Juanjo.
+`.artifacts/s3/henry/20261110/test_integracion_backend_pr28.py` (evidencia, no código de producto); no se añade
+al árbol de tests del repositorio porque pertenece al backend de Juanjo.
 
 ### Decisiones que necesitan confirmación (no son decisión mía)
 
@@ -69,7 +76,8 @@ repositorio porque pertenece al backend de Juanjo.
 
 ## 3. Pruebas reales con BeatAPI (2026-11-04, corpus sintético, retriever controlado)
 
-Informes locales (ignorados por git) en `.artifacts/s3/henry/`. Commit base `c90b9d9`.
+Informes en `.artifacts/s3/henry/` (carpeta ignorada por git; los compartibles se añadieron con `git add -f`, ver su
+`README.md`). Commit base `c90b9d9`.
 
 | Caso | Resultado | Tiempo | Tokens (ent./sal./total) |
 |---|---|---|---|
@@ -85,6 +93,7 @@ Informes locales (ignorados por git) en `.artifacts/s3/henry/`. Commit base `c90
   inferencia del código; solo se observó una, rechazada por clave inválida). Contenían fragmentos sintéticos,
   nunca la clave real ni documentos reales. Corregido: el fixture impone el transporte simulado y se
   verificó con un proxy muerto. La cifra exacta no se puede recuperar.
+
 ### Ejecución con recuperador real (informe `smoke-beatapi-20261111T003742Z.json`)
 
 Ejecutada por Henry desde su terminal (2026-11-11 00:37 UTC) con E5 + PostgreSQL 16/pgvector reales sobre el PDF
@@ -105,9 +114,10 @@ cada ejecución nueva escribe un archivo nuevo.
   Una afirmación no estima fidelidad general (EL2).
 - **Caso negativo — resultado separado.** El 429 se conserva como **error del proveedor**: no es una abstención
   ni cuenta como `sin_evidencia`. Hizo una sola llamada, sin reintento. Es el segundo 429 del mismo caso (el
-  primero fue el 2026-11-04); ambos ocurrieron tras una pausa corta entre casos (10 s en esta ejecución) y la
+  primero fue el 2026-11-04); ambos ocurrieron tras una pausa corta entre casos (5 s por defecto el 2026-11-04 y 10 s en esta ejecución) y la
   repetición aislada tras ≥65 s respondió bien el 2026-11-04. Eso sugiere, sin demostrar, un límite de tasa del
   plan gratuito; la causa no está determinada y no hay metadatos del proveedor.
+
 ### Segunda ejecución: solo el caso negativo (informe `smoke-beatapi-20261111T005213Z.json`)
 
 Ejecutada por Henry desde su terminal (2026-11-11 00:52 UTC, commit `22ab3dd`, árbol sin modificar), con
@@ -243,7 +253,7 @@ Preparado de forma aislada, con las versiones y mecanismos fijados por el proyec
 | PostgreSQL | Contenedor propio `willakuy-henry-s3-pg`: imagen `pgvector/pgvector:0.8.1-pg16` por el digest de `compose.yaml`; PostgreSQL 16.12 y extensión `vector` 0.8.1; solo en `127.0.0.1:55432`, contraseña aleatoria fuera del repositorio. El PostgreSQL 18 local no se usó |
 | E5 | `willakuy-rag descargar-modelo` (`intfloat/multilingual-e5-small`, revisión fijada `614241f6…`, MIT) con verificación de hashes, en `~/.cache/willakuy/e5`, fuera de Git |
 | Entorno Python | `tecnologia/rag/.venv` de Henry (versiones idénticas a las del paquete: torch 2.8.0+cpu, transformers 4.57.1, sentence-transformers 5.1.1…) más `httpx==0.28.1` temporal fuera del repositorio |
-| Clave BeatAPI | No definida |
+| Clave BeatAPI | No estuvo en la sesión del asistente (no hizo llamadas reales); Henry ejecutó los smokes de BeatAPI desde su terminal. Nunca se imprime ni se guarda |
 | `uv` | No está en PATH; el runner global `tecnologia.infra.test_python` no se usó (exige además dependencias del backend). Se reutilizó `temporary_databases` del proyecto para crear/borrar bases `*_test` |
 | LLM local | No se instaló ni descargó ninguno |
 
@@ -254,9 +264,9 @@ Resultados:
 | Las 24 pruebas `postgres`/`real_model` de `tecnologia/rag/tests` (E5 CPU y pgvector reales, base temporal propia) | **24 aprobadas**, 151 s. Salida: `.artifacts/s3/henry/20261110/rag-postgres-e5-real.txt` |
 | Recuperador **real** (PDF sintético ingerido, E5 + pgvector) → `ServicioRespuesta` y → `ServicioGeneracion.responder(fuentes numeradas)` con proveedor LLM **simulado** | respondida con F1 = página 2 por ambos caminos; abstención con fuentes vacías. Los fragmentos reales (siete claves) pasan la validación de J1 incluida `fuente_url`. Carga de E5 + ingesta: 56,7 s en frío. Salida: `.artifacts/s3/henry/20261110/retriever-real-llm-simulado.txt` |
 
-Lo que **no** está probado: el recorrido con BeatAPI real sobre el recuperador real (falta la clave),
-la fidelidad semántica (EL2) y el backend real con la DB completa (J2/I3). Observación de seguridad local:
-el PostgreSQL 18 de Windows escucha en `0.0.0.0:5432`; confirmar que el equipo no está expuesto.
+Lo que **no** está probado: la fidelidad semántica en más casos (EL2), el backend real con la DB completa (J2/I3),
+el plazo de 25 s de la API integrada, Flutter y la aceptación del sprint. Los smokes de BeatAPI sobre el
+recuperador real están en §3.
 
 ## 5. `httpx` como dependencia runtime (para Juanjo; no aplicado)
 

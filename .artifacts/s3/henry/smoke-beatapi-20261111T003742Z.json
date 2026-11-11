@@ -1,0 +1,97 @@
+{
+  "aviso": "Prueba real acotada con corpus SINTÉTICO. Con recuperador 'sintetico' no es integración con PostgreSQL/E5; en ningún caso es aceptación semántica ni cierre de H2 o H3.",
+  "recuperador": "real",
+  "fecha_utc": "2026-11-11T00:37:42+00:00",
+  "commit": "df7399f",
+  "arbol_modificado": false,
+  "python": "3.12.2",
+  "httpx": "0.28.1",
+  "proveedor": {
+    "base_url": "https://api.beatapi.io/v1",
+    "modelo_solicitado": "glm-5.3-flash-free"
+  },
+  "parametros": {
+    "temperature": 0,
+    "plazo_total": 20.0,
+    "conexion": 2.0,
+    "max_respuesta": 65536,
+    "max_tokens": 256
+  },
+  "sha256_instrucciones": "3512a10e96399b3d76f928a131ad87ca5b788d8939c5a962246e3460d5b97fd7",
+  "reintentos_automaticos": 0,
+  "casos_solicitados": "todos",
+  "casos": [
+    {
+      "id": "positivo-formulario",
+      "pregunta": "¿Qué formulario se requiere para postular?",
+      "esperado": "respondida",
+      "resultado": "respondida",
+      "afirmaciones": [
+        {
+          "texto": "Para postular se requiere el formulario DEMO-A, junto con una copia del diploma.",
+          "citas": [
+            "F1"
+          ]
+        }
+      ],
+      "fuentes": [
+        {
+          "cita_id": "F1",
+          "documento_id": "doc-demo-001",
+          "pagina": 2
+        }
+      ],
+      "segundos_total": 11.188,
+      "segundos_llamada_llm": 10.969,
+      "llamadas_al_proveedor": 1,
+      "modelo_devuelto": "glm-5.3-flash-free",
+      "finish_reason": "stop",
+      "tokens": {
+        "prompt_tokens": 393,
+        "completion_tokens": 192,
+        "total_tokens": 585,
+        "reasoning_tokens": 152
+      },
+      "metadatos_proveedor": {
+        "model": "glm-5.3-flash-free",
+        "id": "chatcmpl-202611110038530449474428268d9d6upnkYoNk",
+        "created": "1794357534",
+        "finish_reason": "stop",
+        "prompt_tokens": "393",
+        "completion_tokens": "192",
+        "total_tokens": "585",
+        "reasoning_tokens": "152"
+      },
+      "propuesta_del_modelo": {
+        "sin_evidencia": false,
+        "afirmaciones": [
+          {
+            "texto": "Para postular se requiere el formulario DEMO-A, junto con una copia del diploma.",
+            "citas": [
+              "F1"
+            ]
+          }
+        ]
+      },
+      "cumple_estructura_esperada": true,
+      "revision_semantica": "no realizada"
+    },
+    {
+      "id": "negativo-correo",
+      "pregunta": "¿Cuál es el correo de mesa de partes?",
+      "esperado": "sin_evidencia",
+      "resultado": "error",
+      "motivo": "proveedor_limitado",
+      "segundos_total": 1.578,
+      "segundos_llamada_llm": 1.359,
+      "llamadas_al_proveedor": 1,
+      "modelo_devuelto": null,
+      "finish_reason": null,
+      "tokens": {},
+      "metadatos_proveedor": {},
+      "propuesta_del_modelo": null,
+      "cumple_estructura_esperada": false,
+      "revision_semantica": "no realizada"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "aviso": "Prueba real acotada con corpus SINTÉTICO. Con recuperador 'sintetico' no es integración con PostgreSQL/E5; en ningún caso es aceptación semántica ni cierre de H2 o H3.",
+  "recuperador": "real",
+  "preparacion_fuera_de_los_casos": {
+    "construir_e_ingerir_segundos": 2.187,
+    "preparar_e5_segundos": 24.375
+  },
+  "medicion": "segundos_total = ServicioRespuesta.responder: normalización + recuperación + evidencias + prompt + llamada al LLM + validación. Excluye proceso, construcción del recuperador, ingesta y preparación de E5 (ver preparacion_fuera_de_los_casos). segundos_recuperacion y segundos_llamada_llm se miden aparte; segundos_otros es el resto. No es la latencia de la API integrada ni aplica su plazo de 25 s.",
+  "fecha_utc": "2026-11-11T01:04:52+00:00",
+  "commit": "ab301c3",
+  "arbol_modificado": false,
+  "python": "3.12.2",
+  "httpx": "0.28.1",
+  "proveedor": {
+    "base_url": "https://api.beatapi.io/v1",
+    "modelo_solicitado": "glm-5.3-flash-free"
+  },
+  "parametros": {
+    "temperature": 0,
+    "plazo_total": 20.0,
+    "conexion": 2.0,
+    "max_respuesta": 65536,
+    "max_tokens": 256
+  },
+  "sha256_instrucciones": "3512a10e96399b3d76f928a131ad87ca5b788d8939c5a962246e3460d5b97fd7",
+  "reintentos_automaticos": 0,
+  "casos_solicitados": [
+    "negativo-correo"
+  ],
+  "casos": [
+    {
+      "id": "negativo-correo",
+      "pregunta": "¿Cuál es el correo de mesa de partes?",
+      "esperado": "sin_evidencia",
+      "resultado": "sin_evidencia",
+      "afirmaciones": [],
+      "fuentes": [],
+      "segundos_total": 7.219,
+      "segundos_llamada_llm": 7.0,
+      "segundos_recuperacion": 0.219,
+      "segundos_otros": 0.0,
+      "llamadas_al_proveedor": 1,
+      "modelo_devuelto": "glm-5.3-flash-free",
+      "finish_reason": "stop",
+      "tokens": {
+        "prompt_tokens": 395,
+        "completion_tokens": 113,
+        "total_tokens": 508,
+        "reasoning_tokens": 101
+      },
+      "metadatos_proveedor": {
+        "model": "glm-5.3-flash-free",
+        "id": "chatcmpl-202611110105214983786368268d9d6E2sG8R7b",
+        "created": "1794359124",
+        "finish_reason": "stop",
+        "prompt_tokens": "395",
+        "completion_tokens": "113",
+        "total_tokens": "508",
+        "reasoning_tokens": "101"
+      },
+      "propuesta_del_modelo": {
+        "sin_evidencia": true,
+        "afirmaciones": []
+      },
+      "cumple_estructura_esperada": true,
+      "revision_semantica": "no realizada"
+    }
+  ]
+}
