@@ -39,6 +39,19 @@ consume la captura y una revisión vinculada a los registros de esa ejecución.
 La [evidencia candidata](evidencia-s3-ollama/README.md) incluye 11 casos con
 inferencia real y revisión por afirmación.
 
+La CI del PR de integración ejecuta también el recorrido con Flutter real.
+Para repetirlo en un host de pruebas, preparar Ollama y el modelo sin dejar
+otro servidor escuchando en el puerto 11435, compilar Flutter web con la URL
+de API `http://127.0.0.1:8000` e instalar Chromium de Playwright. El runner
+inicia y detiene su propia instancia de Ollama, API y servidor web:
+
+```bash
+uv run --no-sync python -m tecnologia.infra.acceptance_ollama \
+  --ollama /ruta/a/bin/ollama --salida .artifacts/s3/real
+```
+
+Conservar `el2.json`, `i3.json` y las capturas del navegador para la revisión.
+
 ## Evidencia pendiente para cerrar
 
 - Con el corpus sintético, comprobar en Flutter una respuesta con citas, una
