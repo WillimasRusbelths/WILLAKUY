@@ -73,6 +73,17 @@ def consultar(page, boton, consulta, estado_http, captura, *, escribir=True):
     return {"http": estado_http, "latencia_ms": latencia, "salida": respuesta.json()}
 
 
+def esperar_texto_accesible(locator, *frases):
+    limite = monotonic() + 10
+    while True:
+        estado = locator.aria_snapshot()
+        if all(frase in estado for frase in frases):
+            return
+        if monotonic() >= limite:
+            raise AssertionError(f"No aparecen {frases} en el árbol accesible:\n{estado}")
+        locator.page.wait_for_timeout(100)
+
+
 def recorrido(page, output, detener, restaurar, dataset):
     eventos = []
     page.on(
@@ -95,23 +106,28 @@ def recorrido(page, output, detener, restaurar, dataset):
     assert correcta["salida"]["estado"] == "respondida"
     expect(page.get_by_role("button", name="Ver cita F1")).to_be_visible(timeout=10000)
     page.get_by_role("button", name="Ver cita F1").click()
-    expect(page.get_by_label("Página 2", exact=False).first).to_be_visible()
-    expect(page.get_by_label("copia del diploma", exact=False).first).to_be_visible()
+    dialogo = page.get_by_role("alertdialog")
+    esperar_texto_accesible(dialogo, "Página 2", "copia del diploma")
+    expect(dialogo.get_by_role("button", name="Abrir fuente")).to_be_visible()
     page.screenshot(path=str(output / "cita.png"), full_page=True)
     page.get_by_role("button", name="Cerrar", exact=True).click()
 
     abstencion = consultar(page, "Responder", negativa, 200, "abstencion")
     assert abstencion["salida"]["estado"] == "sin_evidencia"
-    expect(
-        page.get_by_label("No hay evidencia suficiente para responder esta consulta.").first
-    ).to_be_visible()
+    esperar_texto_accesible(
+        page.locator("body"), "No hay evidencia suficiente para responder esta consulta."
+    )
     page.screenshot(path=str(output / "abstencion.png"), full_page=True)
 
     detener()
     fallo = consultar(page, "Responder", positiva, 503, "fallo")
     assert fallo["salida"]["codigo"] == "GENERACION_NO_DISPONIBLE"
     assert fallo["salida"]["fuentes"]
-    expect(page.get_by_label("Evidencia recuperada", exact=False).first).to_be_visible()
+    esperar_texto_accesible(
+        page.locator("body"),
+        "No se pudo generar la respuesta. Puedes reintentar.",
+        "Evidencia recuperada",
+    )
     expect(page.get_by_role("button", name="Reintentar", exact=True)).to_be_visible()
     page.screenshot(path=str(output / "ollama-detenido.png"), full_page=True)
     with httpx.Client(base_url=API, trust_env=False, timeout=5) as http:
@@ -225,6 +241,10 @@ def main():
                     lambda: iniciar_ollama(proveedor, iniciar, output, "ollama-reinicio", perfil),
                     dataset,
                 )
+            except Exception:
+                page.screenshot(path=str(output / "flutter-fallo.png"), full_page=True)
+                (output / "flutter-aria.txt").write_text(page.locator("body").aria_snapshot())
+                raise
             finally:
                 browser.close()
         reporte = {
