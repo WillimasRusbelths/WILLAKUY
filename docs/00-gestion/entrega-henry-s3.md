@@ -10,8 +10,10 @@ Hay tres niveles de evidencia que no deben mezclarse:
    errores; no acreditan fidelidad semántica.
 2. **Recuperación real** (E5 + PostgreSQL 16/pgvector, corpus sintético): 24 pruebas reales y el recuperador real
    alimentando al servicio, con proveedor LLM simulado o con BeatAPI.
-3. **BeatAPI real** (corpus sintético): cinco ejecuciones entre 2026-11-04 y 2026-11-11, con **dos errores 429
-   conservados** y tres respuestas válidas; sin revisión humana. No mide la API integrada ni Flutter.
+3. **BeatAPI real** (corpus sintético): cinco informes entre 2026-11-04 y 2026-11-11, que suman **dos
+   ejecuciones del caso positivo** (ambas `respondida` con cita a la página 2; respaldo leído por el asistente
+   de IA, no por una persona) y **cinco intentos del caso negativo** (3 abstenciones `sin_evidencia` y **2 errores
+   429** conservados como `proveedor_limitado`). Sin revisión humana. No mide la API integrada ni Flutter.
 
 Este documento no marca el checklist compartido (lo coordina Elio) ni declara cerrado H1, H2, H3 ni el sprint.
 No se han atribuido revisiones, firmas o conformidades que no consten. Evidencia compartible, con SHA-256, en
@@ -23,7 +25,7 @@ No se han atribuido revisiones, firmas o conformidades que no consten. Evidencia
 |---|---|---|---|
 | H1 | [`llm/perfil.json`](../../tecnologia/rag/src/willakuy_rag/llm/perfil.json) y [propuesta BeatAPI](propuesta-h1-beatapi.md) | Documental. El alias `glm-5.3-flash-free` no publica versión, digest ni licencia: quedan `null` y no se inventan | Acuerdo de Juanjo/Jhonathan sobre el proveedor; licencia, retención y términos de BeatAPI |
 | H2 | `respuestas/`, `prompts/`, `llm/cliente.py`, `respuestas/adaptador.py`, `respuestas/fabrica.py` | 279 pruebas S3 con dobles solo de tests; regresión RAG completa; 24 pruebas reales con E5 + pgvector; compatibilidad con J1 y con el backend del PR #28 (§2, §4) | Integración en `main` y recorrido con DB completa (J2/I3) |
-| H3 | Límites y fallos (20 s total, 2 s conexión, 64 KiB, una llamada, sin reintento, cierre) y `tests/smoke_beatapi.py` | Límites con `httpx.MockTransport`. Smoke real con BeatAPI: cinco ejecuciones, dos con 429 (§3) | Más muestras si el equipo lo pide; aceptación integrada (I3) |
+| H3 | Límites y fallos (20 s total, 2 s conexión, 64 KiB, una llamada, sin reintento, cierre) y `tests/smoke_beatapi.py` | Límites con `httpx.MockTransport`. Smoke real con BeatAPI: cinco informes; positivo ×2 y negativo ×5 (3 abstenciones, 2 con 429) (§3) | Más muestras si el equipo lo pide; aceptación integrada (I3) |
 
 Las pruebas con dobles verifican estructura, orquestación, límites y manejo de errores. **No
 acreditan respaldo semántico**, compatibilidad con otro proveedor ni aceptación del sprint (EL2 evalúa
@@ -56,13 +58,21 @@ fusionado). Diferencia encontrada: el backend **recupera, deduplica y numera** l
   `WILLAKUY_LLM_BASE_URL`, `WILLAKUY_LLM_MODEL` y `WILLAKUY_LLM_API_KEY`. No hay valores por defecto y los
   errores nombran variables, nunca valores.
 
-Verificación contra el backend real (copia temporal del PR #28 exportada con `git archive`, sin tocar mis
-ramas): 6 pruebas que ejercitan HTTP → backend → `ServicioGeneracion` → `ClienteChatCompletions` con
+Verificación contra el backend real: copia temporal del PR #28 en el commit exacto `57890b63155f9a3dda7cc6294477e89bb3907bc6`
+(exportada con `git archive`, sin tocar mis ramas; árbol verificado idéntico a ese commit y PR todavía en ese head): 6 pruebas que ejercitan HTTP → backend → `ServicioGeneracion` → `ClienteChatCompletions` con
 `httpx.MockTransport`, validadas con el esquema OpenAPI del PR, más las 35 del PR: **41 aprobadas**. Cubre
 200 respondida, 200 abstención, 429 del proveedor → 503 con fuentes, timeout → 504 con fuentes, cita falsa
 → 503 sin texto del modelo, y que el prompt no contiene la clave. La prueba está en
-`.artifacts/s3/henry/20261110/test_integracion_backend_pr28.py` (evidencia, no código de producto); no se añade
+`.artifacts/s3/henry/20261110/integracion_backend_pr28_referencia.py` (evidencia, no código de producto); no se añade
 al árbol de tests del repositorio porque pertenece al backend de Juanjo.
+
+**Dobles y límites de esa comprobación.** Proveedor LLM: `httpx.MockTransport` detrás del `ClienteChatCompletions` real
+(sin red ni clave). Recuperador: el `RetrieverControlado` del propio PR #28 con fragmentos sintéticos (sin
+PostgreSQL ni E5). Base de datos: DSN inexistente. Comprueba el contrato HTTP del PR y el mapeo 200/503/504 con el
+adaptador; **no** prueba el plazo de 25 s, el cupo concurrente, CORS, un proveedor real, E5/pgvector ni fidelidad
+semántica. El archivo no se ejecuta en la suite normal (no empieza por `test_`, `.artifacts/` no está en
+`testpaths` y depende del árbol del PR); su cabecera explica cómo reproducirlo. Reejecutado el 2026-11-11 sobre
+una exportación limpia de ese commit: **41 aprobadas** (6 + 35 del PR).
 
 ### Decisiones que necesitan confirmación (no son decisión mía)
 

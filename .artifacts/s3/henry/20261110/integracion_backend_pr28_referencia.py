@@ -1,9 +1,30 @@
-"""Verificación temporal (fuera del repositorio): backend del PR #28 + ServicioGeneracion de Henry.
+"""EVIDENCIA de referencia, no parte de la suite: backend del PR #28 + ServicioGeneracion de Henry.
 
-Proveedor LLM simulado con httpx.MockTransport; recuperación simulada con fragmentos sintéticos.
+Commit exacto del PR #28 usado: 57890b63155f9a3dda7cc6294477e89bb3907bc6 (rama
+`codex/s3-j2-api-respuestas`, borrador; no está en `main`). Se exportó con `git archive` a un directorio
+temporal fuera del repositorio y se verificó que su árbol es idéntico a ese commit.
+
+DOBLES USADOS (todos solo para esta comprobación):
+- Proveedor LLM: `httpx.MockTransport` detrás del `ClienteChatCompletions` REAL de Henry. No hay red ni clave real.
+- Recuperador: `RetrieverControlado` del propio PR #28 con fragmentos sintéticos de sus fixtures; el
+  `rag.cargar_proveedor` del backend se sustituye por él. No hay PostgreSQL ni E5.
+- Base de datos: un DSN inexistente (127.0.0.1:1); el motor no llega a conectar.
+
+LÍMITES: comprueba el contrato HTTP del PR #28 y el mapeo 200/503/504 con el adaptador. No prueba el plazo de
+25 s, el cupo bajo concurrencia, CORS, un proveedor real, E5/pgvector ni la fidelidad semántica.
+
+NO SE EJECUTA EN LA SUITE NORMAL: el nombre no empieza por `test_` y `.artifacts/` no está en `testpaths`.
+Depende de archivos y paquetes ajenos (`test_respuestas_http`, fixtures `datos`/`assert_schema` de su
+`conftest.py`, FastAPI, Starlette), por lo que sin el árbol del PR falla al importar. Para reproducirlo:
+
+    git archive 57890b63155f9a3dda7cc6294477e89bb3907bc6 docs/api tecnologia/rag/tests/fixtures         tecnologia/backend pyproject.toml | tar -x -C "$TMP/pr28"
+    cp integracion_backend_pr28_referencia.py "$TMP/pr28/tecnologia/backend/tests/"
+    cd "$TMP/pr28"   # entorno con fastapi, pydantic, sqlalchemy, psycopg, pgvector, httpx==0.28.1, pytest
+    PYTHONPATH="$PWD/tecnologia/backend/src:$PWD/tecnologia/backend/tests:<repo>/tecnologia/rag/src"         python -m pytest tecnologia/backend/tests/integracion_backend_pr28_referencia.py -q
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -15,7 +36,12 @@ from willakuy_backend import rag
 from willakuy_backend.api import create_app
 from willakuy_backend.config import Settings
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "RAG_SRC"))
+# Raíz del repositorio de Henry (este archivo vive en .artifacts/s3/henry/20261110/); si se copia al
+# árbol del PR, indique el código del módulo RAG con WILLAKUY_RAG_SRC.
+RAG_SRC = os.environ.get("WILLAKUY_RAG_SRC") or str(
+    Path(__file__).resolve().parents[4] / "tecnologia" / "rag" / "src"
+)
+sys.path.insert(0, RAG_SRC)
 from willakuy_rag.llm.cliente import ClienteChatCompletions  # noqa: E402
 from willakuy_rag.respuestas.adaptador import ServicioGeneracion  # noqa: E402
 
