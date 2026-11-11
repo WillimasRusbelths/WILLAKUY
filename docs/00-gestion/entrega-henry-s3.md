@@ -160,6 +160,39 @@ llama a `preparar()` antes de los casos —como el arranque del backend— y se 
 una definición de la medición. Comprobado con el recuperador real y LLM simulado: preparación 21,7 s fuera de los
 casos y caso de 0,55 s (0,31 s LLM, 0,24 s recuperación). **No se cambió ningún límite.**
 
+### Tercera ejecución: negativo con E5 ya preparado (informe `smoke-beatapi-20261111T010452Z.json`)
+
+Ejecutada por Henry desde su terminal (2026-11-11 01:04 UTC, commit `ab301c3`, árbol sin modificar; más de 12 minutos
+después de la llamada anterior), recuperador real, solo `negativo-correo`. SHA-256
+`9fa0276821268390d9d4c4ced80eb204a63e299e83f51ff85616ca28e22e5c7e`. Es la primera que usa el smoke con
+`preparar()` previo y desglose por etapas.
+
+| Concepto | Valor |
+|---|---|
+| Resultado | **`sin_evidencia`**, sin afirmaciones ni fuentes; estructura esperada cumplida; 1 llamada al proveedor, 0 reintentos |
+| Modelo, `finish_reason` | `glm-5.3-flash-free`, `stop` |
+| Tokens (ent./sal./total, razonamiento) | 395 / 113 / 508 (101) |
+| Fuera de la medición del caso | construir e ingerir 2,187 s; preparar E5 24,375 s |
+| `segundos_total` | **7,219 s** = LLM 7,000 s + recuperación 0,219 s + otros 0,000 s |
+
+- **E5 se preparó antes de medir el caso**, por eso la recuperación fue de 0,219 s, igual que los 0,20–0,24 s de
+  la búsqueda en caliente medidos aparte. Esto corrobora, sin probarlo por completo, la atribución de los
+  ~25 s de la segunda ejecución a la carga perezosa de E5; no explica los ~1,5–2 s que quedaron sin atribuir allí.
+- El **429 del 00:37 y el caso de 31,281 s se conservan** como resultados separados; esta ejecución no los
+  sustituye. En total hay cinco intentos del caso negativo con BeatAPI (dos con 429 y tres respuestas válidas con
+  `sin_evidencia`); la causa del 429 no está determinada.
+- **Alcance y límites.** Mide el servicio de Henry (recuperador real + `ServicioRespuesta` + cliente) con corpus
+  sintético, en un equipo y una hora. **No mide el recorrido integrado de la API** (backend J2, cupo, plazo de 25 s,
+  HTTP, CORS) **ni Flutter**; la preparación de E5 quedó fuera por diseño, así que no describe un primer POST tras
+  un reinicio. No es una medición de SLO.
+- **Revisión semántica.** El informe conserva `revision_semantica: "no realizada"`. La lectura de que la
+  abstención es correcta (las 3 páginas del PDF sintético no contienen ningún correo; la página 2 solo menciona
+  «mesa de partes de prueba») la hizo **el asistente de IA, no una persona ni el equipo**, y no hay firma ni
+  aprobación de nadie. La pertinencia con el mismo criterio en más casos corresponde a EL2.
+- Los cinco informes `smoke-beatapi-*.json` (dos del 2026-11-04 y tres del 2026-11-11) se conservan sin
+  modificar, con SHA-256 distintos, y ninguno contiene la clave (sin coincidencias de `bearer`,
+  `authorization`, `api key`, `sk-`, `password`; el ejecutor aborta además si el texto contiene la clave).
+
 **Frente a los presupuestos propuestos.**
 
 | Presupuesto | Valor | Esta medición | Lectura |
@@ -171,7 +204,7 @@ casos y caso de 0,55 s (0,31 s LLM, 0,24 s recuperación). **No se cambió ning�
 Riesgos que quedan para J2/I3: (a) el primer POST tras un arranque o reinicio, antes de que termine `preparar()`
 (~21 s medidos), depende de cómo el backend responda mientras E5 no esté listo; (b) tras un reinicio, el
 plazo de 25 s debe medirse en la API integrada, separando preparación y latencia; (c) el proveedor gratuito
-tuvo un 429 en dos de tres intentos del caso negativo. Cada cifra es de un solo equipo y pocas muestras.
+tuvo un 429 en dos de los cinco intentos del caso negativo (2026-11-04 y 2026-11-11 00:37). Cada cifra es de un solo equipo y pocas muestras.
 
 Comando para repetir un caso (desde la terminal de Henry, con `BEATAPI_API_KEY` ya exportada):
 
@@ -284,9 +317,37 @@ con Elio, no se inventa aquí.
 
 ## 8. Pendientes y coordinación
 
-- **Juanjo:** fusionar o rebasar J2 con el adaptador de §2, confirmar las decisiones 1–3 y declarar `httpx` (§5).
-- **Jhonathan:** decidir proveedor (BeatAPI externo u Ollama local) y adaptar el preflight de I2/I3.
-- **Elio:** conectar la captura de EL2 con `contexto` enviado; el checklist lo actualiza al contrastar evidencia.
-- **Williams:** sin cambio de contrato.
-- **Henry:** repetir el smoke con clave y `--recuperador real` (§3); revisión conjunta del equipo antes de integrar.
-- **Git:** commits locales sin publicar (`cec91d2` y el merge normal de `origin/main`); sin push.
+Resumen para el equipo. Lo que sigue **no** marca el checklist compartido (lo actualiza Elio al contrastar
+evidencia) ni cierra el sprint; nadie ha aprobado BeatAPI.
+
+**Juanjo (J1/J2/J3)**
+- **`httpx`:** declarar `httpx==0.28.1` como dependencia runtime de `tecnologia/rag/pyproject.toml` y regenerar
+  `uv.lock` con la versión de `uv` del proyecto, descartando la deriva de `lazy_object_proxy` (§5). Hoy sin él, el
+  cliente falla con `RagUnavailableError` fuera del grupo `dev`.
+- **Contrato y PR #28:** adoptar el adaptador `ServicioGeneracion` (§2) y confirmar tres decisiones: timeout del
+  proveedor → 504 (hoy así) o 503; 429 del proveedor → 503; nombre de la fábrica y de las variables `WILLAKUY_LLM_*`.
+- **Plazo de 25 s:** comprobarlo en la API integrada, incluyendo qué responde el backend mientras `preparar()` de E5
+  (~21–24 s medidos) no ha terminado. El smoke no lo mide (§3).
+
+**Elio (EL1–EL3)**
+- **Contexto para evaluación:** el evaluador exige el `contexto` F1–F5 efectivamente enviado al generador, y
+  `ServicioGeneracion` no lo exporta. Falta una instrumentación del runner de EL2/I3 que lo capture; no se inventó un
+  contrato aparte.
+- **Revisión semántica:** las respuestas reales del smoke (dos positivos y tres negativos válidos) solo tienen lectura del
+  asistente (positivo respaldado; abstención del negativo). EL2 debe aplicar su rúbrica con revisión identificada. Registrar la procedencia real
+  (`humano` o IA) sin firmas ajenas.
+- **Checklist:** actualizarlo solo contrastando los PR; este documento no lo sustituye.
+
+**Jhonathan (I1–I3)**
+- **Proveedor externo:** el preflight del PR #26 solo acepta Ollama en loopback y no sirve para BeatAPI (HTTPS
+  externo, secreto en CI, términos y retención sin revisar, 429 observado). Hay que decidir proveedor: BeatAPI externo
+  o Ollama local vía su endpoint compatible (`/v1`, no probado) con el perfil D1/I1 sin conciliar (8192/0 frente a 2048/0,1).
+- **Aceptación integrada (I3):** DB, E5, LLM, API y Flutter reales, separando preparación y latencia. Pendiente
+  y no sustituible por este smoke ni por dobles; incluye el fallo real y la recuperación del proveedor (con un
+  tercero se simula con URL o clave inválida, y un 429 se registra, no se reintenta).
+
+**Williams:** sin cambio de contrato; el POST de 30 s no tiene medición propia.
+
+**Henry:** revisión conjunta antes de integrar; opcional, más muestras del smoke respetando ≥65 s entre llamadas.
+
+**Git:** commits locales sin publicar (entrega, merge normal de `origin/main`, smoke real y medición); sin push.
