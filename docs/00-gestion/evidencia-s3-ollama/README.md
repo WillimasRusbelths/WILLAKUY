@@ -1,9 +1,25 @@
 # Pruebas de Ollama para la integración S3
 
-**Resultado pendiente de aceptación.** Estas ejecuciones usaron Ollama 0.40.13
-en CPU y el PDF sintético versionado. Midieron el servicio de respuesta con
-fuentes suministradas al adaptador. EL2 e I3 requieren todavía el recuperador
-con E5 y PostgreSQL, la API y Flutter integrados y la revisión por afirmación.
+## Evaluación candidata con API y recuperación reales
+
+La captura usó el PDF sintético, PostgreSQL 16.2 con pgvector 0.6.2,
+E5, Ollama 0.40.13 en CPU y Qwen3 4B Instruct. La API seleccionó el
+contexto antes de llamar al modelo. El prompt exige el dato exacto y la
+cobertura de los requisitos enumerados juntos.
+
+- [Captura de la API y del contexto enviado](captura-el2-candidata.json)
+- [Revisión por afirmación y pasaje](revision-el2-codex.json)
+- [Resultado del evaluador EL2](reporte-el2-candidato.md)
+
+El evaluador registró 11/11 casos, 6/6 afirmaciones respaldadas,
+6/6 citas válidas y 5/5 abstenciones correctas. Las consultas con
+documentos tardaron entre 3,80 y 9,27 s tras la preparación. La base
+vacía se resolvió en 6,63 ms con cero llamadas al modelo.
+El evaluador devolvió código 3 por árbol local con cambios.
+Quedan por contrastar el commit definitivo y el recorrido Flutter real
+con interrupción y recuperación de Ollama.
+
+## Comparaciones preliminares
 
 - [Prueba inicial con el pasaje de J1](smoke-inicial.json)
 - [Comparación Qwen 2.5 1.5B](comparacion-qwen25-1.5b.json)
@@ -42,6 +58,3 @@ El ajuste experimental añadió al comienzo del prompt este texto:
 > "La atención es de lunes a viernes". El pasaje no indica el día de publicación.
 > La salida es {"sin_evidencia":true,"afirmaciones":[]}.
 > Evita afirmar que el dato se encuentra en el documento sin citar el pasaje que lo dice.
-
-El modelo de 4B es candidato a una siguiente comparación. El perfil del PR
-sigue fijado a Qwen 2.5 1.5B hasta verificar un reemplazo.

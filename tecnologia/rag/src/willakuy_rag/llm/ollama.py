@@ -8,7 +8,7 @@ import httpx
 from willakuy_rag.respuestas.errores import GeneracionError, MotivoGeneracion
 from willakuy_rag.respuestas.modelos import MAX_AFIRMACIONES, MAX_CITAS, MAX_TEXTO, SalidaGenerador
 
-MODELO_S3 = "qwen2.5:1.5b-instruct-q4_K_M"
+MODELO_S3 = "qwen3:4b-instruct-2507-q4_K_M"
 CONTEXTO_S3 = 8192
 PLAZO_TOTAL = 20.0
 PLAZO_CONEXION = 2.0

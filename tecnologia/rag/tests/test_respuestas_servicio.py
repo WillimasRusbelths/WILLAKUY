@@ -267,7 +267,7 @@ def test_el_mensaje_de_error_es_fijo():
 def test_las_fuentes_de_una_respuesta_son_solo_evidencia_enviada_al_modelo():
     """Con tres fragmentos grandes el presupuesto deja fuera el último: ni se cita ni se
     devuelve como fuente de la respuesta."""
-    grandes = [fragmento(letra * 2500, i + 1) for i, letra in enumerate("abc")]
+    grandes = [fragmento(letra * 2200, i + 1) for i, letra in enumerate("abc")]
     propuesta = {
         "sin_evidencia": False,
         "afirmaciones": [{"texto": "Hecho.", "citas": ["F1", "F2"]}],

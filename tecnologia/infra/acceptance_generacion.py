@@ -17,7 +17,7 @@ import httpx
 
 # Misma raíz que tecnologia/infra/testing.py, sin cargar psycopg en el preflight.
 ROOT = Path(__file__).resolve().parents[2]
-PERFIL_MODELO = "qwen2.5:1.5b-instruct-q4_K_M"
+PERFIL_MODELO = "qwen3:4b-instruct-2507-q4_K_M"
 LLM_URL_DEFECTO = "http://127.0.0.1:11434"
 HOSTS_LOCALES = {"127.0.0.1", "localhost"}
 ESTADOS = ("aprobado", "fallido", "bloqueado")

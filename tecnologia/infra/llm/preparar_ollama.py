@@ -17,7 +17,7 @@ import httpx
 
 ROOT = Path(__file__).resolve().parents[3]
 URL_DEFECTO = "http://127.0.0.1:11434"
-MODELO_DEFECTO = "qwen2.5:1.5b-instruct-q4_K_M"
+MODELO_DEFECTO = "qwen3:4b-instruct-2507-q4_K_M"
 HOSTS_LOCALES = {"127.0.0.1", "localhost"}
 # Parámetros de referencia del diseño S3 (D1); su soporte efectivo se registra, no se supone.
 OPCIONES = {"temperature": 0, "seed": 42, "num_ctx": 8192, "num_predict": 256}

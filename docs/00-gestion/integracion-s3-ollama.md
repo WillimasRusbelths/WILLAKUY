@@ -16,11 +16,28 @@ Ollama y el perfil local D1.
    Ejecutar la API y Ollama en el mismo host, con Ollama escuchando en loopback.
    En la API configurar `WILLAKUY_LLM_ENABLED=true`,
    `WILLAKUY_LLM_BASE_URL=http://127.0.0.1:11434` y
-   `WILLAKUY_LLM_MODEL=qwen2.5:1.5b-instruct-q4_K_M`.
+   `WILLAKUY_LLM_MODEL=qwen3:4b-instruct-2507-q4_K_M`.
 3. Ejecutar el [preflight](aceptacion-generativa.md). Registrar por separado la
    preparación de Ollama y E5, el tiempo de la API y el del cliente. El modo
    controlado requiere un proceso de API de pruebas y un puerto aislado para
    el doble, según su guía.
+
+## Evaluación del candidato
+
+Con el entorno de aceptación instalado, configurar `WILLAKUY_TEST_ADMIN_URL` y
+`RAG_MODEL_MANIFEST` según la [guía de arranque](arranque-s1.md), y dejar
+Ollama escuchando en loopback con el perfil anterior. Ejecutar desde la raíz:
+
+```bash
+uv run --no-sync python -m tecnologia.rag.tests.evaluation_respuestas.capturar_ollama \
+  --llm-url http://127.0.0.1:11434 --salida .artifacts/s3/aceptacion/ejecucion.json
+```
+
+La captura usa dos bases de prueba temporales en la instancia configurada.
+El [evaluador](../../tecnologia/rag/tests/evaluation_respuestas/README.md)
+consume la captura y una revisión vinculada a los registros de esa ejecución.
+La [evidencia candidata](evidencia-s3-ollama/README.md) incluye 11 casos con
+inferencia real y revisión por afirmación.
 
 ## Evidencia pendiente para cerrar
 
@@ -29,8 +46,8 @@ Ollama y el perfil local D1.
   búsqueda documental. En un entorno aislado, interrumpir el proceso de Ollama
   de pruebas, verificar que Flutter muestre el error y las fuentes recuperadas,
   y comprobar el reintento tras restaurarlo (I3).
-- Ejecutar el [evaluador](entrega-elio-s3.md) con la salida real y registrar
-  los fragmentos suministrados al generador y la revisión por afirmación (EL2).
+- Repetir la captura y el contraste EL2 desde un checkout limpio del commit
+  definitivo, con los resultados y la revisión vinculados a esa ejecución.
 - Con los resultados, contrastar el checklist, documentar la arquitectura y
   conservar evidencia del cierre (J3 y EL3). El PR de integración y la CI base
   aportan evidencia de regresión.
