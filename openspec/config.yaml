@@ -49,6 +49,10 @@ context: |
   sprint-03-respuestas-documentales-citadas, con 15 tareas todavía abiertas.
   Propone respuesta documental breve con citas/abstención y perfil LLM local;
   no hay generación implementada por integrar la planificación. No reabrir S1/S2.
+  S4 se abre en paralelo con la aceptación S3. Plan en docs/00-gestion/sprint-04.md
+  y cambio sprint-04-asistente-plazas-sql, basado en la herramienta SQL interna.
+  S4 puede probarse con PostgreSQL y Flutter desde main. El PR #31 conserva
+  la aceptación con Ollama y Flutter del Sprint 3.
   Diagramas nuevos: imagen PNG/SVG en docs/img y fuente en docs/img/editables,
   mismo nombre base sin espacios, responsable único y enlaces relativos comprobados.
   La generación, corpus institucional y despliegue del piloto requieren cambios nuevos;
