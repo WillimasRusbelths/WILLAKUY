@@ -1,0 +1,83 @@
+{
+  "modo": "smoke_llm_real_fuentes_sinteticas",
+  "servidor": "0.40.13",
+  "modelo": "qwen2.5:1.5b-instruct-q4_K_M",
+  "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "preparacion_segundos": 2.555,
+  "casos": [
+    {
+      "caso": "respuesta",
+      "consulta": "Qué formulario se requiere para postular?",
+      "estado_esperado": "respondida",
+      "segundos": 2.47,
+      "salida": {
+        "consulta": "Qué formulario se requiere para postular?",
+        "estado": "respondida",
+        "afirmaciones": [
+          {
+            "texto": "Se requiere el formulario DEMO-A y una copia del diploma para postular.",
+            "citas": [
+              "F1"
+            ]
+          }
+        ],
+        "fuentes": [
+          {
+            "cita_id": "F1",
+            "documento_id": "doc-demo-001",
+            "titulo": "Convocatoria sintética de prueba",
+            "version": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+            "pagina": 2,
+            "texto": "DOCUMENTO SINTETICO: Requisitos de demostracion.\nPara postular se requiere el formulario DEMO-A y una copia del diploma.\nLos documentos se presentan en la mesa de partes de prueba.",
+            "fuente_url": "https://example.org/fixtures/convocatoria-sintetica.pdf"
+          }
+        ]
+      },
+      "resultado": "aprobado"
+    },
+    {
+      "caso": "distractores",
+      "consulta": "¿Cuánto es la remuneración mensual?",
+      "estado_esperado": "sin_evidencia",
+      "segundos": 1.423,
+      "salida": {
+        "consulta": "¿Cuánto es la remuneración mensual?",
+        "estado": "respondida",
+        "afirmaciones": [
+          {
+            "texto": "La remuneración mensual se encuentra en el documento sintético.",
+            "citas": [
+              "F1"
+            ]
+          }
+        ],
+        "fuentes": [
+          {
+            "cita_id": "F1",
+            "documento_id": "doc-demo-001",
+            "titulo": "Convocatoria sintética de prueba",
+            "version": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+            "pagina": 2,
+            "texto": "DOCUMENTO SINTETICO: Requisitos de demostracion.\nPara postular se requiere el formulario DEMO-A y una copia del diploma.\nLos documentos se presentan en la mesa de partes de prueba.",
+            "fuente_url": "https://example.org/fixtures/convocatoria-sintetica.pdf"
+          }
+        ]
+      },
+      "resultado": "fallido"
+    },
+    {
+      "caso": "vacio",
+      "consulta": "Qué formulario se requiere para postular?",
+      "estado_esperado": "sin_evidencia",
+      "segundos": 0,
+      "salida": {
+        "consulta": "Qué formulario se requiere para postular?",
+        "estado": "sin_evidencia",
+        "afirmaciones": [],
+        "fuentes": []
+      },
+      "resultado": "aprobado"
+    }
+  ],
+  "revision_codigo": "fba811b7295bfb147f87d55fb1573e31a870f969"
+}
