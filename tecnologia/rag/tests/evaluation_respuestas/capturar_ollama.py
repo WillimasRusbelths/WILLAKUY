@@ -111,7 +111,10 @@ def capturar(url_ollama):
                 "model": perfil["modelo"],
                 "messages": [],
                 "keep_alive": "10m",
-                "options": {"num_ctx": perfil["contexto_tokens"]},
+                "options": {
+                    "num_ctx": perfil["contexto_tokens"],
+                    "num_thread": perfil["hilos_cpu"],
+                },
             },
         ).raise_for_status()
     carga_ollama = round((monotonic() - inicio) * 1000, 2)
