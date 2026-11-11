@@ -36,4 +36,6 @@ del 2026-11-04 son anteriores al desglose por etapas y a `preparar()` previo.
 | `test_integracion_backend_pr28.py` | Prueba **temporal** del backend del PR #28 con el adaptador y proveedor simulado (6 casos); requiere una copia exportada del PR | `231356a1…584b` |
 | `httpx-uv-lock.diff` | Diff de `uv.lock` al declarar `httpx` en el paquete RAG (copia temporal, `uv 0.13.7`); incluye deriva ajena que debe descartarse | `65411599…60f9` |
 
-Comprobación: `sha256sum smoke-beatapi-*.json 20261110/*` desde esta carpeta.
+Comprobación: `sha256sum smoke-beatapi-*.json 20261110/*` desde esta carpeta. Un `.gitattributes` local
+(`* -text`) conserva los bytes originales (incluidos los saltos de línea de Windows) para que los SHA-256 coincidan
+tras clonar.
