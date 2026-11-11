@@ -85,6 +85,37 @@ Informes locales (ignorados por git) en `.artifacts/s3/henry/`. Commit base `c90
   inferencia del código; solo se observó una, rechazada por clave inválida). Contenían fragmentos sintéticos,
   nunca la clave real ni documentos reales. Corregido: el fixture impone el transporte simulado y se
   verificó con un proxy muerto. La cifra exacta no se puede recuperar.
+### Ejecución con recuperador real (informe `smoke-beatapi-20261111T003742Z.json`)
+
+Ejecutada por Henry desde su terminal (2026-11-11 00:37 UTC) con E5 + PostgreSQL 16/pgvector reales sobre el PDF
+sintético, commit `df7399f`, árbol sin modificar, `--pausa 10`. El informe tiene SHA-256
+`940d655ed94321c555d242820dccbbe9eb883509c56d0cfd36ce4fb38d3c0c61` y **no se modifica ni se sobrescribe**;
+cada ejecución nueva escribe un archivo nuevo.
+
+| Caso | Resultado | Cita / página | Modelo, `finish_reason` | Tiempo (total / LLM) | Tokens (ent./sal./total, razonamiento) |
+|---|---|---|---|---|---|
+| positivo-formulario | `respondida` | F1 → página 2 | `glm-5.3-flash-free`, `stop` | 11,188 s / 10,969 s | 393 / 192 / 585 (152) |
+| negativo-correo | **error `proveedor_limitado` (429)** | — | sin datos | 1,578 s / 1,359 s | sin datos |
+
+- **Caso positivo — revisión.** La afirmación «Para postular se requiere el formulario DEMO-A, junto con una copia
+  del diploma.» cita F1 (página 2), cuyo pasaje completo de 180 caracteres dice «Para postular se requiere el
+  formulario DEMO-A y una copia del diploma.» Está **respaldada** por ese pasaje. La revisión la hizo el
+  **asistente de IA, no una persona ni el equipo**; el informe sigue marcando `revision_semantica: "no
+  realizada"`. Detalle en `.artifacts/s3/henry/20261110/revision-positivo-smoke-20261111T003742Z.md`.
+  Una afirmación no estima fidelidad general (EL2).
+- **Caso negativo — resultado separado.** El 429 se conserva como **error del proveedor**: no es una abstención
+  ni cuenta como `sin_evidencia`. Hizo una sola llamada, sin reintento. Es el segundo 429 del mismo caso (el
+  primero fue el 2026-11-04); ambos ocurrieron tras una pausa corta entre casos (10 s en esta ejecución) y la
+  repetición aislada tras ≥65 s respondió bien el 2026-11-04. Eso sugiere, sin demostrar, un límite de tasa del
+  plan gratuito; la causa no está determinada y no hay metadatos del proveedor.
+- **Pendiente:** ejecutar solo el caso negativo con recuperador real, ≥65 s después de la última llamada, en un
+  informe nuevo (comando abajo). Hasta entonces no hay resultado de abstención con el recuperador real.
+
+```bash
+# desde la terminal de Henry, con BEATAPI_API_KEY ya exportada (no se imprime ni se escribe)
+bash .artifacts/s3/henry/ejecutar-smoke-real.sh --caso negativo-correo
+```
+
 - **Hoy (2026-11-10) no se repitió el smoke con BeatAPI:** `BEATAPI_API_KEY` no está definida en la sesión
   (se comprobó solo su presencia, en proceso y en el entorno de usuario, nunca su valor). Comando exacto para
   ejecutarlo después, con la clave definida solo en la terminal (`export BEATAPI_API_KEY=…` sin escribirla en
