@@ -59,7 +59,9 @@ def consultar(page, boton, consulta, estado_http, captura, *, escribir=True):
     if escribir:
         campo.click()
         expect(campo).to_have_attribute("autocorrect", "on")
-        campo.fill(consulta)
+        expect(campo).to_be_focused()
+        campo.press("ControlOrMeta+a")
+        page.keyboard.insert_text(consulta)
     expect(campo).to_have_value(consulta)
     inicio = monotonic()
     with page.expect_response(
@@ -69,7 +71,7 @@ def consultar(page, boton, consulta, estado_http, captura, *, escribir=True):
     respuesta = esperada.value
     latencia = round((monotonic() - inicio) * 1000, 2)
     assert respuesta.status == estado_http, (captura, respuesta.status)
-    assert respuesta.request.post_data_json["consulta"] == consulta
+    assert respuesta.request.post_data_json["consulta"] == consulta, (captura, consulta)
     return {"http": estado_http, "latencia_ms": latencia, "salida": respuesta.json()}
 
 
