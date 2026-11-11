@@ -11,8 +11,7 @@ Ollama y el perfil local D1.
    Contrastar la versión y el digest completo con el
    [perfil](../../tecnologia/rag/src/willakuy_rag/llm/perfil.json).
    El límite del contexto y la temperatura son los de D1. Las mediciones
-   preliminares de I1 usaron parámetros diferentes. El perfil usa dos hilos de
-   inferencia en CPU y conserva el plazo de 20 s del proveedor.
+   preliminares de I1 usaron parámetros diferentes.
 2. Seguir la [guía de arranque](arranque-s1.md) para PostgreSQL, E5 y Flutter.
    Ejecutar la API y Ollama en el mismo host, con Ollama escuchando en loopback.
    En la API configurar `WILLAKUY_LLM_ENABLED=true`,

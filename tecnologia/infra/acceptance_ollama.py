@@ -48,10 +48,7 @@ def iniciar_ollama(stack, binario, output, nombre, perfil):
                 "model": perfil["modelo"],
                 "messages": [],
                 "keep_alive": "10m",
-                "options": {
-                    "num_ctx": perfil["contexto_tokens"],
-                    "num_thread": perfil["hilos_cpu"],
-                },
+                "options": {"num_ctx": perfil["contexto_tokens"]},
             },
         ).raise_for_status()
     return {"pid": proceso.pid, "preparacion_ms": round((monotonic() - inicio) * 1000, 2)}

@@ -10,7 +10,6 @@ from willakuy_rag.respuestas.modelos import MAX_AFIRMACIONES, MAX_CITAS, MAX_TEX
 
 MODELO_S3 = "qwen3:4b-instruct-2507-q4_K_M"
 CONTEXTO_S3 = 8192
-HILOS_CPU_S3 = 2
 PLAZO_TOTAL = 20.0
 PLAZO_CONEXION = 2.0
 MAX_RESPUESTA = 64 * 1024
@@ -80,13 +79,7 @@ class ClienteOllama:
             "messages": mensajes,
             "stream": False,
             "format": ESQUEMA_PROPUESTA,
-            "options": {
-                "temperature": 0,
-                "seed": 42,
-                "num_ctx": CONTEXTO_S3,
-                "num_predict": 256,
-                "num_thread": HILOS_CPU_S3,
-            },
+            "options": {"temperature": 0, "seed": 42, "num_ctx": CONTEXTO_S3, "num_predict": 256},
         }
         try:
             async with asyncio.timeout(PLAZO_TOTAL):

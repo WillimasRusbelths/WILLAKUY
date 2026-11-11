@@ -8,7 +8,6 @@
   "temperatura": 0,
   "semilla": 42,
   "contexto_tokens": 8192,
-  "hilos_cpu": 2,
   "max_tokens_salida": 256,
   "presupuesto_mensajes_bytes": 6000,
   "plazo_total_segundos": 20,
