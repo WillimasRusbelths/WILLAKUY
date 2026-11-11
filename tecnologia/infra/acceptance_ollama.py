@@ -5,6 +5,7 @@ import asyncio
 import json
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 from pathlib import Path
 from time import monotonic
@@ -70,7 +71,8 @@ def iniciar_ollama(stack, binario, output, nombre, perfil):
             ),
         },
     ]
-    prueba = asyncio.run(cliente.generar(mensajes))
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        prueba = executor.submit(asyncio.run, cliente.generar(mensajes)).result()
     if prueba.propuesta["sin_evidencia"]:
         raise RuntimeError("Ollama no respondió a la consulta sintética de preparación.")
     return {"pid": proceso.pid, "preparacion_ms": round((monotonic() - inicio) * 1000, 2)}

@@ -19,7 +19,7 @@ MAX_RESPUESTA = 64 * 1024
 
 MAX_TOKENS_SELECCION = 64
 PROMPT_SELECCION = (
-    "Cada bloque indica la página y enumera el texto. Antes de elegir, comprueba si "
+    "Cada fila contiene número, página y texto. Antes de elegir una fila, comprueba si "
     "contesta la pregunta exacta por sí sola. Un dato del mismo trámite sobre otra "
     "etapa no sirve. Ejemplo: preguntan por la fecha límite de matrícula y la fila dice "
     '"La matrícula comienza el lunes". No contiene la fecha límite. Devuelve {"s":[]}. '
@@ -65,15 +65,13 @@ def preparar_seleccion(
             segmentos = [
                 (f["id"], parte) for f in fragmentos for parte in _partes_acotadas(f["texto"])
             ]
-        lineas = []
-        fuente_anterior = None
-        for numero, (fuente, texto) in enumerate(segmentos, 1):
-            if fuente != fuente_anterior:
-                lineas.append(f"Página {paginas[fuente]}")
-                fuente_anterior = fuente
-            lineas.append(f"{numero}. {texto}")
         nativos[1]["content"] = json.dumps(
-            {"oraciones": "\n".join(lineas), "pregunta": datos["pregunta"]},
+            {
+                "pregunta": datos["pregunta"],
+                "oraciones": [
+                    [n, paginas[fuente], texto] for n, (fuente, texto) in enumerate(segmentos, 1)
+                ],
+            },
             ensure_ascii=False,
             separators=(",", ":"),
         )

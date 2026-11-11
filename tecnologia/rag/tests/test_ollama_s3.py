@@ -50,9 +50,10 @@ def test_post_nativo_estructurado_con_una_sola_llamada():
         payload = json.loads(request.content)
         assert payload["model"] == MODELO_S3
         entrada = json.loads(payload["messages"][1]["content"])
-        assert entrada["oraciones"] == (
-            "Página 2\n1. Inicio de prueba.\n2. Se requiere una ficha y una foto."
-        )
+        assert entrada["oraciones"] == [
+            [1, 2, "Inicio de prueba."],
+            [2, 2, "Se requiere una ficha y una foto."],
+        ]
         assert payload["stream"] is False
         assert payload["format"]["required"] == ["s"]
         assert payload["options"]["temperature"] == 0
