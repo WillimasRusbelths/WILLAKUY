@@ -23,10 +23,12 @@ INSTRUCCIONES = (
     "una explicación de la ausencia.\n\n"
     "Si sí está el dato, devuelve "
     '{"sin_evidencia":false,"afirmaciones":[{"texto":"...","citas":["F1"]}]}. Incluye '
-    "todos los elementos que el pasaje presenta juntos como condiciones o requisitos del "
-    "hecho consultado. Si el texto dice que se exige A y B, incluye ambos. Omite hechos "
-    "ajenos a la pregunta. Usa de 1 a 3 afirmaciones de hasta 400 caracteres, con 1 a 5 "
-    "IDs de los fragmentos que sustentan cada una. Escribe únicamente el JSON."
+    "la oración pertinente completa si se puede citar dentro del límite. Conserva "
+    "todos los requisitos de esa oración, incluso si la pregunta nombra uno solo. "
+    "Ejemplo: si preguntan qué ficha se exige y el pasaje dice 'Se exige la ficha "
+    "azul y una foto.', la afirmación es 'Se exige la ficha azul y una foto.'. "
+    "Omite oraciones ajenas a la pregunta. Usa de 1 a 3 afirmaciones de hasta 400 "
+    "caracteres, con 1 a 5 IDs de los fragmentos que sustentan cada una. Solo JSON."
 )
 
 
