@@ -148,3 +148,53 @@ def test_sin_clave_no_se_llama_al_proveedor(entorno, monkeypatch):
     monkeypatch.delenv(smoke.VARIABLE_CLAVE)
     assert smoke.main(["--caso", NEGATIVO, "--salida", str(salida)]) == 2
     assert not proveedor.peticiones and not salida.exists()
+
+
+def test_el_informe_separa_recuperacion_llm_y_define_la_medicion(entorno):
+    codigo, informe = correr(["--caso", NEGATIVO], entorno(Proveedor()))
+    (registro,) = informe["casos"]
+    assert codigo == 0 and informe["preparacion_fuera_de_los_casos"] == {}
+    for campo in ("segundos_total", "segundos_llamada_llm", "segundos_recuperacion"):
+        assert registro[campo] >= 0
+    suma = registro["segundos_llamada_llm"] + registro["segundos_recuperacion"]
+    assert registro["segundos_otros"] >= 0
+    assert abs(registro["segundos_total"] - suma - registro["segundos_otros"]) < 0.01
+    assert "Excluye" in informe["medicion"] and "25 s" in informe["medicion"]
+
+
+def test_recuperador_medido_acumula_solo_el_tiempo_de_buscar():
+    import asyncio
+
+    class Lento:
+        async def buscar(self, consulta, limite=5):
+            await asyncio.sleep(0.05)
+            return []
+
+    medido = smoke.RecuperadorMedido(Lento())
+    asyncio.run(medido.buscar("x"))
+    asyncio.run(medido.buscar("x"))
+    assert 0.09 <= medido.segundos < 1.0
+
+
+def test_recuperador_real_se_prepara_antes_de_los_casos_y_se_reporta_aparte(entorno, monkeypatch):
+    eventos = []
+
+    class RealFalso:
+        """Doble solo en tests: registra el orden preparar -> buscar."""
+
+        async def preparar(self):
+            eventos.append("preparar")
+
+        async def buscar(self, consulta, limite=5):
+            eventos.append("buscar")
+            return await smoke.RetrieverSintetico().buscar(consulta, limite)
+
+    monkeypatch.setattr(smoke, "crear_recuperador_real", lambda: RealFalso())
+    codigo, informe = correr(["--caso", NEGATIVO, "--recuperador", "real"], entorno(Proveedor()))
+    assert codigo == 0 and eventos == ["preparar", "buscar"]
+    assert informe["recuperador"] == "real"
+    assert set(informe["preparacion_fuera_de_los_casos"]) == {
+        "construir_e_ingerir_segundos",
+        "preparar_e5_segundos",
+    }
+    assert informe["casos"][0]["llamadas_al_proveedor"] == 1

@@ -108,15 +108,78 @@ cada ejecución nueva escribe un archivo nuevo.
   primero fue el 2026-11-04); ambos ocurrieron tras una pausa corta entre casos (10 s en esta ejecución) y la
   repetición aislada tras ≥65 s respondió bien el 2026-11-04. Eso sugiere, sin demostrar, un límite de tasa del
   plan gratuito; la causa no está determinada y no hay metadatos del proveedor.
-- **Pendiente:** ejecutar solo el caso negativo con recuperador real, ≥65 s después de la última llamada, en un
-  informe nuevo (comando abajo). Hasta entonces no hay resultado de abstención con el recuperador real.
+### Segunda ejecución: solo el caso negativo (informe `smoke-beatapi-20261111T005213Z.json`)
+
+Ejecutada por Henry desde su terminal (2026-11-11 00:52 UTC, commit `22ab3dd`, árbol sin modificar), con
+recuperador real y BeatAPI, informe nuevo con SHA-256 `d57af4313cb5e1d4b527ee13aeeafeea9f59a11ce6f8e62c93db52df7215fb4d`.
+Los dos informes se conservan sin cambios y ninguno contiene la clave (búsqueda de `bearer`, `authorization`, `api key`
+y patrones `sk-`: sin coincidencias; el ejecutor además aborta si el texto del informe contuviera la clave).
+
+| Caso | Resultado | Modelo, `finish_reason` | Tiempo (total / LLM) | Tokens (ent./sal./total, razonamiento) |
+|---|---|---|---|---|
+| negativo-correo | **`sin_evidencia`**, sin afirmaciones ni fuentes, estructura esperada cumplida | `glm-5.3-flash-free`, `stop` | 31,281 s / 5,812 s | 395 / 132 / 527 (119) |
+
+El modelo devolvió `{"sin_evidencia": true, "afirmaciones": []}` y la validación estricta la aceptó. La revisión
+semántica **no se realizó**; que sea una abstención correcta (el corpus sintético no trae ningún correo) es una
+lectura del asistente, no del equipo. Resumen de ambas ejecuciones con el recuperador real:
+
+| Ejecución | Alcance | Casos | Resultado |
+|---|---|---|---|
+| `…20261111T003742Z` (pausa 10 s) | Todos los casos, recuperador real | positivo, negativo | positivo `respondida` (respaldada, ver arriba); negativo **429** `proveedor_limitado` |
+| `…20261111T005213Z` | Solo el negativo, recuperador real | negativo | `sin_evidencia` |
+
+Entre las dos ejecuciones el mismo caso negativo falló con 429 y luego respondió: una muestra de dos no permite
+fijar la causa ni la tasa de fallos del proveedor.
+
+**Dónde se consumió el tiempo (t_total = 31,281 s frente a 5,812 s del LLM).**
+
+- `segundos_total` se mide en `ejecutar_caso` alrededor de `ServicioRespuesta.responder` e incluye normalización,
+  recuperación, evidencias, prompt, llamada al LLM y validación. **No incluye** el proceso, la construcción del
+  recuperador, la ingesta ni lo que el ejecutor imprime como «Recuperador real preparado e ingesta».
+- El informe de las 00:52 no desglosaba la recuperación, así que la causa se **midió después** (sin llamar al LLM) en
+  procesos nuevos con la misma base y el mismo corpus sintético, y quedó en
+  `.artifacts/s3/henry/20261110/medicion-etapas-recuperador.json`:
+
+| Etapa (3 procesos nuevos) | Tiempo |
+|---|---|
+| Carga perezosa de E5 en la primera búsqueda (sin preparar) | 23,1 s y 22,5 s |
+| `Retriever.preparar()` (el backend lo ejecuta al arrancar) | 21,4 s |
+| Codificar la consulta con el modelo ya cargado / SQL pgvector | 0,05–0,2 s / 0,08–0,09 s |
+| Búsqueda completa en caliente | 0,20–0,24 s |
+| Construir el recuperador (verifica el manifiesto) / ingesta ya existente | 0,9–1,0 s / 0,1 s |
+
+  La ingesta de esa corrida resultó «existente», así que no cargó E5 y la primera búsqueda lo cargó dentro de
+  `segundos_total`. Es coherente con la diferencia (31,281 − 5,812 = 25,469 s) y con una ejecución con LLM
+  simulado en la que el total fue 26,2 s con 0,3 s de LLM. En la primera ejecución (00:37) el positivo tardó solo
+  0,22 s fuera del LLM porque la ingesta inicial ya había cargado el modelo. **Quedan ~1,5–2 s de la ejecución real
+  sin atribuir** (hay variación entre cargas de 21 a 23 s y no se midió por etapas en ella).
+
+**Cambio en el smoke** (defecto de medición de mi módulo de pruebas, con tests): con `--recuperador real` ahora se
+llama a `preparar()` antes de los casos —como el arranque del backend— y se informa aparte en
+`preparacion_fuera_de_los_casos`; cada caso añade `segundos_recuperacion` y `segundos_otros`, y el informe incluye
+una definición de la medición. Comprobado con el recuperador real y LLM simulado: preparación 21,7 s fuera de los
+casos y caso de 0,55 s (0,31 s LLM, 0,24 s recuperación). **No se cambió ningún límite.**
+
+**Frente a los presupuestos propuestos.**
+
+| Presupuesto | Valor | Esta medición | Lectura |
+|---|---|---|---|
+| Transporte LLM (total) | 20 s | 5,8 s y 11,0 s (positivo) | Dentro, en dos muestras |
+| Operación API (recuperación + LLM, 25 s) | 25 s | 31,3 s en el smoke | **No comparable**: el smoke no aplica ese plazo y su total incluía una carga de E5 que la API hace al arrancar. Sin esa carga serían ~5,8 s + 0,2 s. El plazo real **no está comprobado** |
+| Flutter (POST) | 30 s | — | Sin medición: no hay API integrada ni cliente en este smoke |
+
+Riesgos que quedan para J2/I3: (a) el primer POST tras un arranque o reinicio, antes de que termine `preparar()`
+(~21 s medidos), depende de cómo el backend responda mientras E5 no esté listo; (b) tras un reinicio, el
+plazo de 25 s debe medirse en la API integrada, separando preparación y latencia; (c) el proveedor gratuito
+tuvo un 429 en dos de tres intentos del caso negativo. Cada cifra es de un solo equipo y pocas muestras.
+
+Comando para repetir un caso (desde la terminal de Henry, con `BEATAPI_API_KEY` ya exportada):
 
 ```bash
-# desde la terminal de Henry, con BEATAPI_API_KEY ya exportada (no se imprime ni se escribe)
 bash .artifacts/s3/henry/ejecutar-smoke-real.sh --caso negativo-correo
 ```
 
-- **Hoy (2026-11-10) no se repitió el smoke con BeatAPI:** `BEATAPI_API_KEY` no está definida en la sesión
+- **Contexto previo (2026-11-10, antes de las dos ejecuciones anteriores):** no se hizo el smoke con BeatAPI: `BEATAPI_API_KEY` no está definida en la sesión
   (se comprobó solo su presencia, en proceso y en el entorno de usuario, nunca su valor). Comando exacto para
   ejecutarlo después, con la clave definida solo en la terminal (`export BEATAPI_API_KEY=…` sin escribirla en
   archivos), con recuperación **real** y una pausa que respete los límites del proveedor:
@@ -197,7 +260,7 @@ PYTHONPATH="$TMP/httpx_pkg" tecnologia/rag/.venv/Scripts/python.exe -m pytest \
 | Suite anterior (línea base, antes de los cambios) | 217 aprobadas |
 | Suite S3 anterior más `test_respuestas_adaptador.py` | 248 aprobadas |
 | Con `test_respuestas_url.py` (corrección de `fuente_url`) | **279 aprobadas** |
-| `pytest tecnologia/rag/tests -m "not postgres and not real_model"` | **406 aprobadas** tras el merge con `main`, 24 deseleccionadas (las reales, abajo) |
+| `pytest tecnologia/rag/tests -m "not postgres and not real_model"` | **409 aprobadas** tras el merge con `main` y la mejora de medición del smoke, 24 deseleccionadas (las reales, abajo) |
 | `pytest … -m 'postgres or real_model'` (E5 + pgvector reales) | **24 aprobadas** (§4) |
 | Backend PR #28 + integración temporal | **41 aprobadas** (copia temporal, §2) |
 | Salida del adaptador frente a los ejemplos `respondida` y `sin_evidencia` de `contrato.openapi.json` (J1) | idéntica |

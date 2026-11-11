@@ -85,6 +85,21 @@ class RetrieverSintetico:
         ]
 
 
+class RecuperadorMedido:
+    """Mide solo el tiempo de `buscar` (incluye una carga perezosa de E5 si aún no ocurrió)."""
+
+    def __init__(self, recuperador):
+        self._recuperador = recuperador
+        self.segundos = 0.0
+
+    async def buscar(self, consulta, limite=5):
+        inicio = time.monotonic()
+        try:
+            return await self._recuperador.buscar(consulta, limite)
+        finally:
+            self.segundos += time.monotonic() - inicio
+
+
 class GeneradorMedido:
     """Envuelve al cliente real para medir la llamada y conservar sus metadatos."""
 
@@ -138,7 +153,7 @@ def crear_recuperador_real():
 
 async def ejecutar_caso(caso, cliente, retriever=None):
     generador = GeneradorMedido(cliente)
-    retriever = retriever or RetrieverSintetico()
+    retriever = RecuperadorMedido(retriever or RetrieverSintetico())
     servicio = ServicioRespuesta(retriever, generador)
     registro = {"id": caso["id"], "pregunta": caso["pregunta"], "esperado": caso["esperado"]}
     inicio = time.monotonic()
@@ -160,6 +175,10 @@ async def ejecutar_caso(caso, cliente, retriever=None):
         registro["tipo"] = type(error).__name__
     registro["segundos_total"] = round(time.monotonic() - inicio, 3)
     registro["segundos_llamada_llm"] = round(generador.segundos, 3)
+    registro["segundos_recuperacion"] = round(retriever.segundos, 3)
+    registro["segundos_otros"] = round(
+        max(registro["segundos_total"] - generador.segundos - retriever.segundos, 0.0), 3
+    )
     registro["llamadas_al_proveedor"] = generador.llamadas
     meta = generador.metadatos
     registro["modelo_devuelto"] = meta.get("model")
@@ -203,11 +222,17 @@ def seleccionar(ids):
 
 async def ejecutar(args, clave, transporte=None):
     """`transporte` solo lo usan los tests (httpx.MockTransport); en real es None."""
-    retriever = None
+    retriever, preparacion = None, {}
     if getattr(args, "recuperador", "sintetico") == "real":
         inicio = time.monotonic()
         retriever = crear_recuperador_real()
-        print(f"Recuperador real preparado e ingesta sintética: {time.monotonic() - inicio:.1f}s")
+        preparacion["construir_e_ingerir_segundos"] = round(time.monotonic() - inicio, 3)
+        # Igual que el arranque del backend (S2): E5 se prepara ANTES de medir los casos, para que
+        # la carga perezosa del modelo (~20 s medidos) no se mezcle con la latencia de una consulta.
+        inicio = time.monotonic()
+        await retriever.preparar()
+        preparacion["preparar_e5_segundos"] = round(time.monotonic() - inicio, 3)
+        print(f"Recuperador real preparado (fuera de la medición de los casos): {preparacion}")
     cliente = ClienteChatCompletions(
         base_url=args.base_url,
         modelo=args.modelo,
@@ -234,7 +259,7 @@ async def ejecutar(args, clave, transporte=None):
             f" estructura_ok={registro['cumple_estructura_esperada']}",
             flush=True,
         )
-    return registros
+    return registros, preparacion
 
 
 def main(argv=None):
@@ -268,7 +293,7 @@ def main(argv=None):
         return 2
 
     inicio = datetime.now(UTC)
-    registros = asyncio.run(ejecutar(args, clave))
+    registros, preparacion = asyncio.run(ejecutar(args, clave))
     import httpx
 
     informe = {
@@ -278,6 +303,15 @@ def main(argv=None):
             "H2 o H3."
         ),
         "recuperador": args.recuperador,
+        "preparacion_fuera_de_los_casos": preparacion,
+        "medicion": (
+            "segundos_total = ServicioRespuesta.responder: normalización + recuperación + "
+            "evidencias + prompt + llamada al LLM + validación. Excluye proceso, construcción "
+            "del recuperador, ingesta y preparación de E5 (ver "
+            "preparacion_fuera_de_los_casos). segundos_recuperacion y segundos_llamada_llm se "
+            "miden aparte; segundos_otros es el resto. No es la latencia de la API integrada "
+            "ni aplica su plazo de 25 s."
+        ),
         "fecha_utc": inicio.isoformat(timespec="seconds"),
         "commit": _git("rev-parse", "--short", "HEAD"),
         "arbol_modificado": bool(_git("status", "--porcelain")),
