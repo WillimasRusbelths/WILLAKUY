@@ -116,6 +116,8 @@ Un 503/504 con fuentes es modo degradado, nunca abstención exitosa.
 5. Hacer una única llamada al proveedor. El prompt exige solo hechos del contexto,
    abstención si no alcanza, y una propuesta JSON sin URLs/metadatos nuevos:
    `{"sin_evidencia":false,"afirmaciones":[{"texto":"...","citas":["F1"]}]}`.
+   Ollama selecciona oraciones numeradas con un máximo de 64 tokens de salida.
+   El adaptador traduce esos números a la propuesta de afirmaciones literales y citas.
 6. Validar esquema estricto, límites, coherencia entre estado/listas y referencias.
    `sin_evidencia:true` exige lista vacía. Rechazar toda la propuesta si es inválida,
    llega truncada o tiene referencias desconocidas; no reparar inventando texto ni

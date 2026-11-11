@@ -439,12 +439,7 @@ def test_factoria_predeterminada_conecta_ollama_y_respeta_citas(entorno, monkeyp
                 "done_reason": "stop",
                 "message": {
                     "role": "assistant",
-                    "content": json.dumps(
-                        {
-                            "sin_evidencia": False,
-                            "afirmaciones": [{"texto": "Salida sintética", "citas": ["F1"]}],
-                        }
-                    ),
+                    "content": json.dumps({"s": [1]}),
                 },
             },
         )
@@ -464,5 +459,6 @@ def test_factoria_predeterminada_conecta_ollama_y_respeta_citas(entorno, monkeyp
         body = respuesta.json()
         assert body["estado"] == "respondida"
         assert body["afirmaciones"][0]["citas"] == ["F1"]
+        assert body["afirmaciones"][0]["texto"] in entorno[0].fragmentos[0]["texto"]
         assert body["fuentes"][0]["texto"] == entorno[0].fragmentos[0]["texto"]
     assert llamadas == ["/api/chat"]

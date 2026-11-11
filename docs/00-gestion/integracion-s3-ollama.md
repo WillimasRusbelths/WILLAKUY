@@ -22,6 +22,14 @@ Ollama y el perfil local D1.
    controlado requiere un proceso de API de pruebas y un puerto aislado para
    el doble, según su guía.
 
+## Selección de evidencia con Ollama
+
+Ollama selecciona hasta tres oraciones numeradas, o una lista vacía si el
+documento no contiene el dato pedido. La API convierte esas selecciones en
+afirmaciones literales y resuelve sus citas contra las fuentes recuperadas.
+La salida del proveedor tiene un tope de 64 tokens. El contrato de Flutter,
+el presupuesto de contexto y el plazo de generación de 20 s siguen vigentes.
+
 ## Evaluación del candidato
 
 Con el entorno de aceptación instalado, configurar `WILLAKUY_TEST_ADMIN_URL` y

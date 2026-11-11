@@ -17,7 +17,6 @@ from sqlalchemy.engine import make_url
 from willakuy_backend.api import create_app
 from willakuy_backend.config import Settings
 from willakuy_rag.llm import ollama
-from willakuy_rag.prompts.contexto import INSTRUCCIONES
 from willakuy_rag.respuestas.adaptador import ServicioGeneracion
 
 from tecnologia.infra.testing import ROOT, temporary_databases
@@ -178,7 +177,7 @@ def capturar(url_ollama):
             "commit": _git("rev-parse", "HEAD"),
             "arbol_limpio": not _git("status", "--porcelain"),
             "perfil_sha256": hashlib.sha256(PERFIL.read_bytes()).hexdigest(),
-            "prompt_sha256": hashlib.sha256(INSTRUCCIONES.encode()).hexdigest(),
+            "prompt_sha256": hashlib.sha256(ollama.PROMPT_SELECCION.encode()).hexdigest(),
             "e5_sha256": hashlib.sha256(manifiesto_e5.read_bytes()).hexdigest(),
             "corpus_sha256": dataset["version"],
             "servidor": f"Ollama {version_ollama}",

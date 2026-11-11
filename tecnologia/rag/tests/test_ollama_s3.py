@@ -9,7 +9,20 @@ from willakuy_rag.llm.ollama import MAX_RESPUESTA, MODELO_S3, ClienteOllama
 from willakuy_rag.respuestas.errores import GeneracionError, MotivoGeneracion
 
 ORIGEN = "http://127.0.0.1:11434"
-MENSAJES = [{"role": "user", "content": "Consulta sintética"}]
+MENSAJES = [
+    {"role": "system", "content": "Instrucción del servicio"},
+    {
+        "role": "user",
+        "content": json.dumps(
+            {
+                "pregunta": "¿Qué ficha se requiere?",
+                "fragmentos": [
+                    {"id": "F1", "texto": "Inicio de prueba. Se requiere una ficha y una foto."}
+                ],
+            }
+        ),
+    },
+]
 PROPUESTA = {"sin_evidencia": True, "afirmaciones": []}
 
 
@@ -18,7 +31,7 @@ def envoltura(**cambios):
         "model": MODELO_S3,
         "done": True,
         "done_reason": "stop",
-        "message": {"role": "assistant", "content": json.dumps(PROPUESTA)},
+        "message": {"role": "assistant", "content": json.dumps({"s": []})},
         **cambios,
     }
 
@@ -31,15 +44,52 @@ def test_post_nativo_estructurado_con_una_sola_llamada():
         assert request.method == "POST" and str(request.url) == ORIGEN + "/api/chat"
         assert "authorization" not in request.headers
         payload = json.loads(request.content)
-        assert payload["model"] == MODELO_S3 and payload["messages"] == MENSAJES
+        assert payload["model"] == MODELO_S3
+        entrada = json.loads(payload["messages"][1]["content"])
+        assert entrada["oraciones"] == [
+            [1, "Inicio de prueba."],
+            [2, "Se requiere una ficha y una foto."],
+        ]
         assert payload["stream"] is False
-        assert payload["format"]["required"] == ["sin_evidencia", "afirmaciones"]
+        assert payload["format"]["required"] == ["s"]
         assert payload["options"]["temperature"] == 0
+        assert payload["options"]["num_predict"] == 64
         return httpx.Response(200, json=envoltura())
 
     proveedor = ClienteOllama(ORIGEN, MODELO_S3, transporte=httpx.MockTransport(atender))
     assert asyncio.run(proveedor.generar(MENSAJES)).propuesta == PROPUESTA
     assert len(solicitudes) == 1
+
+
+def test_reconstruye_una_oracion_completa_desde_la_fuente_original():
+    mensaje = {"role": "assistant", "content": json.dumps({"s": [2]})}
+    proveedor = ClienteOllama(
+        ORIGEN,
+        MODELO_S3,
+        transporte=httpx.MockTransport(
+            lambda _: httpx.Response(200, json=envoltura(message=mensaje))
+        ),
+    )
+    propuesta = asyncio.run(proveedor.generar(MENSAJES)).propuesta
+    assert propuesta == {
+        "sin_evidencia": False,
+        "afirmaciones": [{"texto": "Se requiere una ficha y una foto.", "citas": ["F1"]}],
+    }
+
+
+@pytest.mark.parametrize("seleccion", [[3], [0], [1, 1], [True], ["1"]])
+def test_rechaza_indices_ajenos_repetidos_o_de_tipo_incorrecto(seleccion):
+    mensaje = {"role": "assistant", "content": json.dumps({"s": seleccion})}
+    proveedor = ClienteOllama(
+        ORIGEN,
+        MODELO_S3,
+        transporte=httpx.MockTransport(
+            lambda _: httpx.Response(200, json=envoltura(message=mensaje))
+        ),
+    )
+    with pytest.raises(GeneracionError) as error:
+        asyncio.run(proveedor.generar(MENSAJES))
+    assert error.value.motivo == MotivoGeneracion.RESPUESTA_INVALIDA
 
 
 @pytest.mark.parametrize(
