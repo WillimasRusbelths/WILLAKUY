@@ -23,7 +23,12 @@ class _AsistenteDoble implements AsistentePlazasRepository {
 }
 
 final _campo = find.byType(TextFormField);
-final _enviar = find.widgetWithText(FilledButton, 'Consultar plazas');
+Finder _boton(String texto) => find.ancestor(
+  of: find.text(texto),
+  matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+);
+
+final _enviar = _boton('Consultar plazas');
 
 Future<void> _montar(WidgetTester tester, _AsistenteDoble repo) async {
   tester.view.physicalSize = const Size(1000, 1000);
@@ -150,7 +155,7 @@ void main() {
       'detalle demo-001',
     );
     await tester.enterText(_campo, 'otro borrador');
-    final boton = find.widgetWithText(FilledButton, 'Reintentar');
+    final boton = _boton('Reintentar');
     final retry = tester.widget<FilledButton>(boton).onPressed!;
     retry();
     retry();
