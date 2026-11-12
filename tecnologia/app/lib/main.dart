@@ -27,9 +27,9 @@ void main() {
     );
     return;
   }
-  runApp(
-    WillakuyApp(
-      repository: HttpConsultaRepository(config: config, client: http.Client()),
-    ),
+  final repository = HttpConsultaRepository(
+    config: config,
+    client: http.Client(),
   );
+  runApp(WillakuyApp(repository: repository, asistente: repository));
 }
