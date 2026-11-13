@@ -97,13 +97,19 @@ def consultar(page, texto):
     return campo
 
 
+def texto(page, mensaje):
+    """Texto suelto de Flutter web: puede salir como texto o como etiqueta."""
+    por_texto = page.get_by_text(mensaje, exact=False)
+    return por_texto.or_(page.get_by_label(mensaje, exact=False)).first
+
+
 def abrir_asistente(page, ctx):
     from playwright.sync_api import expect
 
     page.goto(ctx.web_url, wait_until="networkidle")
     page.locator("flt-semantics-placeholder").evaluate("element => element.click()")
     page.get_by_role("tab", name=re.compile("Asistente")).click()
-    expect(page.get_by_label("Asistente de plazas", exact=False).first).to_be_visible(timeout=30000)
+    expect(texto(page, "Asistente de plazas")).to_be_visible(timeout=30000)
     capturar(page, ctx.salida / "asistente-inicio.png")
 
 
@@ -126,7 +132,7 @@ def paso_vacio(page, ctx):
 
     consultar(page, CONSULTAS["listar_vacio"])
     mensaje = "No hay plazas vigentes para esta consulta."
-    expect(page.get_by_label(mensaje, exact=False).first).to_be_visible(timeout=30000)
+    expect(texto(page, mensaje)).to_be_visible(timeout=30000)
     assert publicas(ctx)[-1].status == 200, "El vacio no respondio 200."
     capturar(page, ctx.salida / "asistente-vacio.png")
 
@@ -136,7 +142,7 @@ def paso_fuera_de_alcance(page, ctx):
 
     consultar(page, CONSULTAS["no_soportada"])
     mensaje = "El asistente admite consultas de plazas vigentes"
-    expect(page.get_by_label(mensaje, exact=False).first).to_be_visible(timeout=30000)
+    expect(texto(page, mensaje)).to_be_visible(timeout=30000)
     assert publicas(ctx)[-1].status == 200, "La consulta fuera de alcance no respondio 200."
     capturar(page, ctx.salida / "asistente-fuera-de-alcance.png")
 
