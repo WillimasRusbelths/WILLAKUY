@@ -188,7 +188,10 @@ def test_lifespans_aislados_y_dispose_despues_del_trabajo(monkeypatch):
     disposals = []
     monkeypatch.setattr(
         "willakuy_backend.api.create_engine",
-        lambda *a, **k: SimpleNamespace(dispose=lambda: disposals.append("dispose")),
+        lambda *a, **k: SimpleNamespace(
+            dialect=SimpleNamespace(name="postgresql"),
+            dispose=lambda: disposals.append("dispose"),
+        ),
     )
 
     with ThreadPoolExecutor(1) as pool:
