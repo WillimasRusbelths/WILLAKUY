@@ -93,8 +93,14 @@ def consultar(cliente, modelo):
         respuesta = cliente.post("/api/chat", json=cuerpo, timeout=60)
         respuesta.raise_for_status()
         datos = respuesta.json()
-        texto = json.loads(datos["message"]["content"])["respuesta"]
+        contenido = datos["message"]["content"]
     except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        raise ErrorPreparacion("La consulta nativa falló o no respetó el esquema.") from None
+    if not contenido and datos.get("done_reason") == "length":
+        raise ErrorPreparacion("La consulta nativa agotó num_predict sin contenido.")
+    try:
+        texto = json.loads(contenido)["respuesta"]
+    except (ValueError, KeyError, TypeError):
         raise ErrorPreparacion("La consulta nativa falló o no respetó el esquema.") from None
     total = time.monotonic() - inicio
     generacion = datos.get("eval_duration", 0) / 1e9
