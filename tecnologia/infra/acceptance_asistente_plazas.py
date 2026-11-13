@@ -323,7 +323,8 @@ def main(argv=None):
         try:
             informe.update(ejecutar(args, salida, checks))
         except Exception as error:
-            checks.append(resultado("ejecucion", "fallido", type(error).__name__))
+            detalle = type(error).__name__ + ": " + str(error)[:200]
+            checks.append(resultado("ejecucion", "fallido", detalle))
     informe["checks"] = checks
     informe["apto"] = resumir(checks)
     destino = salida / "resultado.json"
