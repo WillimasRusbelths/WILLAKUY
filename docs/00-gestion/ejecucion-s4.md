@@ -62,3 +62,45 @@ Observaciones:
 
 - Con `postgres:16` simple la migración falla por la falta de `vector`; por eso el requisito de pgvector.
 - Esta ejecución no cierra S4: faltan I2 (Flutter) y que J2 esté integrada en `main`.
+
+## I2 — Recorrido Flutter, API y SQL reales
+
+Ejecutado el 2026-11-13 con `apto: true` y código de salida 0. No cierra S4: falta EL1 (casos de Elio) y la revisión de otra persona.
+
+### Cómo ejecutarlo
+
+Requiere el checkout con J2 (API del asistente) y W2 (pestaña Asistente), PostgreSQL 16 con pgvector, `WILLAKUY_TEST_ADMIN_URL` y el Chromium de Playwright (`playwright install chromium`).
+
+    cd tecnologia/app
+    flutter pub get --enforce-lockfile
+    flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BASE_URL=http://127.0.0.1:8000
+    cd ../..
+    uv run --no-sync python -m tecnologia.infra.acceptance_asistente_flutter
+
+Sin J2, sin el build de Flutter o sin que el build incluya el asistente, el runner marca el requisito como **bloqueado** y no ejecuta el recorrido.
+
+### Qué recorre
+
+| Paso | Esperado |
+|---|---|
+| `abrir_asistente` | La pestaña Asistente abre con su título |
+| `asistente_resultado_con_fuente` | Plazas vigentes: POST 200, "Fuente: SQL", plaza DEMO-001 y enlace "Abrir fuente" |
+| `asistente_vacio` | UGEL inexistente: mensaje de vacío |
+| `asistente_fuera_de_alcance` | Consulta no soportada: mensaje de alcance |
+| `asistente_fallo_y_reintento_sin_duplicados` | Con la base caída: POST 503, botón Reintentar y borrador conservado; al restaurar, un solo POST nuevo con 200 |
+| `regresion_plazas_y_documentos` | Listado y detalle de Plazas con 200 y la pestaña Documentos carga |
+| `db_temporal_eliminada` | La base temporal ya no existe |
+
+### Resultado real
+
+- Código: `origin/main` (4a88ef3) + J2 (917e142) + W (e12151e) + runner I2 (e8dd5b8), en una rama local temporal que no se subió.
+- Versiones: Flutter 3.35.7 â€¢ channel [user-branch] â€¢ unknown source; Chromium 151.0.7922.34; Playwright 1.62.0; Python 3.12.6; PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1).
+- Solicitudes POST al asistente: 5, con estados 200, 200, 200, 503, 200 (el 503 es la base caída provocada; el último 200 es el reintento).
+- Evidencia local, no versionada: `.artifacts/s4/recorrido/` con `resultado.json`, logs de API y web, y una captura por paso.
+
+### Límites
+
+- No sustituye a EL1: los casos de Elio todavía no están integrados.
+- No ejerce el flujo documental con E5: solo comprueba que la pestaña Documentos carga. "Abrir fuente" se comprueba visible, sin abrirla.
+- No cubre el 504 del límite de consulta SQL ni dispositivos móviles; usa Chromium de escritorio.
+- Los textos esperados dependen de la vista de W2 y del CSV sintético vigente.
