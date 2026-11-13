@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      aceptar_generacion:
+        description: Ejecutar aceptación real de generación con Ollama y Flutter
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -115,6 +120,38 @@ jobs:
           POSTGRES_PASSWORD: local-ci-example
           RAG_MODEL_DIR: ${{ runner.temp }}/willakuy-e5
         run: docker compose -f tecnologia/infra/compose.yaml config --quiet
+      - name: Aceptación de generación con Ollama y Flutter reales
+        if: github.head_ref == 'codex/s3-integracion-ollama' || inputs.aceptar_generacion
+        timeout-minutes: 12
+        env:
+          OLLAMA_HOST: 127.0.0.1:11435
+          OLLAMA_NO_CLOUD: "1"
+          OLLAMA_NUM_PARALLEL: "1"
+          OLLAMA_MAX_LOADED_MODELS: "1"
+        run: |
+          set -euo pipefail
+          ollama_dir="$RUNNER_TEMP/willakuy-ollama"
+          export OLLAMA_MODELS="$ollama_dir/models"
+          mkdir -p "$ollama_dir"
+          curl --fail --silent --show-error --location --retry 2 \
+            https://github.com/ollama/ollama/releases/download/v0.40.13/ollama-linux-amd64.tar.zst \
+            --output "$ollama_dir/ollama.tar.zst"
+          echo "c9490e0f520be21271d969e6703f012268b1d39f8b70dd58854e5bfef7a75bb6  $ollama_dir/ollama.tar.zst" | sha256sum --check
+          tar --zstd -xf "$ollama_dir/ollama.tar.zst" -C "$ollama_dir"
+          rm "$ollama_dir/ollama.tar.zst"
+          modelo=$(python -c 'import json; print(json.load(open("tecnologia/rag/src/willakuy_rag/llm/perfil.json"))["modelo"])')
+          mkdir -p .artifacts/s3
+          "$ollama_dir/bin/ollama" serve > .artifacts/s3/descarga.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 1 \
+            http://127.0.0.1:11435/api/version
+          "$ollama_dir/bin/ollama" pull "$modelo"
+          kill "$pid"
+          wait "$pid" || true
+          trap - EXIT
+          uv run --no-sync python -m tecnologia.infra.acceptance_ollama \
+            --ollama "$ollama_dir/bin/ollama" --salida .artifacts/s3/real
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

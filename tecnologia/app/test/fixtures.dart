@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:willakuy_app/domain/consulta_repository.dart';
+import 'package:willakuy_app/domain/respuesta_documental.dart';
 
 // Solo tests. El cliente de producción nunca lee estas fixtures.
 Map<String, dynamic> fixture() =>
@@ -34,10 +35,12 @@ class FakeRepository implements ConsultaRepository {
   Future<PaginaPlazas> Function(String?, int)? onPlazas;
   Future<Plaza> Function(String)? onDetalle;
   Future<List<Fragmento>> Function(String)? onBuscar;
+  Future<RespuestaDocumental> Function(String)? onResponder;
   List<String> ugels = ['UGEL-DEMO-A', 'UGEL-DEMO-B'];
   final filtros = <(String?, int)>[];
   final ids = <String>[];
   final consultas = <String>[];
+  final preguntas = <String>[];
 
   @override
   Future<List<String>> catalogos() async => ugels;
@@ -64,5 +67,11 @@ class FakeRepository implements ConsultaRepository {
   Future<List<Fragmento>> buscar(String consulta, {int limite = 5}) async {
     consultas.add(consulta);
     return onBuscar != null ? onBuscar!(consulta) : [pruebaFragmento];
+  }
+
+  @override
+  Future<RespuestaDocumental> responder(String consulta) async {
+    preguntas.add(consulta);
+    return onResponder!(consulta);
   }
 }

@@ -15,11 +15,13 @@ class AsyncResult<T> extends StatelessWidget {
     required this.future,
     required this.onRetry,
     required this.builder,
+    this.errorDetails,
   });
 
   final Future<T> future;
   final VoidCallback onRetry;
   final Widget Function(T data) builder;
+  final Widget? Function(Object error)? errorDetails;
 
   @override
   Widget build(BuildContext context) => FutureBuilder<T>(
@@ -34,7 +36,8 @@ class AsyncResult<T> extends StatelessWidget {
         );
       }
       if (snapshot.hasError) {
-        final error = snapshot.error;
+        final error = snapshot.error!;
+        final detalles = errorDetails?.call(error);
         return Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -54,6 +57,7 @@ class AsyncResult<T> extends StatelessWidget {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Reintentar'),
               ),
+              if (detalles != null) ...[const SizedBox(height: 16), detalles],
             ],
           ),
         );
