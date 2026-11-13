@@ -301,8 +301,7 @@ paths:
     post:
       operationId: consultarAsistentePlazas
       summary: Consultar plazas mediante el asistente SQL
-      description: Contrato planificado en S4 J1. La ruta se habilita al integrar J2.
-      x-estado: planificada
+      description: Consultas acotadas sobre plazas mediante la herramienta SQL del backend.
       requestBody:
         required: true
         content:

@@ -1,8 +1,8 @@
 # Contrato HTTP del asistente de plazas de S4
 
 Juan Josué preparó J1 para revisión con Henry, Williams y Elio. La propuesta
-se contrastó con el servicio del PR #34 y el cliente del PR #33. OpenAPI
-marca la operación como planificada hasta que J2 integre la ruta y sus pruebas.
+se contrastó con el servicio del PR #34 y el cliente del PR #33. J2 publica
+la operación en OpenAPI y conecta la ruta al servicio de Henry.
 [Diseño S4](../../openspec/changes/sprint-04-asistente-plazas-sql/design.md) ·
 [OpenAPI y ejemplos sintéticos](openapi.yaml)
 
@@ -36,9 +36,9 @@ códigos de la herramienta al estado de la tabla. Los errores operativos
 conservan mensajes controlados. El cliente puede reintentar 503 o 504 de
 forma explícita con la consulta original.
 
-J2 compondrá `ServicioAsistentePlazas` con la herramienta SQL v1 y el pool
+J2 compone `ServicioAsistentePlazas` con la herramienta SQL v1 y el pool
 del backend. `ASISTENTE_SQL_HABILITADO` conserva el valor `false` por defecto.
-La ruta permitirá `POST` para los orígenes CORS configurados. La herramienta
+La ruta permite `POST` para los orígenes CORS configurados. La herramienta
 realiza una operación por consulta admitida y devuelve datos públicos de SQL.
 [Contrato interno SQL](asistente-sql-interface.md) ·
 [Servicio de Henry](https://github.com/WillimasRusbelths/WILLAKUY/pull/34) ·
@@ -46,5 +46,5 @@ realiza una operación por consulta admitida y devuelve datos públicos de SQL.
 
 La revisión de J1 incluye los ejemplos de éxito, vacío, fuera de alcance y
 errores de OpenAPI. Los datos de ejemplo provienen de las fixtures sintéticas
-de plazas. J2 retirará `x-estado: planificada` al publicar la operación y
-verificará la integración con PostgreSQL real.
+de plazas. Las pruebas HTTP comprueban la composición y el contrato con una
+base PostgreSQL temporal y fixtures sintéticas.

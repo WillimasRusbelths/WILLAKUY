@@ -14,7 +14,10 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from willakuy_backend import plazas, rag
-from willakuy_backend.config import Settings
+from willakuy_backend.asistente_plazas.servicio import ServicioAsistentePlazas
+from willakuy_backend.asistente_plazas_http import router as asistente_plazas_router
+from willakuy_backend.asistente_sql import HerramientaSqlAsistente
+from willakuy_backend.config import AsistenteSqlSettings, Settings
 from willakuy_backend.schemas import (
     BusquedaDocumental,
     Catalogos,
@@ -58,15 +61,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        settings_sql = AsistenteSqlSettings.from_env()
         app.state.engine = create_engine(
             settings.database_url, pool_pre_ping=True, connect_args={"connect_timeout": 3}
         )
-        app.state.documental = rag.CicloDocumental(settings.rag_factory)
-        app.state.documental.iniciar()
         try:
-            yield
+            app.state.asistente_plazas = ServicioAsistentePlazas(
+                HerramientaSqlAsistente(app.state.engine, settings_sql)
+            )
+            app.state.documental = rag.CicloDocumental(settings.rag_factory)
+            app.state.documental.iniciar()
+            try:
+                yield
+            finally:
+                await app.state.documental.cerrar()
         finally:
-            await app.state.documental.cerrar()
             app.state.engine.dispose()
 
     app = FastAPI(
@@ -79,7 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.add_middleware(
             CORSMiddleware,
             allow_origins=list(settings.cors_origins),
-            allow_methods=["GET"],
+            allow_methods=["GET", "POST"],
             allow_headers=["Content-Type"],
         )
 
@@ -200,4 +209,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(422) from None
         return BusquedaDocumental(consulta=q, resultados=resultados)
 
+    app.include_router(asistente_plazas_router)
     return app
