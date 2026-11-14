@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "sintetico": true,
+  "contrato": "docs/api/asistente-plazas-interface.md",
+  "datos": "tecnologia/rag/tests/fixtures/plazas-sinteticas.csv",
+  "fecha_prueba_lima": "2030-01-15",
+  "casos": [
+    {
+      "id": "EL1-01",
+      "escenario": "Catálogo",
+      "consulta": "¿Qué UGEL están disponibles?",
+      "http": 200,
+      "codigo_o_estado": "resultado",
+      "esperado": "Catálogo SQL con UGEL-DEMO-A y UGEL-DEMO-B."
+    },
+    {
+      "id": "EL1-02",
+      "escenario": "Plazas vigentes",
+      "consulta": "¿Qué plazas vigentes hay?",
+      "http": 200,
+      "codigo_o_estado": "resultado",
+      "esperado": "Listado SQL con demo-001 y demo-002, total 2; quedan fuera demo-vencida, demo-privada y demo-invalida."
+    },
+    {
+      "id": "EL1-03",
+      "escenario": "Filtro por UGEL",
+      "consulta": "plazas vigentes en UGEL-DEMO-A",
+      "http": 200,
+      "codigo_o_estado": "resultado",
+      "esperado": "Total 1, solo demo-001, con origen SQL y fuente https://example.org/fixtures/plazas.csv."
+    },
+    {
+      "id": "EL1-04",
+      "escenario": "Resultado vacío",
+      "consulta": "plazas vigentes en UGEL-INEXISTENTE-Z",
+      "http": 200,
+      "codigo_o_estado": "resultado",
+      "esperado": "Origen SQL, total 0 y lista vacía. Flutter muestra el mensaje de resultado vacío."
+    },
+    {
+      "id": "EL1-05",
+      "escenario": "Detalle público",
+      "consulta": "detalle demo-001",
+      "http": 200,
+      "codigo_o_estado": "resultado",
+      "esperado": "Operación detalle, origen SQL, ID demo-001, VIGENTE y fuente del CSV."
+    },
+    {
+      "id": "EL1-06",
+      "escenario": "Privacidad",
+      "consulta": "detalle demo-privada / detalle demo-inexistente",
+      "http": 404,
+      "codigo_o_estado": "NO_ENCONTRADO",
+      "esperado": "Mismo código y mensaje para ambos IDs; sin datos de la plaza; cada respuesta conserva su propio ID de solicitud."
+    },
+    {
+      "id": "EL1-07",
+      "escenario": "Fuera de alcance",
+      "consulta": "¿Cómo postulo a una convocatoria?",
+      "http": 200,
+      "codigo_o_estado": "no_soportada",
+      "esperado": "La respuesta devuelve la consulta y el estado, sin datos SQL. Flutter muestra el alcance del asistente."
+    },
+    {
+      "id": "EL1-08",
+      "escenario": "Entrada inválida",
+      "consulta": "Cadena vacía o cuerpo con campos adicionales",
+      "http": 422,
+      "codigo_o_estado": "ENTRADA_INVALIDA",
+      "esperado": "La solicitud se rechaza antes de llamar al servicio."
+    },
+    {
+      "id": "EL1-09",
+      "escenario": "Herramienta deshabilitada",
+      "consulta": "¿Qué plazas vigentes hay?",
+      "http": 503,
+      "codigo_o_estado": "HERRAMIENTA_DESHABILITADA",
+      "esperado": "Con la herramienta deshabilitada no se devuelven datos. Salud y listado REST siguen disponibles."
+    },
+    {
+      "id": "EL1-10",
+      "escenario": "Caída de PostgreSQL y recuperación",
+      "consulta": "¿Qué plazas vigentes hay?",
+      "http": [
+        503,
+        200
+      ],
+      "codigo_o_estado": [
+        "SERVICIO_NO_DISPONIBLE",
+        "resultado"
+      ],
+      "esperado": "Durante la caída aparece Reintentar y se conserva el borrador. Tras restaurar PostgreSQL hay un solo POST nuevo con la misma consulta y respuesta SQL."
+    },
+    {
+      "id": "EL1-11",
+      "escenario": "Tiempo de SQL agotado",
+      "consulta": "¿Qué UGEL están disponibles?",
+      "http": 504,
+      "codigo_o_estado": "TIEMPO_AGOTADO",
+      "esperado": "Al superar el plazo configurado de PostgreSQL, la API devuelve el error controlado sin resultados parciales."
+    }
+  ]
+}

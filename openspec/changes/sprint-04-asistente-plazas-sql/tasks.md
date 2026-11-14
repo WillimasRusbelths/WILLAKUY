@@ -20,8 +20,10 @@
 
 ## 5. Elio — casos, evaluación y seguimiento
 
-- [ ] 5.1 (EL1) Anotar casos y resultados esperados con trazabilidad a los datos de plazas. Responsable Elio. Rutas `tecnologia/backend/tests/fixtures/asistente_plazas/` y `docs/01-analisis-de-sistema/04-asistente-plazas.md`. Dependencia ninguna para preparar fixtures; contrasta J1 antes de fijarlos. Estimación 2 h. Aceptación cubre catálogo, vigente, vacío, detalle, privacidad, no soportada y fallos. Evidencia datos sintéticos, resultados esperados y fuente.
+- [x] 5.1 (EL1) Anotar casos y resultados esperados con trazabilidad a los datos de plazas. Responsable Elio. Rutas `tecnologia/backend/tests/fixtures/asistente_plazas/` y `docs/01-analisis-de-sistema/04-asistente-plazas.md`. Dependencia ninguna para preparar fixtures; contrasta J1 antes de fijarlos. Estimación 2 h. Aceptación cubre catálogo, vigente, vacío, detalle, privacidad, no soportada y fallos. Evidencia datos sintéticos, resultados esperados y fuente.
 - [ ] 5.2 (EL2) Contrastar resultados y coordinar revisión conjunta. Responsable Elio. Rutas `docs/01-analisis-de-sistema/04-asistente-plazas.md` y este checklist. Dependencia EL1/I2 y pruebas por autor; matriz inicial posible en paralelo. Estimación 2 h. Aceptación resultados trazados a casos, incidencias y PR, estado actualizado con evidencia y revisión conjunta registrada. Evidencia matriz y acta de cierre.
+
+EL1 y el contraste técnico están en la [evaluación del Sprint 4](../../../docs/01-analisis-de-sistema/04-asistente-plazas.md). EL2 queda abierto hasta registrar la revisión conjunta.
 
 ## Pendiente que conserva Sprint 3
 
