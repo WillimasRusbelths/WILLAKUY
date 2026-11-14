@@ -53,6 +53,9 @@ context: |
   y cambio sprint-04-asistente-plazas-sql, basado en la herramienta SQL interna.
   S4 puede probarse con PostgreSQL y Flutter desde main. El PR #31 conserva
   la aceptación con Ollama y Flutter del Sprint 3.
+  S5 prepara un corpus documental de varios PDF y verificación de fuentes.
+  Plan en docs/00-gestion/sprint-05.md y cambio sprint-05-corpus-documental.
+  La revisión conjunta de S4 se sigue en paralelo con S5 y se registra en S4.
   Diagramas nuevos: imagen PNG/SVG en docs/img y fuente en docs/img/editables,
   mismo nombre base sin espacios, responsable único y enlaces relativos comprobados.
   La generación, corpus institucional y despliegue del piloto requieren cambios nuevos;
