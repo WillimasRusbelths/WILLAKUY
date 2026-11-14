@@ -91,7 +91,9 @@ def consultar(page, texto):
     campo = page.get_by_role("textbox", name=re.compile("Consulta de plazas"))
     campo.click()
     expect(campo).to_have_attribute("autocorrect", "on")
-    campo.fill(texto)
+    expect(campo).to_be_focused()
+    campo.press("ControlOrMeta+a")
+    page.keyboard.insert_text(texto)
     expect(campo).to_have_value(texto)
     page.get_by_role("button", name="Consultar plazas").click()
     return campo
