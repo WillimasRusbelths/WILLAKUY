@@ -84,6 +84,62 @@ def test_tres_operaciones_desde_python(herramienta, db):
         assert detalle.datos.fuente_url == session.get(PlazaRegistro, "demo-001").fuente_url
 
 
+def test_asistente_http_con_postgresql_real(db, db_url, monkeypatch, assert_schema):
+    monkeypatch.setenv("ASISTENTE_SQL_HABILITADO", "true")
+    monkeypatch.setenv("ASISTENTE_SQL_STATEMENT_TIMEOUT_MS", "100")
+    app = create_app(Settings(db_url))
+    ruta = "/api/v1/asistente/plazas"
+    with TestClient(app) as client:
+        for consulta, operacion, get in [
+            ("¿Qué UGEL están disponibles?", "catalogos", "/api/v1/catalogos"),
+            ("plazas vigentes en UGEL-DEMO-A", "listar", "/api/v1/plazas?ugel=UGEL-DEMO-A"),
+            ("detalle demo-vencida", "detalle", "/api/v1/plazas/demo-vencida"),
+        ]:
+            response = client.post(ruta, json={"consulta": f"  {consulta}  "})
+            assert response.status_code == 200
+            assert_schema(response.json(), "RespuestaAsistentePlazas")
+            assert response.json() == {
+                "consulta": consulta,
+                "estado": "resultado",
+                "operacion": operacion,
+                "origen": "SQL",
+                "datos": client.get(get).json(),
+            }
+        vacio = client.post(ruta, json={"consulta": "plazas vigentes en UGEL-DEMO-Z"})
+        assert vacio.status_code == 200
+        assert vacio.json()["datos"] == {"total": 0, "pagina": 1, "tamano": 20, "plazas": []}
+
+        errores = []
+        for identificador in ("demo-privada", "demo-inexistente"):
+            response = client.post(ruta, json={"consulta": f"detalle {identificador}"})
+            assert response.status_code == 404
+            error = response.json()
+            assert error.pop("id_solicitud") == response.headers["X-Request-ID"]
+            errores.append(error)
+        assert (
+            errores[0]
+            == errores[1]
+            == {"codigo": "NO_ENCONTRADO", "mensaje": "Plaza no encontrada."}
+        )
+
+        with monkeypatch.context() as parche:
+
+            def lenta(session):
+                session.execute(text("SELECT pg_sleep(0.3)"))
+
+            parche.setattr(plazas, "catalogos", lenta)
+            response = client.post(ruta, json={"consulta": "¿Qué UGEL están disponibles?"})
+            assert response.status_code == 504
+            assert response.json()["codigo"] == "TIEMPO_AGOTADO"
+
+        with database_unavailable(db_url):
+            response = client.post(ruta, json={"consulta": "plazas vigentes"})
+            assert response.status_code == 503
+            assert response.json()["codigo"] == "SERVICIO_NO_DISPONIBLE"
+        assert client.get("/api/v1/salud").status_code == 200
+        assert client.post(ruta, json={"consulta": "plazas vigentes"}).status_code == 200
+
+
 @pytest.mark.parametrize(
     "ugel,total", [("UGEL-DEMO-A", 1), ("no-existe", 0), ("", 0), ("' OR 1=1 --", 0)]
 )

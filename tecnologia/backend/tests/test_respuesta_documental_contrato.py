@@ -36,7 +36,6 @@ def test_borrador_valido_y_error_previo_conservado(contrato):
     assert set(POST["responses"]) == {"200", "422", "429", "503", "504"}
     assert BORRADOR["x-sintetico"] is True
     assert "/api/v1/documentos/responder" not in contrato["paths"]
-    assert len(contrato["paths"]) == 6
 
 
 @pytest.mark.parametrize("status,name,schema,example", EJEMPLOS)

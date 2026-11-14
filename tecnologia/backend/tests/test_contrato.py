@@ -3,6 +3,7 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from jsonschema import Draft202012Validator, FormatChecker
 from openapi_spec_validator import validate
 from willakuy_backend.api import get_rag_loader
 from willakuy_backend.config import Settings
@@ -38,36 +39,86 @@ def inyectar(app, doble):
     )
 
 
-def test_contrato_versionado_y_ejemplos(contrato, assert_schema):
+def test_contrato_versionado_y_ejemplos(contrato):
     validate(contrato)
     ejemplos = 0
     for operaciones in contrato["paths"].values():
         for operacion in operaciones.values():
-            for respuesta in operacion["responses"].values():
-                contenido = respuesta["content"]["application/json"]
-                nombre = contenido["schema"]["$ref"].rsplit("/", 1)[1]
-                assert_schema(contenido["example"], nombre)
-                ejemplos += 1
-    assert ejemplos == 19
+            mensajes = list(operacion["responses"].values())
+            if "requestBody" in operacion:
+                mensajes.append(operacion["requestBody"])
+            for mensaje in mensajes:
+                contenido = mensaje["content"]["application/json"]
+                valores = (
+                    [contenido["example"]]
+                    if "example" in contenido
+                    else [ejemplo["value"] for ejemplo in contenido["examples"].values()]
+                )
+                validador = Draft202012Validator(
+                    {**contenido["schema"], "components": contrato["components"]},
+                    format_checker=FormatChecker(),
+                )
+                for valor in valores:
+                    validador.validate(valor)
+                    ejemplos += 1
+    assert ejemplos == 31
 
 
 def test_openapi_generado(app, contrato):
     generado = app.openapi()
     validate(generado)
-    assert generado["paths"].keys() == contrato["paths"].keys()
-    for path, operaciones in contrato["paths"].items():
-        requerido = operaciones["get"]
-        actual = generado["paths"][path]["get"]
+    publicadas = {
+        (ruta, metodo): operacion
+        for ruta, operaciones in contrato["paths"].items()
+        for metodo, operacion in operaciones.items()
+        if operacion.get("x-estado") != "planificada"
+    }
+    rutas_reales = {
+        (ruta, metodo): operacion
+        for ruta, operaciones in generado["paths"].items()
+        for metodo, operacion in operaciones.items()
+    }
+    assert rutas_reales.keys() == publicadas.keys()
+    for clave, requerido in publicadas.items():
+        actual = rutas_reales[clave]
         assert actual["operationId"] == requerido["operationId"]
         assert set(requerido["responses"]) <= set(actual["responses"])
         assert {p["name"] for p in requerido.get("parameters", [])} == {
             p["name"] for p in actual.get("parameters", [])
         }
-        # Un error del runtime usa el modelo acordado y no el 422 por defecto.
         if "422" in actual["responses"]:
             assert actual["responses"]["422"]["content"]["application/json"]["schema"] == {
                 "$ref": "#/components/schemas/Error"
             }
+
+
+def test_contrato_asistente_plazas_limites_y_resultados(contrato, datos):
+    post = contrato["paths"]["/api/v1/asistente/plazas"]["post"]
+    solicitud = post["requestBody"]["content"]["application/json"]["schema"]
+    entrada = Draft202012Validator({**solicitud, "components": contrato["components"]})
+    assert entrada.is_valid({"consulta": "  " + "á" * 500 + "\n"})
+    for invalida in (
+        {"consulta": "á" * 501},
+        {"consulta": " \n"},
+        {"consulta": 1},
+        {"consulta": "a", "ugel": "A"},
+        {},
+    ):
+        assert not entrada.is_valid(invalida)
+
+    exito = post["responses"]["200"]["content"]["application/json"]
+    salida = Draft202012Validator({**exito["schema"], "components": contrato["components"]})
+    ejemplos = {nombre: ejemplo["value"] for nombre, ejemplo in exito["examples"].items()}
+    listado = ejemplos["listado"]
+    assert not salida.is_valid({**listado, "operacion": "detalle"})
+    assert not salida.is_valid({**ejemplos["no_soportada"], "datos": {}})
+    publicas = {
+        plaza["id"]: {k: v for k, v in plaza.items() if k != "publica"}
+        for plaza in datos["plazas"]
+        if plaza["publica"]
+    }
+    assert listado["datos"]["plazas"] == [publicas["demo-001"]]
+    assert ejemplos["detalle"]["datos"] == publicas["demo-vencida"]
 
 
 @pytest.mark.parametrize(

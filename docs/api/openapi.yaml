@@ -297,8 +297,203 @@ paths:
                 codigo: ENTRADA_INVALIDA
                 mensaje: Ejemplo sintetico de error
                 id_solicitud: solicitud-demo
+  /api/v1/asistente/plazas:
+    post:
+      operationId: consultarAsistentePlazas
+      summary: Consultar plazas mediante el asistente SQL
+      description: Consultas acotadas sobre plazas mediante la herramienta SQL del backend.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudAsistentePlazas'
+            example:
+              consulta: plazas vigentes en UGEL-DEMO-A
+      responses:
+        '200':
+          description: Resultado SQL o consulta válida fuera de alcance.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaAsistentePlazas'
+              examples:
+                catalogos:
+                  value:
+                    consulta: ¿Qué UGEL están disponibles?
+                    estado: resultado
+                    operacion: catalogos
+                    origen: SQL
+                    datos: {ugels: [UGEL-DEMO-A, UGEL-DEMO-B]}
+                listado:
+                  value:
+                    consulta: plazas vigentes en UGEL-DEMO-A
+                    estado: resultado
+                    operacion: listar
+                    origen: SQL
+                    datos:
+                      total: 1
+                      pagina: 1
+                      tamano: 20
+                      plazas:
+                      - id: demo-001
+                        codigo: DEMO-001
+                        institucion: Institución SINTÉTICA de prueba
+                        ugel: UGEL-DEMO-A
+                        cargo: Cargo SINTÉTICO de demostración
+                        fecha_publicacion: '2030-01-15'
+                        fecha_cierre: '2030-02-01'
+                        estado: VIGENTE
+                        fuente_url: https://example.org/fixtures/plazas.csv
+                listado_vacio:
+                  value:
+                    consulta: plazas vigentes en UGEL-DEMO-Z
+                    estado: resultado
+                    operacion: listar
+                    origen: SQL
+                    datos: {total: 0, pagina: 1, tamano: 20, plazas: []}
+                detalle:
+                  value:
+                    consulta: detalle demo-vencida
+                    estado: resultado
+                    operacion: detalle
+                    origen: SQL
+                    datos:
+                      id: demo-vencida
+                      codigo: DEMO-VENCIDA
+                      institucion: Institución SINTÉTICA de prueba
+                      ugel: UGEL-DEMO-A
+                      cargo: Cargo SINTÉTICO de demostración
+                      fecha_publicacion: '2029-01-01'
+                      fecha_cierre: '2029-01-31'
+                      estado: VENCIDA
+                      fuente_url: https://example.org/fixtures/plazas.csv
+                no_soportada:
+                  value:
+                    consulta: ¿Qué documentos debo presentar?
+                    estado: no_soportada
+        '404':
+          description: Plaza privada o inexistente. Ambos casos devuelven el mismo código y mensaje.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties: {codigo: {const: NO_ENCONTRADO}}
+              example:
+                codigo: NO_ENCONTRADO
+                mensaje: Plaza no encontrada.
+                id_solicitud: solicitud-demo
+        '422':
+          description: Cuerpo inválido o parámetros de consulta en la URL.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties: {codigo: {const: ENTRADA_INVALIDA}}
+              example:
+                codigo: ENTRADA_INVALIDA
+                mensaje: Revise los parametros de entrada.
+                id_solicitud: solicitud-demo
+        '500':
+          description: Fallo inesperado con mensaje genérico.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties: {codigo: {const: ERROR_INTERNO}}
+              example:
+                codigo: ERROR_INTERNO
+                mensaje: No se pudo procesar la solicitud.
+                id_solicitud: solicitud-demo
+        '503':
+          description: Herramienta deshabilitada o PostgreSQL no disponible.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    codigo: {enum: [HERRAMIENTA_DESHABILITADA, SERVICIO_NO_DISPONIBLE]}
+              examples:
+                deshabilitada:
+                  value:
+                    codigo: HERRAMIENTA_DESHABILITADA
+                    mensaje: La herramienta de consultas esta deshabilitada.
+                    id_solicitud: solicitud-demo
+                indisponible:
+                  value:
+                    codigo: SERVICIO_NO_DISPONIBLE
+                    mensaje: Consulta temporalmente no disponible.
+                    id_solicitud: solicitud-demo
+        '504':
+          description: Tiempo de consulta SQL agotado.
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties: {codigo: {const: TIEMPO_AGOTADO}}
+              example:
+                codigo: TIEMPO_AGOTADO
+                mensaje: La consulta excedio el tiempo permitido.
+                id_solicitud: solicitud-demo
 components:
   schemas:
+    SolicitudAsistentePlazas:
+      type: object
+      additionalProperties: false
+      required: [consulta]
+      properties:
+        consulta:
+          type: string
+          pattern: '^\s*\S(?:[\s\S]{0,498}\S)?\s*$'
+          description: Texto de 1 a 500 puntos de código Unicode después de recortar el exterior.
+    RespuestaAsistentePlazas:
+      oneOf:
+      - $ref: '#/components/schemas/AsistentePlazasCatalogos'
+      - $ref: '#/components/schemas/AsistentePlazasListado'
+      - $ref: '#/components/schemas/AsistentePlazasDetalle'
+      - $ref: '#/components/schemas/AsistentePlazasNoSoportada'
+    AsistentePlazasCatalogos:
+      type: object
+      additionalProperties: false
+      required: [consulta, estado, operacion, origen, datos]
+      properties:
+        consulta: {type: string, minLength: 1, maxLength: 500, pattern: '\S'}
+        estado: {const: resultado}
+        operacion: {const: catalogos}
+        origen: {const: SQL}
+        datos: {$ref: '#/components/schemas/Catalogos'}
+    AsistentePlazasListado:
+      type: object
+      additionalProperties: false
+      required: [consulta, estado, operacion, origen, datos]
+      properties:
+        consulta: {type: string, minLength: 1, maxLength: 500, pattern: '\S'}
+        estado: {const: resultado}
+        operacion: {const: listar}
+        origen: {const: SQL}
+        datos: {$ref: '#/components/schemas/ListadoPlazas'}
+    AsistentePlazasDetalle:
+      type: object
+      additionalProperties: false
+      required: [consulta, estado, operacion, origen, datos]
+      properties:
+        consulta: {type: string, minLength: 1, maxLength: 500, pattern: '\S'}
+        estado: {const: resultado}
+        operacion: {const: detalle}
+        origen: {const: SQL}
+        datos: {$ref: '#/components/schemas/Plaza'}
+    AsistentePlazasNoSoportada:
+      type: object
+      additionalProperties: false
+      required: [consulta, estado]
+      properties:
+        consulta: {type: string, minLength: 1, maxLength: 500, pattern: '\S'}
+        estado: {const: no_soportada}
     Error:
       type: object
       additionalProperties: false

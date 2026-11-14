@@ -4,9 +4,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../core/app_config.dart';
+import '../domain/asistente_plazas_repository.dart';
 import '../domain/consulta_repository.dart';
 
-class HttpConsultaRepository implements ConsultaRepository {
+class HttpConsultaRepository
+    implements ConsultaRepository, AsistentePlazasRepository {
   HttpConsultaRepository({
     required AppConfig config,
     required http.Client client,
@@ -19,22 +21,30 @@ class HttpConsultaRepository implements ConsultaRepository {
   Future<Map<String, dynamic>> _get(
     List<String> path, [
     Map<String, String>? query,
-  ]) async {
+  ]) {
     final uri = _baseUrl.replace(
       pathSegments: ['api', 'v1', ...path],
       queryParameters: query,
     );
+    return _solicitar(
+      () => _client.get(uri, headers: {'Accept': 'application/json'}),
+      (response) => switch (response.statusCode) {
+        404 => 'La plaza no está disponible.',
+        422 => 'Revisa los filtros o la consulta e inténtalo nuevamente.',
+        503 => 'El servicio no está disponible. Inténtalo nuevamente.',
+        _ => 'No se pudo completar la solicitud. Inténtalo nuevamente.',
+      },
+    );
+  }
+
+  Future<Map<String, dynamic>> _solicitar(
+    Future<http.Response> Function() enviar,
+    String Function(http.Response) error,
+  ) async {
     try {
-      final response = await _client
-          .get(uri, headers: {'Accept': 'application/json'})
-          .timeout(const Duration(seconds: 15));
+      final response = await enviar().timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) {
-        throw ConsultaFailure(switch (response.statusCode) {
-          404 => 'La plaza no está disponible.',
-          422 => 'Revisa los filtros o la consulta e inténtalo nuevamente.',
-          503 => 'El servicio no está disponible. Inténtalo nuevamente.',
-          _ => 'No se pudo completar la solicitud. Inténtalo nuevamente.',
-        });
+        throw ConsultaFailure(error(response));
       }
       final body = jsonDecode(utf8.decode(response.bodyBytes));
       if (body is! Map<String, dynamic>) throw const FormatException();
@@ -110,12 +120,104 @@ class HttpConsultaRepository implements ConsultaRepository {
     );
   }
 
+  static List<String> _catalogos(Map<String, dynamic> json) =>
+      (json['ugels'] as List<dynamic>).map((value) => value as String).toList();
+
+  static PaginaPlazas _paginaPlazas(
+    Map<String, dynamic> json, {
+    int? esperada,
+  }) {
+    final plazas = (json['plazas'] as List<dynamic>)
+        .map((value) => _plaza(value as Map<String, dynamic>))
+        .toList();
+    final tamano = _int(json, 'tamano', minimum: 1);
+    final actual = _int(json, 'pagina', minimum: 1);
+    if (tamano != 20 ||
+        (esperada != null && actual != esperada) ||
+        plazas.length > tamano) {
+      throw const FormatException();
+    }
+    return PaginaPlazas(
+      total: _int(json, 'total'),
+      pagina: actual,
+      tamano: tamano,
+      plazas: plazas,
+    );
+  }
+
+  static String _errorAsistente(http.Response response) {
+    switch (response.statusCode) {
+      case 404:
+        try {
+          final error = jsonDecode(utf8.decode(response.bodyBytes));
+          if (error is Map<String, dynamic> &&
+              error['codigo'] == 'NO_ENCONTRADO') {
+            return 'La plaza no está disponible.';
+          }
+        } on FormatException {
+          // Una ruta ausente o una respuesta de un proxy no identifica una plaza.
+        }
+        return 'El asistente de plazas no está disponible.';
+      case 422:
+        return 'Revisa la consulta e inténtalo nuevamente.';
+      case 503:
+        return 'El asistente de plazas no está disponible. Puedes reintentar.';
+      case 504:
+        return 'La consulta de plazas tardó demasiado. Puedes reintentar.';
+      default:
+        return 'No se pudo completar la consulta de plazas. Puedes reintentar.';
+    }
+  }
+
+  @override
+  Future<RespuestaAsistentePlazas> consultarPlazas(String consulta) async {
+    final texto = consulta.trim();
+    if (texto.isEmpty || texto.runes.length > 500) {
+      throw const ConsultaFailure('Escribe una consulta de 1 a 500 caracteres.');
+    }
+    final uri = _baseUrl.replace(
+      pathSegments: ['api', 'v1', 'asistente', 'plazas'],
+    );
+    final json = await _solicitar(
+      () => _client.post(
+        uri,
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json; charset=utf-8',
+        },
+        body: jsonEncode({'consulta': texto}),
+      ),
+      _errorAsistente,
+    );
+    return _decode(() {
+      if (_string(json, 'consulta') != texto) throw const FormatException();
+      switch (_string(json, 'estado')) {
+        case 'no_soportada':
+          if (json.containsKey('datos') ||
+              json.containsKey('origen') ||
+              json.containsKey('operacion')) {
+            throw const FormatException();
+          }
+          return const AsistenteNoSoportada();
+        case 'resultado':
+          if (_string(json, 'origen') != 'SQL') throw const FormatException();
+          final datos = json['datos'] as Map<String, dynamic>;
+          return switch (_string(json, 'operacion')) {
+            'catalogos' => AsistenteCatalogos(_catalogos(datos)),
+            'listar' => AsistenteListado(_paginaPlazas(datos)),
+            'detalle' => AsistenteDetalle(_plaza(datos)),
+            _ => throw const FormatException(),
+          };
+        default:
+          throw const FormatException();
+      }
+    });
+  }
+
   @override
   Future<List<String>> catalogos() async {
     final json = await _get(['catalogos']);
-    return _decode(
-      () => (json['ugels'] as List<dynamic>).map((v) => v as String).toList(),
-    );
+    return _decode(() => _catalogos(json));
   }
 
   @override
@@ -128,22 +230,7 @@ class HttpConsultaRepository implements ConsultaRepository {
       query['ugel'] = ugel;
     }
     final json = await _get(['plazas'], query);
-    return _decode(() {
-      final plazas = (json['plazas'] as List<dynamic>)
-          .map((v) => _plaza(v as Map<String, dynamic>))
-          .toList();
-      final tamano = _int(json, 'tamano', minimum: 1);
-      final actual = _int(json, 'pagina', minimum: 1);
-      if (tamano != 20 || actual != pagina || plazas.length > tamano) {
-        throw const FormatException();
-      }
-      return PaginaPlazas(
-        total: _int(json, 'total'),
-        pagina: actual,
-        tamano: tamano,
-        plazas: plazas,
-      );
-    });
+    return _decode(() => _paginaPlazas(json, esperada: pagina));
   }
 
   @override
