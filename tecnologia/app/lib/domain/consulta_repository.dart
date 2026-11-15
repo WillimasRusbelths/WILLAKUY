@@ -1,3 +1,5 @@
+import 'respuesta_documental.dart';
+
 class Plaza {
   const Plaza({
     required this.id,
@@ -64,9 +66,30 @@ class ConsultaFailure implements Exception {
   String toString() => mensaje;
 }
 
+enum CodigoFalloRespuesta {
+  entradaInvalida,
+  generacionOcupada,
+  generacionNoDisponible,
+  generacionAgotada,
+}
+
+class RespuestaFailure extends ConsultaFailure {
+  const RespuestaFailure(
+    super.mensaje, {
+    required this.codigo,
+    required this.idSolicitud,
+    required this.fuentes,
+  });
+
+  final CodigoFalloRespuesta codigo;
+  final String idSolicitud;
+  final Map<String, FuenteRespuesta> fuentes;
+}
+
 abstract interface class ConsultaRepository {
   Future<List<String>> catalogos();
   Future<PaginaPlazas> plazas({String? ugel, int pagina = 1});
   Future<Plaza> detalle(String id);
   Future<List<Fragmento>> buscar(String consulta, {int limite = 5});
+  Future<RespuestaDocumental> responder(String consulta);
 }
