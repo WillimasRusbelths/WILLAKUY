@@ -46,9 +46,15 @@ def test_contrato_versionado_y_ejemplos(contrato, assert_schema):
             for respuesta in operacion["responses"].values():
                 contenido = respuesta["content"]["application/json"]
                 nombre = contenido["schema"]["$ref"].rsplit("/", 1)[1]
-                assert_schema(contenido["example"], nombre)
-                ejemplos += 1
-    assert ejemplos == 19
+                valores = (
+                    [contenido["example"]]
+                    if "example" in contenido
+                    else [e["value"] for e in contenido["examples"].values()]
+                )
+                for ejemplo in valores:
+                    assert_schema(ejemplo, nombre)
+                    ejemplos += 1
+    assert ejemplos == 27
 
 
 def test_openapi_generado(app, contrato):
@@ -56,8 +62,9 @@ def test_openapi_generado(app, contrato):
     validate(generado)
     assert generado["paths"].keys() == contrato["paths"].keys()
     for path, operaciones in contrato["paths"].items():
-        requerido = operaciones["get"]
-        actual = generado["paths"][path]["get"]
+        metodo = "post" if "post" in operaciones else "get"
+        requerido = operaciones[metodo]
+        actual = generado["paths"][path][metodo]
         assert actual["operationId"] == requerido["operationId"]
         assert set(requerido["responses"]) <= set(actual["responses"])
         assert {p["name"] for p in requerido.get("parameters", [])} == {

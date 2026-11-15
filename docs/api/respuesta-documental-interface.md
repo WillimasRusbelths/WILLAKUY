@@ -8,9 +8,10 @@ Se registra como conformidad comunicada, sin atribuir mensajes directos, firmas
 ni revisiones formales de GitHub. No acredita implementación ni aceptación generativa.
 
 El [borrador OpenAPI y ejemplos sintéticos](../../tecnologia/backend/tests/fixtures/respuesta-documental/contrato.openapi.json)
-describe exclusivamente el POST futuro. Es un artefacto de contrato en tests;
-[OpenAPI vigente](openapi.yaml) mantiene las seis rutas implementadas.
-J2/J3 integrarán ruta, schemas, CORS y pruebas juntos. Ningún producto importa fixtures.
+describe el POST acordado. Es un artefacto de contrato en tests. La base `main`
+de J1 mantiene seis rutas; esta rama de construcción J2 añade el POST junto con
+schemas, CORS y pruebas a [OpenAPI](openapi.yaml). La conexión al servicio real
+H1/H2 y la regresión generativa siguen pendientes. Ningún producto importa fixtures.
 
 ## Solicitud y validación
 
