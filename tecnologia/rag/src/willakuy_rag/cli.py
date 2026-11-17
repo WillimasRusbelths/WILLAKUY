@@ -6,8 +6,38 @@ from pathlib import Path
 
 from willakuy_rag.embeddings import download_model
 from willakuy_rag.ingestion import extract_pdf
+from willakuy_rag.ingestion.inventario import cargar_inventario
 from willakuy_rag.retrieval import crear_retriever
 from willakuy_rag.utils import PdfIngestionError, RagUnavailableError
+
+
+def _ingerir_inventario(path: Path) -> int:
+    documentos = cargar_inventario(path)
+    procesados = []
+    try:
+        retriever = crear_retriever()
+        for doc in documentos:
+            procesados.append(retriever.ingest_document(doc))
+    except (RagUnavailableError, ValueError) as exc:
+        servicio_no_disponible = isinstance(exc, RagUnavailableError)
+        print(
+            json.dumps(
+                {
+                    "codigo": (
+                        "SERVICIO_NO_DISPONIBLE" if servicio_no_disponible else "ENTRADA_INVALIDA"
+                    ),
+                    "procesados": procesados,
+                    "pendientes": [
+                        {"documento_id": doc.document_id, "version": doc.version}
+                        for doc in documentos[len(procesados) :]
+                    ],
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 3 if servicio_no_disponible else 2
+    print(json.dumps({"procesados": procesados, "pendientes": []}, ensure_ascii=False))
+    return 0
 
 
 def main(argv=None) -> int:
@@ -29,6 +59,10 @@ def main(argv=None) -> int:
         command.add_argument("--documento-id", required=True)
         command.add_argument("--titulo", required=True)
         command.add_argument("--fuente-url", required=True)
+    validate = commands.add_parser("validar-inventario", help="Verifica el lote local sin indexar.")
+    validate.add_argument("inventario", type=Path)
+    batch = commands.add_parser("ingerir-inventario", help="Indexa un lote local ya validado.")
+    batch.add_argument("inventario", type=Path)
     search = commands.add_parser("buscar")
     search.add_argument("consulta")
     search.add_argument("--limite", type=int, default=5)
@@ -44,6 +78,19 @@ def main(argv=None) -> int:
                 result = asdict(extract_pdf(args.archivo, **metadata))
             else:
                 result = crear_retriever().ingest(args.archivo, **metadata)
+        elif args.command == "validar-inventario":
+            result = {
+                "documentos": [
+                    {
+                        "documento_id": doc.document_id,
+                        "version": doc.version,
+                        "paginas": len(doc.pages),
+                    }
+                    for doc in cargar_inventario(args.inventario)
+                ]
+            }
+        elif args.command == "ingerir-inventario":
+            return _ingerir_inventario(args.inventario)
         else:
             result = {
                 "consulta": args.consulta,

@@ -1,0 +1,50 @@
+# Sprint 5 · Corpus y evaluación documental
+
+Elio es responsable de los casos y de contrastar la aceptación. El lote
+versionado es sintético. Las URL de `example.org` son destinos de prueba para
+comprobar la procedencia y el enlace emitido. Las muestras institucionales
+siguen pendientes de autorización.
+
+## EL1 · Lote y fases
+
+Los [archivos de prueba](../../tecnologia/rag/tests/fixtures/corpus-s5/) tienen
+texto extraíble y página visible. Usar el
+[inventario base](../../tecnologia/rag/tests/fixtures/corpus-s5/inventario-base.json)
+en el corpus `s5-principal` y el
+[inventario auxiliar](../../tecnologia/rag/tests/fixtures/corpus-s5/inventario-auxiliar.json)
+en `s5-auxiliar` dentro de la misma base temporal. Ejecutar los casos de fase
+base. Ingerir luego la
+[revisión](../../tecnologia/rag/tests/fixtures/corpus-s5/inventario-revision.json)
+en el principal y ejecutar los casos de fase revisión.
+
+La hemeroteca conserva el ID `s5-hemeroteca`. Cambia de martes a las nueve en
+la primera versión a jueves a las tres en la segunda, en la página 2. El huerto
+es el segundo documento del corpus principal. El PDF auxiliar usa el mismo
+título que la hemeroteca y un horario distinto para comprobar el aislamiento.
+Los inventarios fijan el hash y la URL exactos de cada archivo.
+
+## EL2 · Matriz preparada para la aceptación
+
+Para cada [caso versionado](../../tecnologia/rag/tests/fixtures/corpus-s5/casos.json),
+buscar con límite 5. El resultado esperado debe aparecer con el ID, hash y URL
+del inventario, la página indicada y el pasaje. Los archivos excluidos no deben
+aparecer en el top-5. Los distractores de página pueden aparecer, pero por sí
+solos no satisfacen el caso.
+
+| Caso | Evidencia esperada | Contraste local con E5 y PostgreSQL |
+| --- | --- | --- |
+| S5-01 | Horario original en hemeroteca v1, página 2. | Posición 1 de 4. Procedencia y exclusiones verificadas. |
+| S5-02 | Bandejas de fibra de coco, huerto página 1. | Posición 1 de 4. Procedencia y exclusiones verificadas. |
+| S5-03 | Horario revisado, hemeroteca v2 página 2. Excluir la versión anterior y la hemeroteca auxiliar. | Posición 1 de 4. Procedencia y exclusiones verificadas. |
+| S5-04 | Regadera y guantes, huerto página 2, tras el reemplazo de la hemeroteca. | Posición 1 de 4. Procedencia y exclusiones verificadas. |
+| S5-05 | Horario del corpus auxiliar, página 1. Excluir los documentos del corpus principal. | Posición 1 de 1. Procedencia y exclusiones verificadas. |
+
+El contraste se ejecutó el 17 de noviembre de 2026 en una base temporal
+migrada, con pgvector y `intfloat/multilingual-e5-small` en la revisión
+`614241f622f53c4eeff9890bdc4f31cfecc418b3`. Se usaron los inventarios y el
+[CLI versionado](../api/inventario-rag.md), y se compararon los resultados del
+recuperador con el ID, hash, página, URL, pasaje y exclusiones esperados.
+
+Para completar EL2, contrastar estos resultados con el reporte H2 de Henry y
+el recorrido I2 de Jhonathan, incluido el enlace abierto desde Flutter.
+Registrar el commit de aceptación y la decisión del equipo.
