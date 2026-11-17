@@ -7,6 +7,7 @@ from threading import Event
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 from willakuy_backend import rag, respuestas
 from willakuy_backend.api import create_app
 from willakuy_backend.config import Settings
@@ -387,13 +388,20 @@ def test_cancelacion_del_consumidor_y_cierre_observan_trabajo(entorno):
 
 
 def test_fabrica_fallida_no_rompe_rag_y_cierre_fallido_libera_engine(entorno, monkeypatch):
-    from types import SimpleNamespace
-
     disposals = []
-    monkeypatch.setattr(
-        "willakuy_backend.api.create_engine",
-        lambda *a, **k: SimpleNamespace(dispose=lambda: disposals.append(True)),
-    )
+
+    def crear_engine(*args, **kwargs):
+        engine = create_engine(*args, **kwargs)
+        dispose = engine.dispose
+
+        def registrar_cierre():
+            disposals.append(True)
+            dispose()
+
+        monkeypatch.setattr(engine, "dispose", registrar_cierre)
+        return engine
+
+    monkeypatch.setattr("willakuy_backend.api.create_engine", crear_engine)
 
     def fallar():
         raise RuntimeError("privado-SINTETICO")

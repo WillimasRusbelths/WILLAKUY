@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'domain/asistente_plazas_repository.dart';
 import 'domain/consulta_repository.dart';
+import 'presentation/asistente_plazas_page.dart';
 import 'presentation/documentos_page.dart';
 import 'presentation/plazas_page.dart';
 
 class WillakuyApp extends StatelessWidget {
-  const WillakuyApp({super.key, required this.repository});
+  const WillakuyApp({
+    super.key,
+    required this.repository,
+    this.asistente,
+  });
+
   final ConsultaRepository repository;
+  final AsistentePlazasRepository? asistente;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -24,17 +32,22 @@ class WillakuyApp extends StatelessWidget {
       appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF4F7F5)),
     ),
     home: DefaultTabController(
-      length: 2,
+      length: asistente == null ? 2 : 3,
       child: Scaffold(
         appBar: AppBar(
           title: const Text(
             'WILLAKUY',
             style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 2),
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
-              Tab(icon: Icon(Icons.work_outline), text: 'Plazas'),
-              Tab(icon: Icon(Icons.description_outlined), text: 'Documentos'),
+              const Tab(icon: Icon(Icons.work_outline), text: 'Plazas'),
+              const Tab(
+                icon: Icon(Icons.description_outlined),
+                text: 'Documentos',
+              ),
+              if (asistente != null)
+                const Tab(icon: Icon(Icons.chat_outlined), text: 'Asistente'),
             ],
           ),
         ),
@@ -45,6 +58,8 @@ class WillakuyApp extends StatelessWidget {
               children: [
                 PlazasPage(repository: repository),
                 DocumentosPage(repository: repository),
+                if (asistente case final asistente?)
+                  AsistentePlazasPage(repository: asistente),
               ],
             ),
           ),

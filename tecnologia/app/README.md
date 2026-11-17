@@ -1,11 +1,11 @@
 # Cliente Flutter de WILLAKUY
 
-Cliente web de plazas, búsqueda de evidencia y respuesta documental con citas.
-Las plazas proceden de SQL y los pasajes del recuperador documental. La opción
-**Responder** consume la API descrita en el
-[contrato J1](../../docs/api/respuesta-documental-interface.md). Requiere un
-backend con J2 integrado para responder. Los recorridos de plazas y búsqueda
-consumen el [OpenAPI vigente](../../docs/api/openapi.yaml) y el contrato de
+Cliente web de plazas, asistente SQL de plazas, búsqueda de evidencia y
+respuesta documental con citas. Las plazas proceden de SQL y los pasajes del
+recuperador documental. La opción **Responder** requiere el servicio de
+generación configurado en la API. Consulta los contratos de
+[asistente de plazas](../../docs/api/asistente-plazas-interface.md),
+[respuesta documental](../../docs/api/respuesta-documental-interface.md) y
 [recuperación RAG](../../docs/api/rag-interface.md).
 
 ## Organización
@@ -48,6 +48,19 @@ flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BA
 La salida web queda en `build/web/`. Su publicación local con Compose y la
 preparación de API/DB/modelo corresponden a la guía; compilar no inicia servicios
 ni acredita que una URL de API esté disponible.
+
+## Asistente de plazas
+
+La pestaña **Asistente** acepta preguntas acotadas de plazas vigentes, catálogo de
+UGEL y detalle por ID. Muestra los datos y fuentes devueltos por SQL. Distingue
+listados vacíos, consultas fuera de alcance y errores del servicio. El botón
+**Reintentar** vuelve a enviar la consulta que falló y conserva el borrador.
+
+El cliente envía `POST /api/v1/asistente/plazas` de acuerdo con el
+[diseño de S4](../../openspec/changes/sprint-04-asistente-plazas-sql/design.md).
+La aceptación con servicios reales requiere que el backend publique ese POST y
+el operador habilite la herramienta SQL. Los datos simulados de los tests
+verifican el contrato propuesto y la interacción de la vista.
 
 ## Consulta documental e interacción
 

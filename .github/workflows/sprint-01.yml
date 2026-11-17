@@ -108,6 +108,10 @@ jobs:
               print(f"::error title=Falló la aceptación real::{details}", flush=True)
               raise
           PY
+      - name: Aceptación del asistente de plazas del Sprint 4
+        run: |
+          uv run --no-sync python -m tecnologia.infra.acceptance_asistente_plazas
+          uv run --no-sync python -m tecnologia.infra.acceptance_asistente_flutter
       - name: Construir contenedor de API
         run: docker build -f tecnologia/infra/Dockerfile.api -t willakuy-api:s1 .
       - name: Validar Compose

@@ -14,7 +14,10 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from willakuy_backend import plazas, rag, respuestas
-from willakuy_backend.config import Settings
+from willakuy_backend.asistente_plazas.servicio import ServicioAsistentePlazas
+from willakuy_backend.asistente_plazas_http import router as asistente_plazas_router
+from willakuy_backend.asistente_sql import HerramientaSqlAsistente
+from willakuy_backend.config import AsistenteSqlSettings, Settings
 from willakuy_backend.schemas import (
     BusquedaDocumental,
     Catalogos,
@@ -65,25 +68,29 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        settings_sql = AsistenteSqlSettings.from_env()
         app.state.engine = create_engine(
             settings.database_url, pool_pre_ping=True, connect_args={"connect_timeout": 3}
         )
-        app.state.documental = rag.CicloDocumental(settings.rag_factory)
-        app.state.documental.iniciar()
-        app.state.generacion = respuestas.CicloRespuesta(
-            respuesta_factory if settings.llm_enabled else None
-        )
-        app.state.generacion.iniciar()
         try:
-            yield
-        finally:
+            app.state.asistente_plazas = ServicioAsistentePlazas(
+                HerramientaSqlAsistente(app.state.engine, settings_sql)
+            )
+            app.state.documental = rag.CicloDocumental(settings.rag_factory)
+            app.state.documental.iniciar()
             try:
-                await app.state.generacion.cerrar()
-            finally:
+                app.state.generacion = respuestas.CicloRespuesta(
+                    respuesta_factory if settings.llm_enabled else None
+                )
+                app.state.generacion.iniciar()
                 try:
-                    await app.state.documental.cerrar()
+                    yield
                 finally:
-                    app.state.engine.dispose()
+                    await app.state.generacion.cerrar()
+            finally:
+                await app.state.documental.cerrar()
+        finally:
+            app.state.engine.dispose()
 
     app = FastAPI(
         title="WILLAKUY API - consulta y disponibilidad documental",
@@ -251,4 +258,5 @@ def create_app(
             raise HTTPException(422)
         return await request.app.state.generacion.responder(cargar, entrada.consulta)
 
+    app.include_router(asistente_plazas_router)
     return app
