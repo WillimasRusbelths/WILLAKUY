@@ -45,9 +45,14 @@ migrada, con pgvector y `intfloat/multilingual-e5-small` en la revisión
 [CLI versionado](../api/inventario-rag.md), y se compararon los resultados del
 recuperador con el ID, hash, página, URL, pasaje y exclusiones esperados.
 
-Para completar EL2, contrastar estos resultados con el reporte H2 de Henry y
-el recorrido I2 de Jhonathan, incluido el enlace abierto desde Flutter.
-Registrar el commit de aceptación y la decisión del equipo.
+### Acta de revisión de EL2
+
+| Evidencia | Registro |
+| --- | --- |
+| Contraste preliminar de Elio | Registrado el 17 de noviembre de 2026 (hora de Lima). Los cinco casos aprobaron en el candidato `f25e143`. [PR #41](https://github.com/WillimasRusbelths/WILLAKUY/pull/41) |
+| Reporte H2 de Henry | Pendiente. Registrar el commit, la revisión E5 y el top-5 por caso. Comparar el ID, hash, página, URL y las exclusiones con la matriz. |
+| Recorrido I2 de Jhonathan | Pendiente. Registrar el commit probado, el reporte y las capturas. Contrastar las fuentes abiertas desde Flutter para la hemeroteca y el huerto, y comprobar el reemplazo de la versión de la hemeroteca. |
+| Decisión conjunta | Pendiente. Registrar la fecha, participantes, candidato revisado y decisión cuando se hayan contrastado H2 e I2. |
 
 ### Reproducir el contraste
 
