@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -10,11 +9,6 @@ import pytest
 
 from tecnologia.infra.acceptance_corpus import (
     ARTIFACTS,
-    CORPUS_NOMBRE,
-    DOC_A_ARCHIVO,
-    DOC_A_FUENTE,
-    DOC_A_ID,
-    DOC_A_TITULO,
     REPO_ROOT,
     _env_preflight,
     escenario_corpus_vacio_antes_de_ingestar,
@@ -54,7 +48,7 @@ def test_preflight_sin_variables(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 2. Preflight pasa con variables válidas
+# 2. Preflight pasa con variables validas
 # ---------------------------------------------------------------------------
 
 def test_preflight_con_variables_validas(
@@ -77,7 +71,7 @@ def test_preflight_manifiesto_inexistente(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 # ---------------------------------------------------------------------------
-# 4. escenario_manifiesto_valido lee dimensión 384
+# 4. escenario_manifiesto_valido lee dimension 384
 # ---------------------------------------------------------------------------
 
 def test_escenario_manifiesto_valido(
@@ -90,7 +84,7 @@ def test_escenario_manifiesto_valido(
 
 
 # ---------------------------------------------------------------------------
-# 5. escenario_manifiesto_valido falla con dimensión incorrecta
+# 5. escenario_manifiesto_valido falla con dimension incorrecta
 # ---------------------------------------------------------------------------
 
 def test_escenario_manifiesto_dimension_incorrecta(
@@ -105,12 +99,12 @@ def test_escenario_manifiesto_dimension_incorrecta(
 
 
 # ---------------------------------------------------------------------------
-# 6. escenario_corpus_vacio — subprocess devuelve lista vacía
+# 6. escenario_corpus_vacio — subprocess devuelve lista vacia
 # ---------------------------------------------------------------------------
 
 def test_escenario_corpus_vacio(monkeypatch: pytest.MonkeyPatch, manifiesto_temporal: Path) -> None:
     monkeypatch.setenv("RAG_MODEL_MANIFEST", str(manifiesto_temporal))
-    respuesta_vacia = json.dumps({"consulta": "postulación", "resultados": []})
+    respuesta_vacia = json.dumps({"consulta": "postulacion", "resultados": []})
 
     mock_resultado = MagicMock()
     mock_resultado.returncode = 0

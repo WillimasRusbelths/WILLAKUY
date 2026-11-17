@@ -23,7 +23,6 @@ import json
 import os
 import subprocess
 import sys
-import textwrap
 from pathlib import Path
 
 from tecnologia.infra.acceptance import run, server  # noqa: F401 (patrón establecido)
@@ -203,7 +202,8 @@ def escenario_ingesta_version_actual(database_url: str) -> dict:
 def escenario_ingesta_segundo_documento(database_url: str) -> dict:
     """Ingesta del segundo documento (tema distinto)."""
     # plazas-sinteticas es CSV; si no existe como PDF usamos la convocatoria con ID distinto
-    archivo = DOC_B_ARCHIVO if DOC_B_ARCHIVO.suffix == ".pdf" and DOC_B_ARCHIVO.exists() else DOC_A_ARCHIVO
+    b_es_pdf = DOC_B_ARCHIVO.suffix == ".pdf" and DOC_B_ARCHIVO.exists()
+    archivo = DOC_B_ARCHIVO if b_es_pdf else DOC_A_ARCHIVO
     fuente = DOC_B_FUENTE if archivo == DOC_B_ARCHIVO else "https://example.drea.gob.pe/doc-b"
     r = _ingerir(archivo, DOC_B_ID, DOC_B_TITULO, fuente, database_url)
     estado = r.get("estado") or r.get("status", "")
