@@ -416,6 +416,13 @@ def test_ciclo_http_con_motor_real_y_db_recuperada_sin_recarga(db, db_url, monke
             "consulta": "formulario",
             "resultados": [],
         }
+        vacio = client.post("/api/v1/documentos/responder", json={"consulta": "formulario"})
+        assert vacio.status_code == 200 and vacio.json() == {
+            "consulta": "formulario",
+            "estado": "sin_evidencia",
+            "afirmaciones": [],
+            "fuentes": [],
+        }
         metadata = json.loads(
             (ROOT / "tecnologia/rag/tests/fixtures/api.json").read_text(encoding="utf-8")
         )["documento"]
@@ -450,11 +457,28 @@ def test_ciclo_http_con_motor_real_y_db_recuperada_sin_recarga(db, db_url, monke
             and r["fuente_url"] == metadata["fuente_url"]
             for r in resultados
         )
+        degradada = client.post(
+            "/api/v1/documentos/responder",
+            json={"consulta": "Qué formulario se requiere para postular?"},
+        )
+        assert degradada.status_code == 503
+        assert degradada.json()["codigo"] == "GENERACION_NO_DISPONIBLE"
+        fuentes = degradada.json()["fuentes"]
+        assert len(fuentes) == len(resultados)
+        for fuente, fragmento in zip(fuentes, resultados, strict=True):
+            assert {k: v for k, v in fuente.items() if k != "cita_id"} == {
+                k: v for k, v in fragmento.items() if k != "puntuacion"
+            }
+        assert client.get("/api/v1/salud").status_code == 200
+        assert client.get("/api/v1/plazas").status_code == 200
+        assert consultar_sql().ok
         proveedor = app.state.documental.proveedor
         assert len(cargas) == 1 and cargas[0] is proveedor.retriever
         with database_unavailable(db_url):
             for path in ["salud", "documentos/disponibilidad", "documentos/buscar?q=a"]:
                 assert client.get("/api/v1/" + path).status_code == 503
+            caida = client.post("/api/v1/documentos/responder", json={"consulta": "a"})
+            assert caida.status_code == 503 and caida.json()["fuentes"] == []
         assert client.get("/api/v1/salud").status_code == 200
         assert client.get("/api/v1/documentos/disponibilidad").status_code == 200
         assert app.state.documental.proveedor is proveedor and len(cargas) == 1

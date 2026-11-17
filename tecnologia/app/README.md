@@ -1,10 +1,12 @@
 # Cliente Flutter de WILLAKUY
 
-Cliente web de plazas, asistente de plazas y recuperación documental. Muestra registros SQL y
-fragmentos con citas; no genera respuestas con LLM. Contratos vigentes:
-[HTTP/OpenAPI](../../docs/api/openapi.yaml) y
-[recuperación RAG](../../docs/api/rag-interface.md). El cliente consume HTTP;
-no importa el motor Python ni consulta PostgreSQL directamente.
+Cliente web de plazas, asistente SQL de plazas, búsqueda de evidencia y
+respuesta documental con citas. Las plazas proceden de SQL y los pasajes del
+recuperador documental. La opción **Responder** requiere el servicio de
+generación configurado en la API. Consulta los contratos de
+[asistente de plazas](../../docs/api/asistente-plazas-interface.md),
+[respuesta documental](../../docs/api/respuesta-documental-interface.md) y
+[recuperación RAG](../../docs/api/rag-interface.md).
 
 ## Organización
 
@@ -14,6 +16,7 @@ no importa el motor Python ni consulta PostgreSQL directamente.
   errores y validación de respuestas, identidad, páginas, versiones y fuentes.
 - `lib/domain/consulta_repository.dart`: interfaz y modelos compartidos por las
   pantallas; permite inyectar repositorios de prueba sin respuestas ficticias en producción.
+- `lib/domain/respuesta_documental.dart`: estados, afirmaciones y fuentes del POST.
 - `lib/presentation/`: recorridos de plazas/documentos y widgets reutilizables
   de carga, vacío, error/reintento y apertura de fuentes.
 - `test/`: tests de configuración, repositorio y widgets; fixtures, repositorios
@@ -61,29 +64,26 @@ verifican el contrato propuesto y la interacción de la vista.
 
 ## Consulta documental e interacción
 
-1. Introducir una consulta y enviar con Buscar o Enter. Se eliminan espacios
-   exteriores; el texto enviado se conserva como copia estable y etiqueta de resultados.
-2. Mientras esa solicitud está pendiente, se bloquean el campo y Buscar y se
-   muestra carga. Botón, Enter y Reintentar comparten una guarda, incluso ante
-   eventos recibidos antes del siguiente frame. El reintento deja de mostrarse
-   al pasar a carga; no puede crear otra solicitud pendiente en esa pantalla.
-3. Al terminar, se libera la interacción en éxito, vacío, error o timeout. Una
-   búsqueda nueva oculta los fragmentos anteriores durante la espera, para no
-   atribuirlos a la nueva etiqueta.
-4. Ante conexión fallida, HTTP 503 o timeout se muestra error recuperable. Puede
-   editarse un borrador; Reintentar vuelve a enviar la última consulta enviada y
-   restaura ese texto visible, reemplazando el borrador. Para enviar el borrador
-   como otra consulta se usa Buscar o Enter cuando ya no hay solicitud pendiente.
+1. En **Documentos**, elige **Fragmentos** (modo inicial) para **Buscar evidencia**,
+   o **Respuesta con citas** para **Responder**. El botón y Enter ejecutan el modo
+   elegido. El POST envía una pregunta normalizada de 1 a 500 puntos de código Unicode.
+2. Mientras se procesa, el campo, el selector y el botón quedan bloqueados.
+   Botón, Enter y Reintentar comparten una guarda, incluso entre dos eventos
+   recibidos antes del siguiente frame. La etiqueta conserva la consulta enviada.
+3. Una respuesta con evidencia muestra afirmaciones. **Ver cita** abre el pasaje,
+   la página y el enlace de la fuente. Si la API devuelve `sin_evidencia`, se
+   muestra la abstención sin conservar la respuesta anterior.
+4. Si falla la generación y la API devuelve fuentes válidas, **Evidencia recuperada**
+   permite revisarlas. La pantalla conserva el error y ofrece **Reintentar**.
+   Reintentar vuelve a la pregunta y operación originales aunque se haya escrito
+   un borrador o cambiado de modo. Para enviar el borrador se usa el botón o Enter.
+   Con la API anterior, se puede seguir usando **Buscar evidencia**.
 
-El timeout HTTP sigue siendo **15 segundos**. Agotarlo permite volver a interactuar,
-pero no promete cancelar el trabajo en el servidor. Una respuesta de transporte
-tardía de la solicitud agotada no sustituye la del reintento. Si se descarta la
-pantalla, su finalización no llama `setState` sobre el estado descartado ni afecta
-a una pantalla nueva. No hay polling documental ni cambios del contrato HTTP.
-
-La consulta admite 1–500 caracteres según el contrato y la validación del
-repositorio; la recuperación admite un límite de 1–5 fragmentos (cinco por defecto).
-Los errores de servicio no se convierten en un corpus vacío ni en éxito de ejemplo.
+El plazo del **GET es 15 s** y el del **POST es 30 s**. Al agotarse se habilita
+el reintento. Una respuesta tardía se descarta, incluso durante un reintento o
+después de abandonar la pantalla. El timeout del cliente no cancela por sí solo
+el trabajo del servidor. Los códigos 429/503/504 y un fallo de conexión se
+muestran como errores recuperables, separados de la falta de evidencia.
 
 ## Citas, fuentes y plazas
 
@@ -96,9 +96,25 @@ intenta abrir el enlace y, si falla, permite copiar la URL visible.
 
 Plazas conserva listado, filtro UGEL, paginación y detalle del mismo ID con estado
 y fuente. Sus registros y vigencia proceden de la API/SQL. La guarda documental
-no cambia ese recorrido ni los widgets compartidos de resultados.
+se limita a la pantalla de documentos.
 
-## Entrega W1–W3 y evidencia histórica
+## Verificación de W1–W3 del Sprint 3
+
+`http_respuesta_documental_test.dart` usa los ejemplos sintéticos de J1 para
+verificar el POST, los errores y el rechazo de referencias o fuentes inválidas.
+`documentos_responder_test.dart` comprueba citas y abstención, evidencia
+disponible ante fallo, guarda entre modos, reintento, timeout y descarte tardío.
+Las pruebas de S2 conservan el presupuesto de 15 s y la regresión de plazas y
+fragmentos. Las pruebas Flutter emplean transporte y repositorios controlados.
+
+Para repetir el recorrido integrado, servir `build/web/` con el origen permitido
+por CORS y usar la API con J2/J3 y el servicio H2/H3 conectados a PostgreSQL, E5 y
+el perfil local preparado en I1. I3 coordina la verificación de una respuesta
+con citas, una abstención, el fallo y recuperación del proveedor y la continuidad
+de plazas y búsqueda. La compilación y las pruebas de Flutter verifican el
+cliente. I3 registra la ejecución con el generador real.
+
+## Entrega W1–W3 del Sprint 2 y evidencia histórica
 
 W1 (guardas/coherencia), W2 (pruebas del comportamiento) y W3 (este documento)
 se agrupan como una entrega pequeña de Williams en

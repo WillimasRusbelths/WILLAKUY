@@ -61,7 +61,7 @@ def test_contrato_versionado_y_ejemplos(contrato):
                 for valor in valores:
                     validador.validate(valor)
                     ejemplos += 1
-    assert ejemplos == 31
+    assert ejemplos == 40
 
 
 def test_openapi_generado(app, contrato):

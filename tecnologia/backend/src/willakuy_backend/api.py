@@ -13,7 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from willakuy_backend import plazas, rag
+from willakuy_backend import plazas, rag, respuestas
 from willakuy_backend.asistente_plazas.servicio import ServicioAsistentePlazas
 from willakuy_backend.asistente_plazas_http import router as asistente_plazas_router
 from willakuy_backend.asistente_sql import HerramientaSqlAsistente
@@ -23,11 +23,14 @@ from willakuy_backend.schemas import (
     Catalogos,
     Consulta,
     Error,
+    ErrorGeneracion,
     Limite,
     ListadoPlazas,
     Pagina,
     Plaza,
+    RespuestaDocumental,
     Salud,
+    SolicitudRespuesta,
 )
 
 
@@ -56,7 +59,11 @@ def error_json(request: Request, status: int, codigo: str, mensaje: str) -> JSON
     )
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    respuesta_factory: Callable[[], respuestas.ServicioRespuesta] | None = None,
+) -> FastAPI:
     settings = settings or Settings.from_env()
 
     @asynccontextmanager
@@ -72,7 +79,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.documental = rag.CicloDocumental(settings.rag_factory)
             app.state.documental.iniciar()
             try:
-                yield
+                app.state.generacion = respuestas.CicloRespuesta(
+                    respuesta_factory if settings.llm_enabled else None
+                )
+                app.state.generacion.iniciar()
+                try:
+                    yield
+                finally:
+                    await app.state.generacion.cerrar()
             finally:
                 await app.state.documental.cerrar()
         finally:
@@ -119,6 +133,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(SQLAlchemyError, no_disponible)
     app.add_exception_handler(rag.ServicioRagNoDisponible, no_disponible)
     app.add_exception_handler(ResponseValidationError, no_disponible)
+
+    @app.exception_handler(respuestas.FalloGeneracion)
+    async def fallo_generacion(request: Request, exc: respuestas.FalloGeneracion):
+        codigo, mensaje = {
+            429: ("GENERACION_OCUPADA", "Ya hay una generacion en curso. Intente nuevamente."),
+            503: ("GENERACION_NO_DISPONIBLE", "Generacion temporalmente no disponible."),
+            504: ("GENERACION_AGOTADA", "Se agoto el tiempo de generacion."),
+        }[exc.status]
+        return JSONResponse(
+            status_code=exc.status,
+            content=ErrorGeneracion(
+                codigo=codigo,
+                mensaje=mensaje,
+                id_solicitud=request.state.id_solicitud,
+                fuentes=exc.fuentes,
+            ).model_dump(),
+        )
 
     @app.exception_handler(Exception)
     async def inesperado(request: Request, _exc: Exception):
@@ -208,6 +239,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except ValueError:
             raise HTTPException(422) from None
         return BusquedaDocumental(consulta=q, resultados=resultados)
+
+    @app.post(
+        "/api/v1/documentos/responder",
+        response_model=RespuestaDocumental,
+        responses={
+            422: {"model": Error},
+            **{c: {"model": ErrorGeneracion} for c in (429, 503, 504)},
+        },
+        operation_id="responder_documentos",
+    )
+    async def responder_documentos(
+        entrada: SolicitudRespuesta,
+        request: Request,
+        cargar: Annotated[Callable[[], rag.ProveedorRag], Depends(get_rag_loader)],
+    ):
+        if request.query_params:
+            raise HTTPException(422)
+        return await request.app.state.generacion.responder(cargar, entrada.consulta)
 
     app.include_router(asistente_plazas_router)
     return app
