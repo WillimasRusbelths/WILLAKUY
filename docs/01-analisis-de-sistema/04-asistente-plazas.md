@@ -1,8 +1,9 @@
 # Sprint 4 — evaluación del asistente de plazas
 
-Responsable de EL1 y EL2: Elio. Codex preparó esta entrega de casos y contrastó
-la evidencia el 14 de noviembre de 2026. La revisión conjunta queda pendiente
-de registro por el equipo.
+Elio conserva la responsabilidad de EL1 y EL2. Codex preparó los casos y el
+contraste inicial del 14 de noviembre de 2026. Juan Josué asumió, por
+delegación de Elio, la actualización del contraste técnico y del checklist
+para la revisión conjunta.
 
 ## EL1 · Casos y origen de los datos
 
@@ -31,7 +32,7 @@ filas válidas. `demo-001` y `demo-002` son públicas y vigentes,
 | EL1-10 · Caída de PostgreSQL y recuperación | Durante la caída aparece Reintentar y se conserva el borrador. Tras restaurar PostgreSQL hay un solo POST nuevo con la misma consulta y respuesta SQL. | I1: db_caida_503_y_recuperacion. I2: asistente_fallo_y_reintento_sin_duplicados. El reporte registró la secuencia 503 → 200. |
 | EL1-11 · Tiempo de SQL agotado | Al superar el plazo configurado de PostgreSQL, la API devuelve el error controlado sin resultados parciales. | test_asistente_http_con_postgresql_real provoca el timeout en PostgreSQL real. I1 e I2 no cubren ese 504. |
 
-I1 e I2 quedaron aptos con PostgreSQL 16.12 y Flutter 3.35.7. El checkout de
+En la ejecución inicial, I1 e I2 quedaron aptos con PostgreSQL 16.12 y Flutter 3.35.7. El checkout de
 GitHub `a89d62cfadbab48ab3cd2792c8b9d11c34945a29` estaba limpio y tiene el mismo árbol que el
 commit `1cdd1de80d8598ea71532d01766ced84cdad8395` del PR #39. La suite Python pasó 461 pruebas y 71 subcasos.
 Flutter pasó 42 pruebas y compiló para web. Los contrastes de pruebas Python de
@@ -47,8 +48,38 @@ registran el resultado de las aserciones del runner.
 - [Prueba HTTP con PostgreSQL](../../tecnologia/backend/tests/test_asistente_sql_postgres.py)
   y [pruebas de validación HTTP](../../tecnologia/backend/tests/test_asistente_plazas_http.py).
 
-## Revisión conjunta pendiente
+### Contraste del candidato reconciliado con main
 
-Elio y el equipo deben registrar la fecha, los participantes, el commit
-revisado, las observaciones y la decisión. Después se actualiza el
-[checklist](../../openspec/changes/sprint-04-asistente-plazas-sql/tasks.md) con la evidencia y se registra el cierre.
+El 17 de noviembre de 2026, la CI del [PR #39](https://github.com/WillimasRusbelths/WILLAKUY/pull/39)
+evaluó el candidato `8858a8c` con `main` en `2bb0f64`. El checkout de GitHub
+fue `a629f10`. Pasaron 800 pruebas Python, 71 subcasos, 80 pruebas Flutter, la
+compilación web y los recorridos con PostgreSQL y E5 reales. I1 e I2 registraron
+`apto: true` y confirmaron la limpieza de sus bases temporales.
+[Ejecución de CI](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/44127701166) ·
+[Reportes y capturas de I1 e I2](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/44127701166/artifacts/14349690227).
+
+| Tareas | Entrega | Evidencia contrastada en el candidato |
+| --- | --- | --- |
+| H1 y H2 | [PR #34](https://github.com/WillimasRusbelths/WILLAKUY/pull/34) | Las pruebas del intérprete y del servicio verifican los patrones y filtros literales, una sola llamada por consulta admitida y ninguna fuera de alcance. |
+| J1 | [PR #35](https://github.com/WillimasRusbelths/WILLAKUY/pull/35) | OpenSpec y las pruebas del contrato verifican modelos y ejemplos. Se conservan el POST documental y el del asistente de plazas. |
+| J2 | [PR #36](https://github.com/WillimasRusbelths/WILLAKUY/pull/36) | Las pruebas HTTP con PostgreSQL verifican habilitación, privacidad, el 504 de SQL y la recuperación. La regresión conserva Plazas y Documentos. |
+| W1 y W2 | [PR #33](https://github.com/WillimasRusbelths/WILLAKUY/pull/33) | Pruebas Flutter y compilación web. I2 verifica resultado con fuente, vacío, fuera de alcance y un solo reintento con el borrador conservado. |
+| I1 | [PR #37](https://github.com/WillimasRusbelths/WILLAKUY/pull/37) | El runner carga datos sintéticos, ejecuta las aserciones HTTP contra PostgreSQL real y comprueba la eliminación de la base temporal. Reporte `s4/aceptacion/resultado.json`. |
+| I2 | [PR #38](https://github.com/WillimasRusbelths/WILLAKUY/pull/38) | El navegador reproduce la secuencia 503 → 200 y verifica la regresión de Plazas y Documentos. Reporte `s4/recorrido/resultado.json`. |
+| EL1 | [Matriz de 11 casos](#el1--casos-y-origen-de-los-datos) | Se conserva la trazabilidad de cada caso al CSV sintético, a los recorridos o a la prueba HTTP de PostgreSQL para el 504. |
+
+La guía de aceptación conserva el estado histórico de la ejecución local del
+13 de noviembre. Para revisar EL1 e I2 sobre el candidato actual, usar la matriz
+y los reportes enlazados arriba.
+
+## Acta de revisión conjunta
+
+| Campo | Registro |
+| --- | --- |
+| Candidato propuesto para revisión | `8858a8c`, [PR #39](https://github.com/WillimasRusbelths/WILLAKUY/pull/39) |
+| Fecha y participantes | Pendientes de confirmación del equipo. |
+| Observaciones técnicas previas | CI aprobada, contraste actualizado y evidencia de J1/J2 disponible en el [comentario de Juan Josué](https://github.com/WillimasRusbelths/WILLAKUY/pull/39#issuecomment-6954636381). |
+| Decisión de la revisión conjunta | Pendiente. Registrar el acuerdo y las observaciones del equipo, con enlace a la conversación o al acta acordada. |
+
+EL2 queda abierto en el [checklist](../../openspec/changes/sprint-04-asistente-plazas-sql/tasks.md)
+hasta registrar esa decisión.
