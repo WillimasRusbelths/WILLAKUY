@@ -15,7 +15,6 @@ from tecnologia.infra.acceptance_corpus import (
     escenario_manifiesto_valido,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helpers de fixtures
 # ---------------------------------------------------------------------------
