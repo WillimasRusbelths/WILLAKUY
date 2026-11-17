@@ -1,4 +1,4 @@
-﻿"""
+"""
 S5 I1 — Entorno aislado para el corpus documental.
 
 Verifica que el entorno E5 + PostgreSQL/pgvector esté disponible y
@@ -17,6 +17,7 @@ Variables de entorno requeridas:
 Salida:
     .artifacts/s5/corpus/resultado.json
 """
+
 from __future__ import annotations
 
 import json
@@ -53,6 +54,7 @@ CORPUS_NOMBRE = "s5-aceptacion"
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _env_preflight() -> list[str]:
     """Devuelve lista de problemas de entorno; vacía si todo está bien."""
     problemas: list[str] = []
@@ -71,11 +73,17 @@ def _ingerir(archivo: Path, doc_id: str, titulo: str, fuente: str, database_url:
     env = {**os.environ, "DATABASE_URL": database_url, "RAG_CORPUS": CORPUS_NOMBRE}
     resultado = subprocess.run(
         [
-            sys.executable, "-m", "willakuy_rag.cli",
-            "ingerir", str(archivo),
-            "--documento-id", doc_id,
-            "--titulo", titulo,
-            "--fuente-url", fuente,
+            sys.executable,
+            "-m",
+            "willakuy_rag.cli",
+            "ingerir",
+            str(archivo),
+            "--documento-id",
+            doc_id,
+            "--titulo",
+            titulo,
+            "--fuente-url",
+            fuente,
         ],
         capture_output=True,
         text=True,
@@ -94,9 +102,13 @@ def _buscar(consulta: str, database_url: str, limite: int = 3) -> list:
     env = {**os.environ, "DATABASE_URL": database_url, "RAG_CORPUS": CORPUS_NOMBRE}
     resultado = subprocess.run(
         [
-            sys.executable, "-m", "willakuy_rag.cli",
-            "buscar", consulta,
-            "--limite", str(limite),
+            sys.executable,
+            "-m",
+            "willakuy_rag.cli",
+            "buscar",
+            consulta,
+            "--limite",
+            str(limite),
         ],
         capture_output=True,
         text=True,
@@ -124,11 +136,17 @@ def _inventario(database_url: str) -> list[dict]:
         env = {**os.environ, "DATABASE_URL": database_url, "RAG_CORPUS": CORPUS_NOMBRE}
         r = subprocess.run(
             [
-                sys.executable, "-m", "willakuy_rag.cli",
-                "extraer", str(archivo),
-                "--documento-id", doc_id,
-                "--titulo", titulo,
-                "--fuente-url", fuente,
+                sys.executable,
+                "-m",
+                "willakuy_rag.cli",
+                "extraer",
+                str(archivo),
+                "--documento-id",
+                doc_id,
+                "--titulo",
+                titulo,
+                "--fuente-url",
+                fuente,
             ],
             capture_output=True,
             text=True,
@@ -136,20 +154,23 @@ def _inventario(database_url: str) -> list[dict]:
             cwd=str(REPO_ROOT),
         )
         datos = json.loads(r.stdout) if r.returncode == 0 else {}
-        filas.append({
-            "documento_id": doc_id,
-            "titulo": titulo,
-            "fuente_url": fuente,
-            "archivo_local": str(archivo.relative_to(REPO_ROOT)),
-            "sha256": datos.get("version", ""),
-            "paginas": datos.get("pages") and len(datos["pages"]) or 0,
-        })
+        filas.append(
+            {
+                "documento_id": doc_id,
+                "titulo": titulo,
+                "fuente_url": fuente,
+                "archivo_local": str(archivo.relative_to(REPO_ROOT)),
+                "sha256": datos.get("version", ""),
+                "paginas": datos.get("pages") and len(datos["pages"]) or 0,
+            }
+        )
     return filas
 
 
 # ---------------------------------------------------------------------------
 # Escenarios
 # ---------------------------------------------------------------------------
+
 
 def escenario_manifiesto_valido() -> dict:
     """El manifiesto E5 existe y contiene las claves esperadas."""
@@ -227,7 +248,10 @@ def escenario_corpus_vacio_antes_de_ingestar(database_url: str) -> dict:
     env = {**os.environ, "DATABASE_URL": database_url, "RAG_CORPUS": "s5-vacio-prueba"}
     r = subprocess.run(
         [sys.executable, "-m", "willakuy_rag.cli", "buscar", "postulación", "--limite", "3"],
-        capture_output=True, text=True, env=env, cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=str(REPO_ROOT),
     )
     datos = json.loads(r.stdout) if r.returncode == 0 else {}
     resultados = datos.get("resultados", [])
@@ -289,7 +313,10 @@ def main() -> None:
             env_mig = {**os.environ, "DATABASE_URL": db_url}
             mig = subprocess.run(
                 [sys.executable, "-m", "alembic", "-c", "alembic.ini", "upgrade", "head"],
-                capture_output=True, text=True, env=env_mig, cwd=str(REPO_ROOT),
+                capture_output=True,
+                text=True,
+                env=env_mig,
+                cwd=str(REPO_ROOT),
             )
             if mig.returncode != 0:
                 raise RuntimeError(f"alembic upgrade head falló: {mig.stderr[:300]}")

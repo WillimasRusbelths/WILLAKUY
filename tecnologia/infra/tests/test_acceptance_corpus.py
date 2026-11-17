@@ -1,4 +1,5 @@
-﻿"""Tests unitarios para el runner S5 I1 — entorno corpus documental."""
+"""Tests unitarios para el runner S5 I1 — entorno corpus documental."""
+
 from __future__ import annotations
 
 import json
@@ -19,6 +20,7 @@ from tecnologia.infra.acceptance_corpus import (
 # Helpers de fixtures
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture()
 def manifiesto_temporal(tmp_path: Path) -> Path:
     datos = {
@@ -38,6 +40,7 @@ def manifiesto_temporal(tmp_path: Path) -> Path:
 # 1. Preflight detecta variables ausentes
 # ---------------------------------------------------------------------------
 
+
 def test_preflight_sin_variables(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("WILLAKUY_TEST_ADMIN_URL", raising=False)
     monkeypatch.delenv("RAG_MODEL_MANIFEST", raising=False)
@@ -50,10 +53,13 @@ def test_preflight_sin_variables(monkeypatch: pytest.MonkeyPatch) -> None:
 # 2. Preflight pasa con variables validas
 # ---------------------------------------------------------------------------
 
+
 def test_preflight_con_variables_validas(
     monkeypatch: pytest.MonkeyPatch, manifiesto_temporal: Path
 ) -> None:
-    monkeypatch.setenv("WILLAKUY_TEST_ADMIN_URL", "postgresql+psycopg://u:p@127.0.0.1:55432/postgres")
+    monkeypatch.setenv(
+        "WILLAKUY_TEST_ADMIN_URL", "postgresql+psycopg://u:p@127.0.0.1:55432/postgres"
+    )
     monkeypatch.setenv("RAG_MODEL_MANIFEST", str(manifiesto_temporal))
     assert _env_preflight() == []
 
@@ -62,8 +68,11 @@ def test_preflight_con_variables_validas(
 # 3. Preflight detecta manifiesto inexistente
 # ---------------------------------------------------------------------------
 
+
 def test_preflight_manifiesto_inexistente(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("WILLAKUY_TEST_ADMIN_URL", "postgresql+psycopg://u:p@127.0.0.1:55432/postgres")
+    monkeypatch.setenv(
+        "WILLAKUY_TEST_ADMIN_URL", "postgresql+psycopg://u:p@127.0.0.1:55432/postgres"
+    )
     monkeypatch.setenv("RAG_MODEL_MANIFEST", "/no/existe/willakuy-model.json")
     problemas = _env_preflight()
     assert any("inexistente" in p for p in problemas)
@@ -72,6 +81,7 @@ def test_preflight_manifiesto_inexistente(monkeypatch: pytest.MonkeyPatch) -> No
 # ---------------------------------------------------------------------------
 # 4. escenario_manifiesto_valido lee dimension 384
 # ---------------------------------------------------------------------------
+
 
 def test_escenario_manifiesto_valido(
     monkeypatch: pytest.MonkeyPatch, manifiesto_temporal: Path
@@ -85,6 +95,7 @@ def test_escenario_manifiesto_valido(
 # ---------------------------------------------------------------------------
 # 5. escenario_manifiesto_valido falla con dimension incorrecta
 # ---------------------------------------------------------------------------
+
 
 def test_escenario_manifiesto_dimension_incorrecta(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -100,6 +111,7 @@ def test_escenario_manifiesto_dimension_incorrecta(
 # ---------------------------------------------------------------------------
 # 6. escenario_corpus_vacio — subprocess devuelve lista vacia
 # ---------------------------------------------------------------------------
+
 
 def test_escenario_corpus_vacio(monkeypatch: pytest.MonkeyPatch, manifiesto_temporal: Path) -> None:
     monkeypatch.setenv("RAG_MODEL_MANIFEST", str(manifiesto_temporal))
@@ -117,6 +129,7 @@ def test_escenario_corpus_vacio(monkeypatch: pytest.MonkeyPatch, manifiesto_temp
 # ---------------------------------------------------------------------------
 # 7. ARTIFACTS apunta dentro del repositorio
 # ---------------------------------------------------------------------------
+
 
 def test_artifacts_dentro_del_repo() -> None:
     assert str(ARTIFACTS).startswith(str(REPO_ROOT))
