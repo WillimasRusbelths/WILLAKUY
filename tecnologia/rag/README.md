@@ -4,8 +4,10 @@ Recuperación documental de WILLAKUY: lee PDFs con texto, los fragmenta por pág
 calcula embeddings multilingües E5 en CPU, los guarda en PostgreSQL/pgvector y
 devuelve fragmentos con documento, versión (SHA-256 del PDF), página y fuente.
 
-**Alcance.** Solo recuperación. No genera respuestas, no usa un LLM y no hace OCR;
-`src/willakuy_rag/api/`, `llm/`, `prompts/` y `logs/` contienen únicamente `.gitkeep`.
+**Alcance.** La recuperación integrada (S1/S2) no genera respuestas ni usa un LLM, y no hace
+OCR; `src/willakuy_rag/api/` y `logs/` contienen únicamente `.gitkeep`. Los componentes de
+respuesta de S3 (`respuestas/`, `prompts/`, `llm/`) son trabajo aislado **no integrado**:
+ver la [sección 12](#12-s3-h2-respuesta-documental-en-construcción-no-integrada).
 Las plazas y su vigencia salen de SQL en el backend, no de este módulo. El texto de
 un PDF es dato, nunca una instrucción ejecutable.
 
@@ -72,6 +74,7 @@ fallos; no acreditan calidad semántica de la recuperación.
 | `retrieval/` | `Retriever` y la fábrica `crear_retriever` |
 | `cli.py` | comando `willakuy-rag` |
 | `utils/` | `RagUnavailableError`, `PdfIngestionError` |
+| `respuestas/`, `prompts/`, `llm/` | S3 H2, no integrado: ver sección 12 |
 
 Las pruebas están en `tests/`; las fixtures sintéticas, en `tests/fixtures/`.
 
@@ -349,9 +352,109 @@ documenta en [su README](tests/evaluation/README.md).
 ## 11. Límites
 
 - Solo PDFs con texto extraíble; sin OCR; corpus institucional sujeto a autorización.
-- Sin generación de respuestas ni abstención generativa; sin LLM.
+- La recuperación integrada no genera respuestas; la generación de S3 no está integrada (sección 12).
 - Un único corpus por consulta; sin caché del modelo entre procesos.
 - La aceptación usa un corpus sintético de tres páginas. Su éxito no acredita calidad
   general, corpus institucional autorizado ni un despliegue de producción.
 
 Estado de la integración: [S2 cerrado técnicamente](../../docs/00-gestion/cierre-s2.md), con evidencia y límites documentados.
+
+## 12. S3 H2: respuesta documental (en construcción, no integrada)
+
+Trabajo de Henry en la rama `feat/s3-h1-h3-generacion-local`. **No está listo para integrar**
+y no cambia el comportamiento de la API, la CLI ni la recuperación. Contexto y propuesta de
+proveedor (sin aprobar por el equipo): [`propuesta-h1-beatapi.md`](../../docs/00-gestion/propuesta-h1-beatapi.md).
+
+| Módulo | Contenido |
+|---|---|
+| `respuestas/modelos.py` | Validación estricta de la propuesta y forma de la respuesta |
+| `respuestas/evidencias.py` | Consulta normalizada, deduplicación, IDs `F1…F5` y fuentes del servidor |
+| `prompts/contexto.py` | Presupuesto de 6000 B UTF-8; retira fragmentos completos del final |
+| `respuestas/servicio.py` | `ServicioRespuesta(retriever, generador)` y el núcleo `generar_desde_fuentes`: una llamada, sin reintentos |
+| `respuestas/adaptador.py` | `ServicioGeneracion`: frontera del backend (J2), `responder(consulta, fuentes) -> dict` y `cerrar()` |
+| `respuestas/fabrica.py` | `crear_servicio_generacion()`: fábrica sin argumentos desde `WILLAKUY_LLM_*` (propuesta) |
+| `respuestas/errores.py` | `GeneracionError` con motivo interno y mensaje fijo; `GeneracionAgotada` (también `TimeoutError`) |
+| `llm/cliente.py` | Transporte chat-completions con plazo total de 20 s (no integrable) |
+| `llm/perfil.json` | Perfil borrador `propuesto`; ningún código lo carga |
+
+Importe los submódulos (`willakuy_rag.respuestas.servicio`, etc.); `respuestas/__init__.py` no
+reexporta para evitar un ciclo con `prompts`. El cupo único y el plazo de operación de 25 s
+corresponden al backend (J2).
+
+**Frontera con el backend (J1/J2).** El [contrato J1](../../docs/api/respuesta-documental-interface.md)
+fija el HTTP; la composición del [PR #28](https://github.com/WillimasRusbelths/WILLAKUY/pull/28) (borrador, aún
+no en `main`) recupera, deduplica y numera las fuentes y espera un servicio con
+`async responder(consulta, fuentes: list[dict]) -> dict` y `async cerrar()`. `ServicioGeneracion`
+cumple esa forma: valida que `fuentes` tenga exactamente las siete claves de `FuenteRespuesta`
+(IDs `F1…F5` únicos, versión SHA-256, página ≥ 1, URL HTTP(S)), hace como máximo una llamada y
+devuelve solo las fuentes citadas, copiadas del mapa recibido. Mapeo hacia el backend, que
+trata cualquier excepción como 503 salvo `TimeoutError` (504):
+
+| Situación | Excepción | HTTP del backend |
+|---|---|---|
+| Abstención válida o recuperación vacía | (retorno `sin_evidencia`) | 200 |
+| Plazo agotado del proveedor | `GeneracionAgotada` | 504 |
+| 429/401/5xx del proveedor, conexión, formato, cita inválida, contexto excedido, entradas inválidas | `GeneracionError` | 503 |
+
+Un 429 **del proveedor** se trata como fallo del LLM (503), distinto del 429 `GENERACION_OCUPADA` del
+cupo del backend: es una lectura de J1 que Juanjo debe confirmar. La fábrica no tiene valores por
+defecto: sin `WILLAKUY_LLM_BASE_URL`, `WILLAKUY_LLM_MODEL` y `WILLAKUY_LLM_API_KEY` falla
+(el backend deja la generación deshabilitada) y nunca registra valores.
+
+**Bloqueos para integrar.** (1) `httpx` no está declarado como dependencia runtime de este
+paquete: Juanjo debe declararlo y reconciliar `uv.lock`; este cambio no toca ni `pyproject.toml`
+ni el lockfile (propuesta exacta en [la entrega](../../docs/00-gestion/entrega-henry-s3.md)).
+(2) El PR #28 sigue en borrador y no está en `main`; el nombre de la fábrica y las variables son
+propuestas. (3) Falta la prueba con BeatAPI real sobre el recuperador real (necesita la clave; ver la entrega). (4) Falta la aprobación del equipo del cambio de proveedor.
+
+**Pruebas.** `tests/test_respuestas_{validacion,servicio,cliente,adaptador}.py` no necesitan PostgreSQL
+ni E5. Usan dobles identificados como solo para tests (retriever, generador y
+`httpx.MockTransport`) y verifican estructura, orquestación, límites y manejo de errores; **no
+acreditan respaldo semántico, compatibilidad con ningún proveedor ni aceptación del sprint**.
+Se ejecutan **desde la raíz del repositorio** (su `pyproject.toml` fija `testpaths` y
+`--import-mode=importlib`). `test_respuestas_cliente.py` importa `httpx` y **falla al
+recolectar si falta**, a propósito: no se omite en silencio.
+
+```bash
+uv run --no-sync pytest tecnologia/rag/tests/test_respuestas_validacion.py \
+  tecnologia/rag/tests/test_respuestas_servicio.py tecnologia/rag/tests/test_respuestas_cliente.py \
+  tecnologia/rag/tests/test_respuestas_adaptador.py -q
+```
+
+Con el workspace sincronizado (`uv sync`, grupo `dev` de la raíz) `httpx==0.28.1` ya está.
+Si el entorno solo tiene este paquete (como `tecnologia/rag/.venv` en la máquina de Henry,
+sin `httpx`), una instalación **temporal, fuera del repositorio y sin tocar `uv.lock` ni ese
+entorno** es:
+
+```bash
+uv pip install --python tecnologia/rag/.venv/Scripts/python.exe \
+  --target "$TMP/httpx_pkg" "httpx==0.28.1"   # versión fijada por el lock raíz; TLS verificado
+PYTHONPATH="$TMP/httpx_pkg" tecnologia/rag/.venv/Scripts/python.exe -m pytest \
+  tecnologia/rag/tests/test_respuestas_validacion.py \
+  tecnologia/rag/tests/test_respuestas_servicio.py \
+  tecnologia/rag/tests/test_respuestas_cliente.py \
+  tecnologia/rag/tests/test_respuestas_adaptador.py -q
+```
+
+(`$TMP` es un directorio desechable fuera del repositorio; esta dependencia temporal no
+sustituye la declaración runtime que debe coordinar Juanjo.) Esta suite **no** usa
+PostgreSQL, E5 ni BeatAPI: el `Retriever` real se ejercita con el almacén y el codificador
+sustituidos por dobles. Las 24 pruebas con PostgreSQL y modelo real (`-m 'postgres or real_model'`) se ejecutaron el
+2026-11-10 en una base propia y pasaron; el detalle está en la entrega.
+
+**Prueba real acotada (opcional, manual).** `tests/smoke_beatapi.py` (no lo recoge pytest) usa
+el cliente y el servicio reales con un retriever de fragmentos **sintéticos**: un caso positivo
+con cita y un negativo que exige abstención, una llamada por caso, sin reintentos, y se
+detiene si el proveedor limita. Necesita `BEATAPI_API_KEY` en el entorno de la terminal (se lee
+solo de ahí; no se imprime ni se escribe) y escribe un JSON en `.artifacts/s3/henry/`
+(ignorado por git) con modelo devuelto, resultado, `finish_reason`, tokens y tiempos.
+Con `--recuperador real` usa E5 + PostgreSQL/pgvector (base propia `*_test` migrada, `RAG_TEST_DATABASE_URL`
+y `RAG_TEST_MODEL_MANIFEST`) sobre el PDF sintético. No es aceptación semántica ni cierre de H2/H3.
+
+```bash
+PYTHONPATH="$TMP/httpx_pkg" tecnologia/rag/.venv/Scripts/python.exe tecnologia/rag/tests/smoke_beatapi.py
+```
+
+Sin la variable termina con código 2 y no hace ninguna llamada. El cliente devuelve además
+`finish_reason`, tokens y `reasoning_tokens` si el proveedor los informa; ante un rechazo
+(`length`, JSON ilegible) esos metadatos viajan en `GeneracionError.metadatos`.

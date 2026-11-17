@@ -1,0 +1,51 @@
+{
+  "estado": "propuesto",
+  "aprobado_por_el_equipo": false,
+  "nota": "Borrador de H1 para BeatAPI. No sustituye el perfil Ollama de D1 hasta que Juanjo y Jhonathan lo acuerden. Ningún código carga este archivo. No contiene claves.",
+  "proveedor": {
+    "nombre": "BeatAPI",
+    "base_url": "https://api.beatapi.io/v1",
+    "ruta": "/chat/completions",
+    "protocolo": "chat-completions (estilo OpenAI); pendiente de verificar con la documentación oficial",
+    "clave": {
+      "variable_de_sesion_del_operador": "BEATAPI_API_KEY",
+      "variable_del_backend_propuesta": "WILLAKUY_LLM_API_KEY",
+      "valor": "nunca se versiona"
+    }
+  },
+  "modelo": {
+    "solicitado": "glm-5.3-flash-free",
+    "identidad_fijada": false,
+    "version": null,
+    "digest": null,
+    "licencia": null,
+    "motivo_de_los_null": "no_publicado_por_proveedor: no verificado; no se inventan valores",
+    "registro_por_ejecucion": ["model", "id", "created", "system_fingerprint (si existe)", "fecha y hora"]
+  },
+  "parametros": {
+    "temperature": 0,
+    "max_tokens": 256,
+    "stream": false,
+    "seed": null,
+    "response_format": null,
+    "soporte_de_seed_y_response_format": "sin verificar; no se envían"
+  },
+  "limites": {
+    "plazo_total_llamada_s": 20,
+    "conexion_s": 2,
+    "respuesta_max_bytes": 65536,
+    "contexto_max_bytes": 6000,
+    "llamadas_por_solicitud": 1,
+    "reintentos_automaticos": 0,
+    "redirecciones": false
+  },
+  "evidencia_preliminar_manual": {
+    "fuente": "informada por Henry; sin artefactos en el repositorio",
+    "casos_sinteticos": 2,
+    "respuesta_con_cita_F1_json_valido_s": 7.46,
+    "abstencion_afirmaciones_vacias_s": 11.6,
+    "respuesta_429": 1,
+    "intento_sin_respuesta_http": 1,
+    "es_aceptacion": false
+  }
+}

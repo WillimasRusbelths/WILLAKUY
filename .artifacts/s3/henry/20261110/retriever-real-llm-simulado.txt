@@ -1,0 +1,5 @@
+preparacion+ingesta: 56.7s
+ServicioRespuesta: respondida [{'cita_id': 'F1', 'documento_id': 'doc-demo-001', 'pagina': 2}] estructura_ok= True
+fragmentos reales: [(2, ['documento_id', 'fuente_url', 'pagina', 'puntuacion', 'texto', 'titulo', 'version']), (1, ['documento_id', 'fuente_url', 'pagina', 'puntuacion', 'texto', 'titulo', 'version']), (3, ['documento_id', 'fuente_url', 'pagina', 'puntuacion', 'texto', 'titulo', 'version'])]
+ServicioGeneracion: respondida [('F1', 2)]
+OK

@@ -1,0 +1,61 @@
+{
+  "aviso": "Prueba real acotada con corpus SINTÉTICO y retriever controlado. No es integración con PostgreSQL/E5, ni aceptación semántica general, ni cierre de H2 o H3.",
+  "fecha_utc": "2026-11-04T01:56:24+00:00",
+  "commit": "c90b9d9",
+  "arbol_modificado": true,
+  "python": "3.12.2",
+  "httpx": "0.28.1",
+  "proveedor": {
+    "base_url": "https://api.beatapi.io/v1",
+    "modelo_solicitado": "glm-5.3-flash-free"
+  },
+  "parametros": {
+    "temperature": 0,
+    "plazo_total": 20.0,
+    "conexion": 2.0,
+    "max_respuesta": 65536,
+    "max_tokens": 256
+  },
+  "sha256_instrucciones": "3512a10e96399b3d76f928a131ad87ca5b788d8939c5a962246e3460d5b97fd7",
+  "reintentos_automaticos": 0,
+  "casos_solicitados": [
+    "negativo-correo"
+  ],
+  "casos": [
+    {
+      "id": "negativo-correo",
+      "pregunta": "¿Cuál es el correo de mesa de partes?",
+      "esperado": "sin_evidencia",
+      "resultado": "sin_evidencia",
+      "afirmaciones": [],
+      "fuentes": [],
+      "segundos_total": 8.078,
+      "segundos_llamada_llm": 8.078,
+      "llamadas_al_proveedor": 1,
+      "modelo_devuelto": "glm-5.3-flash-free",
+      "finish_reason": "stop",
+      "tokens": {
+        "prompt_tokens": 324,
+        "completion_tokens": 97,
+        "total_tokens": 421,
+        "reasoning_tokens": 85
+      },
+      "metadatos_proveedor": {
+        "model": "glm-5.3-flash-free",
+        "id": "chatcmpl-202611040156278864005628268d9d6Qd0Ws6YG",
+        "created": "1793757391",
+        "finish_reason": "stop",
+        "prompt_tokens": "324",
+        "completion_tokens": "97",
+        "total_tokens": "421",
+        "reasoning_tokens": "85"
+      },
+      "propuesta_del_modelo": {
+        "sin_evidencia": true,
+        "afirmaciones": []
+      },
+      "cumple_estructura_esperada": true,
+      "revision_semantica": "no realizada"
+    }
+  ]
+}

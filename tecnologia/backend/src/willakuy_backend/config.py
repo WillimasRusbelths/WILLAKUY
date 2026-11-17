@@ -11,6 +11,7 @@ class Settings:
     database_url: str = field(repr=False)
     rag_factory: str | None = None
     cors_origins: tuple[str, ...] = ()
+    llm_enabled: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -31,7 +32,12 @@ class Settings:
         )
         if "*" in origins:
             raise RuntimeError("Configure origenes CORS explicitos, sin comodines.")
-        return cls(raw_url, os.environ.get("WILLAKUY_RAG_FACTORY") or None, origins)
+        return cls(
+            raw_url,
+            os.environ.get("WILLAKUY_RAG_FACTORY") or None,
+            origins,
+            os.environ.get("WILLAKUY_LLM_ENABLED", "false") == "true",
+        )
 
 
 @dataclass(frozen=True)
