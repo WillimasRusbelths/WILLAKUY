@@ -79,6 +79,7 @@ y los reportes enlazados arriba.
 | Candidato en revisión | `f9ab3c8` del [PR #39](https://github.com/WillimasRusbelths/WILLAKUY/pull/39). Conserva el código de `8858a8c` y suma el contraste y checklist. La [CI de esta revisión](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/44132567366) también aprobó. |
 | Dictamen de arquitectura y backend | Por delegación de Juan Josué, J1 y J2 se consideran técnicamente aptos para integrar. La evidencia confirma el contrato, el uso del pool SQL, el tratamiento de errores y la convivencia con la ruta documental. Véase el [aporte de J1 y J2](https://github.com/WillimasRusbelths/WILLAKUY/pull/39#issuecomment-6954636381). |
 | Dictamen de evaluación | Por delegación comunicada por Juan Josué, el contraste de EL2 considera técnicamente aptos los escenarios de S4. Los once casos tienen trazabilidad a pruebas o recorridos. El 504 de SQL se verificó mediante HTTP con PostgreSQL real. |
+| Fecha de registro del dictamen de evaluación | 17 de noviembre de 2026 (hora de Lima). |
 | Recomendación de integración | Integrar el candidato cuando conste la decisión conjunta y se autorice la fusión. Mantener el asistente deshabilitado por defecto conforme al diseño de S4. |
 | Fecha, participantes y decisión conjunta | Pendientes de que el equipo registre su acuerdo u observaciones. La [conversación del PR #39](https://github.com/WillimasRusbelths/WILLAKUY/pull/39) queda como espacio para revisar el candidato de forma asincrónica y dejar constancia de la decisión. |
 
