@@ -48,3 +48,23 @@ recuperador con el ID, hash, página, URL, pasaje y exclusiones esperados.
 Para completar EL2, contrastar estos resultados con el reporte H2 de Henry y
 el recorrido I2 de Jhonathan, incluido el enlace abierto desde Flutter.
 Registrar el commit de aceptación y la decisión del equipo.
+
+### Reproducir el contraste
+
+Desde la raíz del repositorio, definir `WILLAKUY_TEST_ADMIN_URL` para PostgreSQL
+16 con pgvector en el entorno aislado de pruebas. Usar un manifiesto local
+verificado del modelo E5.
+
+```text
+uv run python -m tecnologia.rag.tests.evaluar_corpus_s5 --modelo ruta/al/willakuy-model.json --salida .artifacts/s5/contraste.json
+```
+
+El contraste crea, migra y elimina su propia base temporal. El JSON conserva
+los resultados de ingesta, la revisión de E5 y el top-5 de cada caso con ID,
+hash, página, URL, posición esperada y exclusiones. Usar un archivo de salida
+nuevo para conservar ejecuciones previas. El comando devuelve `0` si aprueba,
+`1` si hay casos fallidos y `2` si la ejecución se interrumpe.
+
+Al incorporar la evidencia del equipo, enlazar el JSON de H2 y el reporte de
+I2 en esta matriz. El JSON permite contrastar la recuperación y la procedencia
+que I2 debe verificar desde Flutter.

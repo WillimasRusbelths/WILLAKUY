@@ -42,5 +42,13 @@ se puede repetir el inventario completo con el mismo corpus y configuración.
 El proceso sale con `0` si termina, `2` ante entrada inválida o conflicto de
 metadatos, y `3` ante indisponibilidad del modelo o almacenamiento.
 
+Para repetir la aceptación por fases, preparar una base de prueba nueva y
+migrada. Cargar `inventario-auxiliar.json` en `s5-auxiliar` y
+`inventario-base.json` en `s5-principal`. Comprobar el horario original antes
+de cargar `inventario-revision.json` en `s5-principal`. El inventario completo
+deja activa la versión revisada al terminar. La
+[guía de evaluación](../01-analisis-de-sistema/05-corpus-documental.md#reproducir-el-contraste)
+automatiza la secuencia y conserva el registro de cada ingesta.
+
 [Inventario de ejemplo](../../tecnologia/rag/tests/fixtures/corpus-s5/inventario-completo.json) ·
 [Casos de recuperación](../01-analisis-de-sistema/05-corpus-documental.md)
