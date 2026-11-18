@@ -1,5 +1,7 @@
 # Sprint 5 — corpus documental y fuentes
 
+**Cerrado técnicamente el 18 de noviembre de 2026.** [Acta y evidencia](cierre-s5.md).
+
 El equipo abre S5 en paralelo con la revisión del Sprint 4. El objetivo
 propuesto es que la búsqueda documental de WILLAKUY recupere evidencia de
 varios PDF, distinga versiones activas y muestre la fuente correcta en Flutter.
@@ -33,5 +35,5 @@ que solo se recuperan versiones activas del corpus configurado y conservar
 evidencia de E5 y PostgreSQL reales. Revisar los resultados con el equipo.
 El alcance mantiene el Sprint 9 para pruebas finales y demostración.
 
-[Propuesta](../../openspec/changes/sprint-05-corpus-documental/proposal.md) ·
-[Diseño](../../openspec/changes/sprint-05-corpus-documental/design.md) · [Tareas y dependencias](../../openspec/changes/sprint-05-corpus-documental/tasks.md)
+[Propuesta](../../openspec/changes/archive/2026-11-18-sprint-05-corpus-documental/proposal.md) ·
+[Diseño](../../openspec/changes/archive/2026-11-18-sprint-05-corpus-documental/design.md) · [Tareas y dependencias](../../openspec/changes/archive/2026-11-18-sprint-05-corpus-documental/tasks.md)

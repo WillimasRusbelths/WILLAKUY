@@ -21,23 +21,19 @@
 ## 5. Elio
 
 - [x] 5.1 (EL1) Preparar los documentos sintéticos y los casos esperados. Responsable Elio. Rutas: tecnologia/rag/tests/fixtures y docs/01-analisis-de-sistema/05-corpus-documental.md. Dependencia: Independiente. Coordina inventario con Juanjo y IDs con Henry. Estimación: 2 h. Aceptación: Dos documentos, una revisión y casos con pasajes, páginas y distractores anotados. Evidencia: PDF sintéticos, metadatos y casos versionados.
-- [ ] 5.2 (EL2) Contrastar la evaluación y registrar procedencia del lote. Responsable Elio. Rutas: docs/01-analisis-de-sistema/05-corpus-documental.md y matriz de evaluación. Dependencia: EL1, H2 e I2. Autorización si se incorpora corpus institucional. Estimación: 1,5 h. Aceptación: Cada caso tiene resultado y evidencia. Las muestras sin autorización quedan registradas como pendientes. Evidencia: Matriz y revisión conjunta.
+- [x] 5.2 (EL2) Contrastar la evaluación y registrar procedencia del lote. Responsable Elio. Rutas: docs/01-analisis-de-sistema/05-corpus-documental.md y matriz de evaluación. Dependencia: EL1, H2 e I2. Autorización si se incorpora corpus institucional. Estimación: 1,5 h. Aceptación: Cada caso tiene resultado y evidencia. Las muestras sin autorización quedan registradas como pendientes. Evidencia: Matriz y revisión conjunta.
 
 ## Evidencia técnica del Sprint 5
 
-- H1 y H2. [Entrega de Henry](../../../docs/00-gestion/entrega-henry-s5.md).
+- H1 y H2. [Entrega de Henry](../../../../docs/00-gestion/entrega-henry-s5.md).
 - J1, J2 y EL1. [Inventario, ingesta y casos](https://github.com/WillimasRusbelths/WILLAKUY/pull/41).
 - W1 y W2. [Entrega Flutter y CI](https://github.com/WillimasRusbelths/WILLAKUY/pull/44).
-- I1 e I2. [Ejecución con el lote EL1](../../../docs/00-gestion/ejecucion-s5.md)
+- I1 e I2. [Ejecución con el lote EL1](../../../../docs/00-gestion/ejecucion-s5.md)
   y [evidencias de Actions](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/44405835073/artifacts/14475121197).
-- EL2. [Contraste técnico H2 e I2](../../../docs/01-analisis-de-sistema/05-corpus-documental.md#contraste-técnico-de-h2-e-i2)
-  registrado. La casilla se completa después de registrar la decisión del equipo.
+- EL2. [Contraste técnico H2 e I2](../../../../docs/01-analisis-de-sistema/05-corpus-documental.md#contraste-técnico-de-h2-e-i2)
+  y decisión de cierre técnico documentados en la matriz.
 
 ## Seguimiento del Sprint 4
 
-- [ ] Elio coordina la revisión de la matriz del Sprint 4. Cada integrante
-  contrasta su parte con la evidencia, y Elio registra la decisión conjunta en
-  EL2 del Sprint 4. Estimación de seguimiento para Elio: 0,5 h, dentro de la
-  capacidad de coordinación. Referencia: [PR #39](https://github.com/WillimasRusbelths/WILLAKUY/pull/39).
-  La revisión corre en paralelo con S5. El cierre del S4 se registra en su
-  planificación tras la revisión y la integración.
+La revisión de la matriz de plazas se registra en su propio sprint.
+[PR #39 del Sprint 4](https://github.com/WillimasRusbelths/WILLAKUY/pull/39).
