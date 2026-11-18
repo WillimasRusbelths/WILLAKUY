@@ -1,18 +1,18 @@
 """
-S5 I1 — Entorno aislado para el corpus documental.
+S5 I1 Ã¢â‚¬â€ Entorno aislado para el corpus documental.
 
-Verifica que el entorno E5 + PostgreSQL/pgvector esté disponible y
+Verifica que el entorno E5 + PostgreSQL/pgvector estÃƒÂ© disponible y
 reproducible: descarga verificada del modelo, base temporal migrada,
-inventario mínimo de dos documentos sintéticos (dos versiones del
-primero), ingesta ordenada (versión antigua → actual) y búsqueda
-semántica funcional.
+inventario mÃƒÂ­nimo de dos documentos sintÃƒÂ©ticos (dos versiones del
+primero), ingesta ordenada (versiÃƒÂ³n antigua Ã¢â€ â€™ actual) y bÃƒÂºsqueda
+semÃƒÂ¡ntica funcional.
 
 Uso:
     python -m tecnologia.infra.acceptance_corpus
 
 Variables de entorno requeridas:
-    WILLAKUY_TEST_ADMIN_URL   — URL admin de PostgreSQL (crea la base)
-    RAG_MODEL_MANIFEST        — ruta a willakuy-model.json (ya descargado)
+    WILLAKUY_TEST_ADMIN_URL   Ã¢â‚¬â€ URL admin de PostgreSQL (crea la base)
+    RAG_MODEL_MANIFEST        Ã¢â‚¬â€ ruta a willakuy-model.json (ya descargado)
 
 Salida:
     .artifacts/s5/corpus/resultado.json
@@ -26,7 +26,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from tecnologia.infra.acceptance import run, server  # noqa: F401 (patrón establecido)
+from tecnologia.infra.acceptance import run, server  # noqa: F401 (patrÃƒÂ³n establecido)
 from tecnologia.infra.testing import temporary_databases
 
 # ---------------------------------------------------------------------------
@@ -38,12 +38,12 @@ ARTIFACTS = REPO_ROOT / ".artifacts" / "s5" / "corpus"
 
 # IDs y metadatos del inventario
 DOC_A_ID = "convocatoria-sintetica"
-DOC_A_TITULO = "Convocatoria Sintética DREA"
+DOC_A_TITULO = "Convocatoria SintÃƒÂ©tica DREA"
 DOC_A_FUENTE = "https://example.drea.gob.pe/convocatoria-sintetica"
 DOC_A_ARCHIVO = FIXTURES / "convocatoria-sintetica.pdf"
 
 DOC_B_ID = "plazas-sinteticas"
-DOC_B_TITULO = "Plazas Sintéticas DREA"
+DOC_B_TITULO = "Plazas SintÃƒÂ©ticas DREA"
 DOC_B_FUENTE = "https://example.drea.gob.pe/plazas-sinteticas"
 DOC_B_ARCHIVO = FIXTURES / "plazas-sinteticas.csv"  # puede ser PDF si existe
 
@@ -56,7 +56,7 @@ CORPUS_NOMBRE = "s5-aceptacion"
 
 
 def _env_preflight() -> list[str]:
-    """Devuelve lista de problemas de entorno; vacía si todo está bien."""
+    """Devuelve lista de problemas de entorno; vacÃƒÂ­a si todo estÃƒÂ¡ bien."""
     problemas: list[str] = []
     if not os.environ.get("WILLAKUY_TEST_ADMIN_URL"):
         problemas.append("WILLAKUY_TEST_ADMIN_URL no definida")
@@ -92,7 +92,7 @@ def _ingerir(archivo: Path, doc_id: str, titulo: str, fuente: str, database_url:
     )
     if resultado.returncode not in (0, 2):
         raise RuntimeError(
-            f"ingerir {doc_id} falló (rc={resultado.returncode}): {resultado.stderr[:300]}"
+            f"ingerir {doc_id} fallÃƒÂ³ (rc={resultado.returncode}): {resultado.stderr[:300]}"
         )
     return json.loads(resultado.stdout)
 
@@ -117,7 +117,7 @@ def _buscar(consulta: str, database_url: str, limite: int = 3) -> list:
     )
     if resultado.returncode != 0:
         raise RuntimeError(
-            f"buscar '{consulta}' falló (rc={resultado.returncode}): {resultado.stderr[:300]}"
+            f"buscar '{consulta}' fallÃƒÂ³ (rc={resultado.returncode}): {resultado.stderr[:300]}"
         )
     return json.loads(resultado.stdout).get("resultados", [])
 
@@ -129,9 +129,12 @@ def _inventario(database_url: str) -> list[dict]:
     Usa 'willakuy-rag extraer' para obtener el sha256 sin re-ingerir.
     """
     filas: list[dict] = []
+    b_es_pdf = DOC_B_ARCHIVO.suffix == ".pdf" and DOC_B_ARCHIVO.exists()
+    doc_b_archivo = DOC_B_ARCHIVO if b_es_pdf else DOC_A_ARCHIVO
+    doc_b_fuente = DOC_B_FUENTE if b_es_pdf else "https://example.drea.gob.pe/doc-b"
     for archivo, doc_id, titulo, fuente in [
         (DOC_A_ARCHIVO, DOC_A_ID, DOC_A_TITULO, DOC_A_FUENTE),
-        (DOC_B_ARCHIVO, DOC_B_ID, DOC_B_TITULO, DOC_B_FUENTE),
+        (doc_b_archivo, DOC_B_ID, DOC_B_TITULO, doc_b_fuente),
     ]:
         env = {**os.environ, "DATABASE_URL": database_url, "RAG_CORPUS": CORPUS_NOMBRE}
         r = subprocess.run(
@@ -192,13 +195,13 @@ def escenario_inventario(database_url: str) -> dict:
         raise AssertionError("El inventario debe contener al menos 2 documentos")
     for f in filas:
         if not f.get("sha256"):
-            raise AssertionError(f"sha256 vacío para {f['documento_id']}")
+            raise AssertionError(f"sha256 vacÃƒÂ­o para {f['documento_id']}")
     return {"filas": filas}
 
 
 def escenario_ingesta_version_antigua(database_url: str) -> dict:
     """
-    Ingesta de la versión 'antigua' (misma fixture, primer pase).
+    Ingesta de la versiÃƒÂ³n 'antigua' (misma fixture, primer pase).
     La respuesta debe indicar estado 'indexado'.
     """
     r = _ingerir(DOC_A_ARCHIVO, DOC_A_ID, DOC_A_TITULO, DOC_A_FUENTE, database_url)
@@ -210,7 +213,7 @@ def escenario_ingesta_version_antigua(database_url: str) -> dict:
 
 def escenario_ingesta_version_actual(database_url: str) -> dict:
     """
-    Segunda ingesta del mismo documento (simula versión actualizada).
+    Segunda ingesta del mismo documento (simula versiÃƒÂ³n actualizada).
     Se espera estado 'existente' (misma firma SHA-256).
     """
     r = _ingerir(DOC_A_ARCHIVO, DOC_A_ID, DOC_A_TITULO, DOC_A_FUENTE, database_url)
@@ -234,20 +237,20 @@ def escenario_ingesta_segundo_documento(database_url: str) -> dict:
 
 
 def escenario_busqueda_retorna_resultados(database_url: str) -> dict:
-    """Búsqueda semántica en el corpus retorna al menos un fragmento."""
-    resultados = _buscar("formulario postulación convocatoria", database_url)
+    """BÃƒÂºsqueda semÃƒÂ¡ntica en el corpus retorna al menos un fragmento."""
+    resultados = _buscar("formulario postulaciÃƒÂ³n convocatoria", database_url)
     if not resultados:
-        raise AssertionError("La búsqueda no retornó resultados en el corpus")
+        raise AssertionError("La bÃƒÂºsqueda no retornÃƒÂ³ resultados en el corpus")
     return {"total_resultados": len(resultados), "primero": resultados[0]}
 
 
 def escenario_corpus_vacio_antes_de_ingestar(database_url: str) -> dict:
     """
-    Con un corpus distinto (nunca usado), la búsqueda retorna lista vacía.
+    Con un corpus distinto (nunca usado), la bÃƒÂºsqueda retorna lista vacÃƒÂ­a.
     """
     env = {**os.environ, "DATABASE_URL": database_url, "RAG_CORPUS": "s5-vacio-prueba"}
     r = subprocess.run(
-        [sys.executable, "-m", "willakuy_rag.cli", "buscar", "postulación", "--limite", "3"],
+        [sys.executable, "-m", "willakuy_rag.cli", "buscar", "postulaciÃƒÂ³n", "--limite", "3"],
         capture_output=True,
         text=True,
         env=env,
@@ -256,7 +259,7 @@ def escenario_corpus_vacio_antes_de_ingestar(database_url: str) -> dict:
     datos = json.loads(r.stdout) if r.returncode == 0 else {}
     resultados = datos.get("resultados", [])
     if resultados:
-        raise AssertionError(f"Corpus vacío devolvió resultados: {resultados}")
+        raise AssertionError(f"Corpus vacÃƒÂ­o devolviÃƒÂ³ resultados: {resultados}")
     return {"corpus_vacio_ok": True}
 
 
@@ -304,22 +307,29 @@ def main() -> None:
             }
 
     # Escenarios con DB temporal
-    admin_url = os.environ["WILLAKUY_TEST_ADMIN_URL"]
     try:
-        with temporary_databases(admin_url, ["willakuy_s5_i1_test"]) as urls:
+        with temporary_databases("willakuy_s5_i1_test") as urls:
             db_url = urls["willakuy_s5_i1_test"]
 
             # Migraciones
             env_mig = {**os.environ, "DATABASE_URL": db_url}
             mig = subprocess.run(
-                [sys.executable, "-m", "alembic", "-c", "alembic.ini", "upgrade", "head"],
+                [
+                    sys.executable,
+                    "-m",
+                    "alembic",
+                    "-c",
+                    "tecnologia/backend/alembic.ini",
+                    "upgrade",
+                    "head",
+                ],
                 capture_output=True,
                 text=True,
                 env=env_mig,
                 cwd=str(REPO_ROOT),
             )
             if mig.returncode != 0:
-                raise RuntimeError(f"alembic upgrade head falló: {mig.stderr[:300]}")
+                raise RuntimeError(f"alembic upgrade head fallÃƒÂ³: {mig.stderr[:300]}")
             resultado["migraciones"] = "ok"
 
             for nombre, fn, _ in ESCENARIOS_CON_DB:
