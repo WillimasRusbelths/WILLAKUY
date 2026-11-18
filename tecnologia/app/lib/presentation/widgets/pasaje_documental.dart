@@ -29,9 +29,13 @@ class PasajeDocumental extends StatelessWidget {
       if (identidad case final datos?) ...[
         const SizedBox(height: 8),
         Text('Documento ID ${datos.id}'),
-        SelectableText(
-          'Versión ${datos.version}',
-          style: Theme.of(context).textTheme.bodySmall,
+        Semantics(
+          label: 'Versión ${datos.version}',
+          excludeSemantics: true,
+          child: SelectableText(
+            'Versión ${datos.version}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ),
       ],
       const SizedBox(height: 12),
