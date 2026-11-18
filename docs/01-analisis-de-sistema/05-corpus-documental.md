@@ -23,7 +23,7 @@ es el segundo documento del corpus principal. El PDF auxiliar usa el mismo
 título que la hemeroteca y un horario distinto para comprobar el aislamiento.
 Los inventarios fijan el hash y la URL exactos de cada archivo.
 
-## EL2 · Matriz preparada para la aceptación
+## EL2 · Matriz de aceptación
 
 Para cada [caso versionado](../../tecnologia/rag/tests/fixtures/corpus-s5/casos.json),
 buscar con límite 5. El resultado esperado debe aparecer con el ID, hash y URL
@@ -51,8 +51,26 @@ recuperador con el ID, hash, página, URL, pasaje y exclusiones esperados.
 | --- | --- |
 | Contraste preliminar de Elio | Registrado el 17 de noviembre de 2026 (hora de Lima). Los cinco casos aprobaron en el candidato `f25e143`. [PR #41](https://github.com/WillimasRusbelths/WILLAKUY/pull/41) |
 | Reporte H2 de Henry | Contrastado el 18 de noviembre de 2026 (hora de Lima). Los cinco casos coinciden con el contraste de Elio en ID, hash, página, URL, posición y exclusiones, con la misma revisión de E5. Los dos reportes tienen el mismo SHA-256. [PR #43](https://github.com/WillimasRusbelths/WILLAKUY/pull/43) · [Reporte H2 del commit `fe26bbd`](https://github.com/WillimasRusbelths/WILLAKUY/blob/fe26bbdd745a67b03262e163918ff8570778c93f/docs/00-gestion/evidencia-s5-henry/contraste-h2.json) |
-| Recorrido I2 de Jhonathan | Pendiente. I1 verificó el entorno aislado con un PDF de respaldo reutilizado. Para contrastar I2 se necesita el lote EL1 y el reporte de Flutter que muestre la fuente abierta para cada documento y el reemplazo de la versión de la hemeroteca. Registrar el commit probado, el reporte y las capturas. [PR #42 de I1](https://github.com/WillimasRusbelths/WILLAKUY/pull/42) |
-| Decisión conjunta | Pendiente. Registrar la fecha, participantes, candidato revisado y decisión cuando se hayan contrastado H2 e I2. |
+| Recorrido I2 | Aprobado el 18 de noviembre de 2026 (hora de Lima). Candidato del PR #45 `351a2b6`, checkout de Actions `b982d52`. Flutter abrió las cinco URL esperadas y mostró el estado vacío antes de ingestar el corpus principal. [Reporte y capturas](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/44405835073/artifacts/14475121197) |
+| Decisión conjunta | Pendiente de registrar. Elio coordina la revisión del equipo y registra fecha, participantes, candidato y decisión. |
+
+### Contraste técnico de H2 e I2
+
+Codex comparó el reporte H2 con `s5/corpus-flutter/resultado.json` de I2.
+Los cinco casos coinciden en fase, corpus, orden de los fragmentos, ID,
+hash, página, URL y exclusiones. Ambos reportes usaron la misma revisión de E5.
+La tabla resume el fragmento esperado de cada caso y el PDF abierto en Flutter.
+
+| Caso | Documento | SHA-256 inicial | Página | Posición | PDF abierto |
+| --- | --- | --- | ---: | ---: | --- |
+| S5-01 | `s5-hemeroteca` | `3c21565a` | 2 | 1 de 4 | `hemeroteca-v1.pdf` |
+| S5-02 | `s5-huerto` | `ca5373bd` | 1 | 1 de 4 | `huerto.pdf` |
+| S5-03 | `s5-hemeroteca` | `1bfcc88f` | 2 | 1 de 4 | `hemeroteca-v2.pdf` |
+| S5-04 | `s5-huerto` | `ca5373bd` | 2 | 1 de 4 | `huerto.pdf` |
+| S5-05 | `s5-hemeroteca-auxiliar` | `0a0638eb` | 1 | 1 de 1 | `hemeroteca-auxiliar.pdf` |
+
+El acta conserva la procedencia sintética del lote. La decisión del equipo se
+registra en la fila correspondiente después de revisar esta evidencia.
 
 ### Reproducir el contraste
 
@@ -70,5 +88,3 @@ hash, página, URL, posición esperada y exclusiones. Usar un archivo de salida
 nuevo para conservar ejecuciones previas. El comando devuelve `0` si aprueba,
 `1` si hay casos fallidos y `2` si la ejecución se interrumpe.
 
-Al incorporar el reporte de I2 en la matriz, contrastar la recuperación y la
-procedencia que se observan desde Flutter con el JSON de H2.
