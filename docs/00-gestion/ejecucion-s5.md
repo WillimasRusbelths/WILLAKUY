@@ -1,4 +1,4 @@
-﻿# Ejecución — Sprint 5
+# Ejecución — Sprint 5
 
 ## I1 — Entorno aislado corpus documental
 
@@ -64,8 +64,70 @@ python -m tecnologia.infra.acceptance_corpus
 
 ### Resultado real
 
-> _Completar después de ejecutar el runner._
+> Ejecutado el 2026-11-18 con `python -m tecnologia.infra.acceptance_corpus`. Nota: en el inventario, `plazas-sinteticas` reutiliza el PDF de `convocatoria-sintetica` (el CSV no es extraíble con `willakuy-rag extraer`), por eso ambas filas comparten sha256.
 
 ```json
-// pegar aquí el contenido de .artifacts/s5/corpus/resultado.json
+{
+  "escenarios": {
+    "manifiesto_valido": {
+      "ok": true,
+      "manifiesto": "C:\\Users\\Jhonatan\\.cache\\willakuy\\e5\\willakuy-model.json",
+      "model_id": "intfloat/multilingual-e5-small",
+      "dimension": 384
+    },
+    "inventario": {
+      "ok": true,
+      "filas": [
+        {
+          "documento_id": "convocatoria-sintetica",
+          "titulo": "Convocatoria SintÃƒÂ©tica DREA",
+          "fuente_url": "https://example.drea.gob.pe/convocatoria-sintetica",
+          "archivo_local": "tecnologia\\rag\\tests\\fixtures\\convocatoria-sintetica.pdf",
+          "sha256": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+          "paginas": 3
+        },
+        {
+          "documento_id": "plazas-sinteticas",
+          "titulo": "Plazas SintÃƒÂ©ticas DREA",
+          "fuente_url": "https://example.drea.gob.pe/doc-b",
+          "archivo_local": "tecnologia\\rag\\tests\\fixtures\\convocatoria-sintetica.pdf",
+          "sha256": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+          "paginas": 3
+        }
+      ]
+    },
+    "ingesta_version_antigua": {
+      "ok": true,
+      "estado_primera_ingesta": "indexado",
+      "paginas": 3
+    },
+    "ingesta_version_actual": {
+      "ok": true,
+      "estado_segunda_ingesta": "existente"
+    },
+    "ingesta_segundo_documento": {
+      "ok": true,
+      "estado_doc_b": "indexado"
+    },
+    "busqueda_retorna_resultados": {
+      "ok": true,
+      "total_resultados": 3,
+      "primero": {
+        "documento_id": "convocatoria-sintetica",
+        "titulo": "Convocatoria SintÃƒÂ©tica DREA",
+        "version": "504df5297a6883dea9942abe7e6602a4c4c0deb1b8a368d82813ca1adec53110",
+        "pagina": 2,
+        "texto": "DOCUMENTO SINTETICO: Requisitos de demostracion.\nPara postular se requiere el formulario DEMO-A y una copia del diploma.\nLos documentos se presentan en la mesa de partes de prueba.",
+        "fuente_url": "https://example.drea.gob.pe/convocatoria-sintetica",
+        "puntuacion": 0.8610132419459094
+      }
+    },
+    "corpus_vacio_antes_de_ingestar": {
+      "ok": true,
+      "corpus_vacio_ok": true
+    }
+  },
+  "cierra_s5_i1": true,
+  "migraciones": "ok"
+}
 ```
