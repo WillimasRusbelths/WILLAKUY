@@ -64,7 +64,7 @@ def verificar_fuente(page, caso, documentos, salida):
     esperar_texto(page, f"Versión {fragmento['version']}")
     esperar_texto(page, f"Página {fragmento['pagina']}")
     fuente = fragmento["fuente_url"]
-    expect(page.get_by_label(fuente, exact=True).first).to_be_visible()
+    esperar_texto(page, fuente)
 
     # Capturar la navegación del popup sin depender de una fuente externa de prueba.
     page.context.route(
