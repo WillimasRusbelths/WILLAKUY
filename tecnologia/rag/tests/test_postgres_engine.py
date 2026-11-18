@@ -3,6 +3,7 @@
 import asyncio
 from contextlib import contextmanager
 from dataclasses import replace
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from uuid import uuid4
@@ -11,6 +12,7 @@ import numpy as np
 import psycopg
 import pytest
 from psycopg import sql
+from pypdf import PdfReader, PdfWriter
 from willakuy_rag.chunking import Chunk
 from willakuy_rag.config import Settings
 from willakuy_rag.ingestion import extract_pdf
@@ -117,6 +119,46 @@ def test_version_switch_is_atomic_and_historical_version_stays_inactive(
     assert rag.store.insert(updated, chunks[:1], rag.encoder.passages(["nuevo"]), chunking)
     assert rag.ingest(pdf_path, **pdf_metadata)["estado"] == "existente"
     assert {r["version"] for r in asyncio.run(rag.buscar("consulta"))} == {updated.version}
+
+
+def test_multiple_pdfs_keep_provenance_when_one_version_is_replaced(
+    postgres_url, pdf_path, tmp_path
+):
+    rag = provider(postgres_url, corpus="s5-h1")
+    pages = PdfReader(pdf_path).pages
+    original = tmp_path / "convocatoria-v1.pdf"
+    revision = tmp_path / "convocatoria-v2.pdf"
+    other = tmp_path / "anexo.pdf"
+    for path, indices in ((original, (0,)), (revision, (0, 1)), (other, (2,))):
+        writer = PdfWriter()
+        for index in indices:
+            writer.add_page(pages[index])
+        writer.write(path)
+
+    def ingest(path, document_id):
+        url = f"https://example.org/s5/{path.name}"
+        version = sha256(path.read_bytes()).hexdigest()
+        result = rag.ingest(
+            path, document_id=document_id, title="Documento sintético", source_url=url
+        )
+        assert result["estado"] == "indexado"
+        assert result["version"] == version
+        return document_id, version, url
+
+    def citations():
+        results = asyncio.run(rag.buscar("documento sintético", limite=5))
+        return [
+            (row["documento_id"], row["version"], row["fuente_url"], row["pagina"])
+            for row in results
+        ]
+
+    old_source = ingest(original, "s5-h1-convocatoria")
+    other_source = ingest(other, "s5-h1-anexo")
+    assert sorted(citations()) == sorted([(*old_source, 1), (*other_source, 1)])
+
+    new_source = ingest(revision, "s5-h1-convocatoria")
+    assert new_source[1] != old_source[1]
+    assert sorted(citations()) == sorted([(*new_source, 1), (*new_source, 2), (*other_source, 1)])
 
 
 def test_missing_schema_translates_to_unavailable(postgres_url):

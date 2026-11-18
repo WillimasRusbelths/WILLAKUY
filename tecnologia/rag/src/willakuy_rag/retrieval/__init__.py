@@ -4,7 +4,7 @@ from pathlib import Path
 from willakuy_rag.chunking import split_pages
 from willakuy_rag.config import Settings
 from willakuy_rag.embeddings import E5Encoder, ModelManifest
-from willakuy_rag.ingestion import extract_pdf
+from willakuy_rag.ingestion import Document, extract_pdf
 from willakuy_rag.utils import RagUnavailableError
 from willakuy_rag.vectordb import PgVectorStore
 
@@ -25,6 +25,10 @@ class Retriever:
 
     def ingest(self, path: Path, *, document_id: str, title: str, source_url: str) -> dict:
         document = extract_pdf(path, document_id=document_id, title=title, source_url=source_url)
+        return self.ingest_document(document)
+
+    def ingest_document(self, document: Document) -> dict:
+        """Indexa el contenido ya extraído y verificado por el llamador."""
         chunking = {
             "version": 1,
             "tokens": self.settings.chunk_tokens,

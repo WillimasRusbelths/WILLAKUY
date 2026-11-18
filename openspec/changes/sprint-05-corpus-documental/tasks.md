@@ -5,8 +5,8 @@
 
 ## 2. Juanjo
 
-- [ ] 2.1 (J1) Versionar el formato de inventario y su validación. Responsable Juanjo. Rutas: docs/api y tecnologia/rag/src/willakuy_rag/ingestion. Dependencia: Independiente. Coordina campos con Elio y Henry. Estimación: 2 h. Aceptación: Se rechazan campos inválidos, hashes discordantes, duplicados y muestras institucionales sin referencia de autorización. Evidencia: Pruebas con inventario válido e inválido.
-- [ ] 2.2 (J2) Conectar la validación al procedimiento de ingesta manual. Responsable Juanjo. Rutas: tecnologia/rag/src/willakuy_rag/cli.py y pruebas de CLI. Dependencia: J1 y CLI existente. Estimación: 2 h. Aceptación: Un lote sintético se procesa por documento con salida verificable y se puede repetir sin duplicar versiones. Evidencia: Pruebas de CLI y ejemplo operativo.
+- [x] 2.1 (J1) Versionar el formato de inventario y su validación. Responsable Juanjo. Rutas: docs/api y tecnologia/rag/src/willakuy_rag/ingestion. Dependencia: Independiente. Coordina campos con Elio y Henry. Estimación: 2 h. Aceptación: Se rechazan campos inválidos, hashes discordantes, duplicados y muestras institucionales sin referencia de autorización. Evidencia: Pruebas con inventario válido e inválido.
+- [x] 2.2 (J2) Conectar la validación al procedimiento de ingesta manual. Responsable Juanjo. Rutas: tecnologia/rag/src/willakuy_rag/cli.py y pruebas de CLI. Dependencia: J1 y CLI existente. Estimación: 2 h. Aceptación: Un lote sintético se procesa por documento con salida verificable y se puede repetir sin duplicar versiones. Evidencia: Pruebas de CLI y ejemplo operativo.
 
 ## 3. Williams
 
@@ -20,7 +20,7 @@
 
 ## 5. Elio
 
-- [ ] 5.1 (EL1) Preparar los documentos sintéticos y los casos esperados. Responsable Elio. Rutas: tecnologia/rag/tests/fixtures y docs/01-analisis-de-sistema/05-corpus-documental.md. Dependencia: Independiente. Coordina inventario con Juanjo y IDs con Henry. Estimación: 2 h. Aceptación: Dos documentos, una revisión y casos con pasajes, páginas y distractores anotados. Evidencia: PDF sintéticos, metadatos y casos versionados.
+- [x] 5.1 (EL1) Preparar los documentos sintéticos y los casos esperados. Responsable Elio. Rutas: tecnologia/rag/tests/fixtures y docs/01-analisis-de-sistema/05-corpus-documental.md. Dependencia: Independiente. Coordina inventario con Juanjo y IDs con Henry. Estimación: 2 h. Aceptación: Dos documentos, una revisión y casos con pasajes, páginas y distractores anotados. Evidencia: PDF sintéticos, metadatos y casos versionados.
 - [ ] 5.2 (EL2) Contrastar la evaluación y registrar procedencia del lote. Responsable Elio. Rutas: docs/01-analisis-de-sistema/05-corpus-documental.md y matriz de evaluación. Dependencia: EL1, H2 e I2. Autorización si se incorpora corpus institucional. Estimación: 1,5 h. Aceptación: Cada caso tiene resultado y evidencia. Las muestras sin autorización quedan registradas como pendientes. Evidencia: Matriz y revisión conjunta.
 
 ## Seguimiento del Sprint 4

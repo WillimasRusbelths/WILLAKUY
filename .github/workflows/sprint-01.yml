@@ -108,6 +108,20 @@ jobs:
               print(f"::error title=Falló la aceptación real::{details}", flush=True)
               raise
           PY
+      - name: Aceptar el corpus documental de Sprint 5 desde Flutter
+        run: |
+          uv run --no-sync python - <<'PY'
+          import traceback
+
+          from tecnologia.infra.acceptance_corpus_flutter import main
+
+          try:
+              main()
+          except Exception:
+              details = traceback.format_exc().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::error title=Falló la aceptación S5::{details}", flush=True)
+              raise
+          PY
       - name: Construir contenedor de API
         run: docker build -f tecnologia/infra/Dockerfile.api -t willakuy-api:s1 .
       - name: Validar Compose

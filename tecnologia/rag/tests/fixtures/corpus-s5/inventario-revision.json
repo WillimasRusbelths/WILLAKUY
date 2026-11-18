@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "documentos": [
+    {
+      "archivo": "hemeroteca-v2.pdf",
+      "documento_id": "s5-hemeroteca",
+      "titulo": "Programa de hemeroteca",
+      "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+      "sha256": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+      "tipo": "sintetico"
+    }
+  ]
+}
