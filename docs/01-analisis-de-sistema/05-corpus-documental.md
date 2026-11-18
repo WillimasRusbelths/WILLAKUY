@@ -50,8 +50,8 @@ recuperador con el ID, hash, página, URL, pasaje y exclusiones esperados.
 | Evidencia | Registro |
 | --- | --- |
 | Contraste preliminar de Elio | Registrado el 17 de noviembre de 2026 (hora de Lima). Los cinco casos aprobaron en el candidato `f25e143`. [PR #41](https://github.com/WillimasRusbelths/WILLAKUY/pull/41) |
-| Reporte H2 de Henry | Pendiente. Registrar el commit, la revisión E5 y el top-5 por caso. Comparar el ID, hash, página, URL y las exclusiones con la matriz. |
-| Recorrido I2 de Jhonathan | Pendiente. Registrar el commit probado, el reporte y las capturas. Contrastar las fuentes abiertas desde Flutter para la hemeroteca y el huerto, y comprobar el reemplazo de la versión de la hemeroteca. |
+| Reporte H2 de Henry | Contrastado el 18 de noviembre de 2026 (hora de Lima). Los cinco casos coinciden con el contraste de Elio en ID, hash, página, URL, posición y exclusiones, con la misma revisión de E5. Los dos reportes tienen el mismo SHA-256. [PR #43](https://github.com/WillimasRusbelths/WILLAKUY/pull/43) · [Reporte H2 del commit `fe26bbd`](https://github.com/WillimasRusbelths/WILLAKUY/blob/fe26bbdd745a67b03262e163918ff8570778c93f/docs/00-gestion/evidencia-s5-henry/contraste-h2.json) |
+| Recorrido I2 de Jhonathan | Pendiente. I1 verificó el entorno aislado con un PDF de respaldo reutilizado. Para contrastar I2 se necesita el lote EL1 y el reporte de Flutter que muestre la fuente abierta para cada documento y el reemplazo de la versión de la hemeroteca. Registrar el commit probado, el reporte y las capturas. [PR #42 de I1](https://github.com/WillimasRusbelths/WILLAKUY/pull/42) |
 | Decisión conjunta | Pendiente. Registrar la fecha, participantes, candidato revisado y decisión cuando se hayan contrastado H2 e I2. |
 
 ### Reproducir el contraste
@@ -70,6 +70,5 @@ hash, página, URL, posición esperada y exclusiones. Usar un archivo de salida
 nuevo para conservar ejecuciones previas. El comando devuelve `0` si aprueba,
 `1` si hay casos fallidos y `2` si la ejecución se interrumpe.
 
-Al incorporar la evidencia del equipo, enlazar el JSON de H2 y el reporte de
-I2 en esta matriz. El JSON permite contrastar la recuperación y la procedencia
-que I2 debe verificar desde Flutter.
+Al incorporar el reporte de I2 en la matriz, contrastar la recuperación y la
+procedencia que se observan desde Flutter con el JSON de H2.
