@@ -48,18 +48,21 @@ def buscar(page, consulta):
     return response.json()["resultados"]
 
 
+def esperar_texto(page, texto):
+    coincidencia = page.get_by_text(texto, exact=False).or_(page.get_by_label(texto, exact=False))
+    expect(coincidencia.first).to_be_visible()
+
+
 def verificar_fuente(page, caso, documentos, salida):
     fragmentos = buscar(page, caso["consulta"])
     resultado = contrastar(caso, documentos, fragmentos)
     assert resultado["aprobado"], f"Falló el contraste de {caso['id']}."
     indice = resultado["posicion_esperada"] - 1
     fragmento = fragmentos[indice]
-    expect(page.get_by_label(caso["esperado"]["pasaje"], exact=False).first).to_be_visible()
-    expect(
-        page.get_by_label(f"Documento ID {fragmento['documento_id']}", exact=False).first
-    ).to_be_visible()
-    expect(page.get_by_label(f"Versión {fragmento['version']}", exact=False).first).to_be_visible()
-    expect(page.get_by_label(f"Página {fragmento['pagina']}", exact=False).first).to_be_visible()
+    esperar_texto(page, caso["esperado"]["pasaje"])
+    esperar_texto(page, f"Documento ID {fragmento['documento_id']}")
+    esperar_texto(page, f"Versión {fragmento['version']}")
+    esperar_texto(page, f"Página {fragmento['pagina']}")
     fuente = fragmento["fuente_url"]
     expect(page.get_by_label(fuente, exact=True).first).to_be_visible()
 
@@ -72,7 +75,7 @@ def verificar_fuente(page, caso, documentos, salida):
             "request",
             predicate=lambda request: request.is_navigation_request() and request.url == fuente,
         ) as solicitud:
-            with page.expect_popup() as popup:
+            with page.context.expect_page() as popup:
                 page.get_by_role("button", name="Abrir fuente", exact=True).nth(indice).click()
         popup.value.close()
     finally:
@@ -101,9 +104,7 @@ def verificar_corpus(page, corpus, entorno, casos, inventarios, documentos, sali
         esperar_documental(proceso, API, 120)
         if corpus == PRINCIPAL:
             assert buscar(page, casos[0]["consulta"]) == []
-            expect(
-                page.get_by_label("No hay evidencia disponible para esta consulta.", exact=False)
-            ).to_be_visible()
+            esperar_texto(page, "No hay evidencia disponible para esta consulta.")
             reporte["corpus_vacio"] = True
 
         for fase in ("base", "revision"):
@@ -176,8 +177,8 @@ def main():
                 sync_playwright() as playwright,
             ):
                 browser = playwright.chromium.launch()
+                page = browser.new_page(viewport={"width": 1440, "height": 1200})
                 try:
-                    page = browser.new_page(viewport={"width": 1440, "height": 1200})
                     for corpus in (PRINCIPAL, AUXILIAR):
                         verificar_corpus(
                             page,
@@ -189,6 +190,9 @@ def main():
                             salida,
                             reporte,
                         )
+                except Exception:
+                    (salida / "navegador.html").write_text(page.content(), encoding="utf-8")
+                    raise
                 finally:
                     browser.close()
         assert len(reporte["casos"]) == len(datos["casos"]) > 0
