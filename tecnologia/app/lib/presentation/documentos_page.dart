@@ -234,6 +234,10 @@ class _DocumentosPageState extends State<DocumentosPage> {
                 pagina: fragmento.pagina,
                 texto: fragmento.texto,
                 fuente: fragmento.fuente,
+                identidad: (
+                  id: fragmento.documentoId,
+                  version: fragmento.version,
+                ),
               ),
             ),
           ),

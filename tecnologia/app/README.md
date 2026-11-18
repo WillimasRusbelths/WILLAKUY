@@ -74,9 +74,10 @@ muestran como errores recuperables, separados de la falta de evidencia.
 
 ## Citas, fuentes y plazas
 
-Cada fragmento muestra título, página física desde uno, texto seleccionable y URL
-de fuente. El repositorio conserva documento, versión SHA-256 y puntuación; esta
-no se presenta como probabilidad de veracidad. Los fragmentos son texto, incluso
+Cada fragmento de la búsqueda muestra título, página física desde uno, ID,
+versión SHA-256 completa, texto seleccionable y URL de fuente. El ID permite
+distinguir documentos del mismo título y la versión se puede seleccionar para
+contrastar el archivo. La puntuación se conserva en el repositorio del cliente. Los fragmentos son texto, incluso
 si contienen etiquetas o instrucciones; no se ejecutan ni se muestran como una
 respuesta generada. Solo se aceptan fuentes HTTP(S) sin credenciales. Abrir fuente
 intenta abrir el enlace y, si falla, permite copiar la URL visible.
@@ -84,6 +85,12 @@ intenta abrir el enlace y, si falla, permite copiar la URL visible.
 Plazas conserva listado, filtro UGEL, paginación y detalle del mismo ID con estado
 y fuente. Sus registros y vigencia proceden de la API/SQL. La guarda documental
 se limita a la pantalla de documentos.
+
+## Verificación de W1 y W2 del Sprint 5
+
+`documentos_corpus_test.dart` comprueba dos documentos del mismo título con IDs,
+versiones, páginas y enlaces distintos, y una búsqueda posterior sin resultados.
+La aceptación con los PDF del lote, PostgreSQL y E5 se registra en I2.
 
 ## Verificación de W1–W3 del Sprint 3
 
