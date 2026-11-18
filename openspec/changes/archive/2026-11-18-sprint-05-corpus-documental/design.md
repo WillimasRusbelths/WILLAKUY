@@ -1,6 +1,6 @@
 ## Context
 
-La [interfaz RAG](../../../docs/api/rag-interface.md) ya devuelve ID de documento,
+La [interfaz RAG](../../../../docs/api/rag-interface.md) ya devuelve ID de documento,
 título, hash de versión, página y enlace. La ingesta conserva versiones y
 la búsqueda usa documentos activos del corpus configurado. S5 hace verificable
 ese comportamiento con más de un PDF y presenta la identidad al usuario.

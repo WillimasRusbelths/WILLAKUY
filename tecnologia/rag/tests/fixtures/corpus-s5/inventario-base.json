@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "documentos": [
+    {
+      "archivo": "hemeroteca-v1.pdf",
+      "documento_id": "s5-hemeroteca",
+      "titulo": "Programa de hemeroteca",
+      "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v1.pdf",
+      "sha256": "3c21565a22b1e75419f27fc82ffeaa979e953304709b5be4c45c02d320da1789",
+      "tipo": "sintetico"
+    },
+    {
+      "archivo": "huerto.pdf",
+      "documento_id": "s5-huerto",
+      "titulo": "Taller de huerto escolar",
+      "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+      "sha256": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+      "tipo": "sintetico"
+    }
+  ]
+}

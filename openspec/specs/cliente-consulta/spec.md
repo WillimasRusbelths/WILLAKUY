@@ -90,3 +90,15 @@ sin introducir resultados sintéticos ni afirmar generación de respuestas.
 #### Scenario: Respuesta posterior vacía o citable
 - **WHEN** el reintento obtiene éxito vacío o fragmentos reales
 - **THEN** muestra el estado vacío o las citas correspondientes a la consulta reintentada y conserva la posibilidad de introducir otra consulta
+
+### Requirement: Identificación de fragmentos de distintos documentos
+El cliente SHALL mostrar título, página, identidad y versión del documento,
+junto al enlace de origen devuelto para cada fragmento.
+
+#### Scenario: Resultados procedentes de dos PDF
+- **WHEN** se reciben fragmentos de documentos distintos, incluso si comparten el título
+- **THEN** la persona puede distinguirlos y abrir el enlace correspondiente a cada fragmento
+
+#### Scenario: Consulta posterior sin resultados
+- **WHEN** una consulta posterior devuelve una lista vacía
+- **THEN** la interfaz muestra el estado vacío sin presentar fuentes de la consulta anterior como resultados nuevos

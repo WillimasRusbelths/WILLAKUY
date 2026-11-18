@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "limite": 5,
+  "casos": [
+    {
+      "id": "S5-01",
+      "fase": "base",
+      "corpus": "s5-principal",
+      "consulta": "¿Qué día y a qué hora atiende la hemeroteca?",
+      "esperado": {"archivo": "hemeroteca-v1.pdf", "pagina": 2, "pasaje": "los martes a las nueve de la mañana"},
+      "distractores": [{"archivo": "hemeroteca-v1.pdf", "pagina": 1}],
+      "excluir_archivos": ["hemeroteca-v2.pdf", "hemeroteca-auxiliar.pdf"]
+    },
+    {
+      "id": "S5-02",
+      "fase": "base",
+      "corpus": "s5-principal",
+      "consulta": "¿Qué bandejas se usan en los semilleros del huerto escolar?",
+      "esperado": {"archivo": "huerto.pdf", "pagina": 1, "pasaje": "bandejas de fibra de coco"},
+      "distractores": [{"archivo": "huerto.pdf", "pagina": 2}],
+      "excluir_archivos": ["hemeroteca-v2.pdf", "hemeroteca-auxiliar.pdf"]
+    },
+    {
+      "id": "S5-03",
+      "fase": "revision",
+      "corpus": "s5-principal",
+      "consulta": "¿Qué día y a qué hora atiende la hemeroteca?",
+      "esperado": {"archivo": "hemeroteca-v2.pdf", "pagina": 2, "pasaje": "los jueves a las tres de la tarde"},
+      "distractores": [{"archivo": "hemeroteca-v2.pdf", "pagina": 1}],
+      "excluir_archivos": ["hemeroteca-v1.pdf", "hemeroteca-auxiliar.pdf"]
+    },
+    {
+      "id": "S5-04",
+      "fase": "revision",
+      "corpus": "s5-principal",
+      "consulta": "¿Qué materiales debe traer cada grupo al taller del huerto?",
+      "esperado": {"archivo": "huerto.pdf", "pagina": 2, "pasaje": "una regadera pequeña y guantes de jardinería"},
+      "distractores": [{"archivo": "huerto.pdf", "pagina": 1}],
+      "excluir_archivos": ["hemeroteca-v1.pdf", "hemeroteca-auxiliar.pdf"]
+    },
+    {
+      "id": "S5-05",
+      "fase": "revision",
+      "corpus": "s5-auxiliar",
+      "consulta": "¿Qué día y a qué hora atiende la hemeroteca?",
+      "esperado": {"archivo": "hemeroteca-auxiliar.pdf", "pagina": 1, "pasaje": "los sábados al mediodía"},
+      "distractores": [],
+      "excluir_archivos": ["hemeroteca-v1.pdf", "hemeroteca-v2.pdf", "huerto.pdf"]
+    }
+  ]
+}
