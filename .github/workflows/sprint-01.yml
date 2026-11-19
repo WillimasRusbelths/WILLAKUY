@@ -122,6 +122,27 @@ jobs:
               print(f"::error title=Falló la aceptación S5::{details}", flush=True)
               raise
           PY
+      - name: Aceptar respaldo y restauración de Sprint 6
+        env:
+          WILLAKUY_PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json
+          import traceback
+          from pathlib import Path
+
+          from tecnologia.infra.acceptance_restauracion import main
+
+          try:
+              main()
+          except Exception:
+              details = traceback.format_exc().replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::error title=Falló la aceptación S6::{details}", flush=True)
+              raise
+
+          reporte = json.loads(Path(".artifacts/s6/integracion/resultado.json").read_text())
+          print(json.dumps(reporte, ensure_ascii=False))
+          PY
       - name: Construir contenedor de API
         run: docker build -f tecnologia/infra/Dockerfile.api -t willakuy-api:s1 .
       - name: Validar Compose

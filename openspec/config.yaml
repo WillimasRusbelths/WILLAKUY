@@ -56,6 +56,9 @@ context: |
   S5 quedó cerrado técnicamente con corpus sintético, versiones activas, aislamiento de corpus
   y verificación de fuentes en Flutter con PostgreSQL y E5 reales. Acta en docs/00-gestion/cierre-s5.md.
   El seguimiento de S4 se registra en su propio cambio.
+  S6 quedó cerrado técnicamente con respaldo y restauración probados con PostgreSQL,
+  E5, API y Flutter. Acta en docs/00-gestion/cierre-s6.md; cambio archivado y 10/10 tareas.
+  El Sprint 9 se reserva para pruebas finales y demostración.
   Diagramas nuevos: imagen PNG/SVG en docs/img y fuente en docs/img/editables,
   mismo nombre base sin espacios, responsable único y enlaces relativos comprobados.
   La generación, corpus institucional y despliegue del piloto requieren cambios nuevos;

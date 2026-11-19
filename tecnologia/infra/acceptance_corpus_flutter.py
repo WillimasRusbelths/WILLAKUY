@@ -22,12 +22,12 @@ from tecnologia.rag.tests.evaluar_corpus_s5 import (
 
 API = "http://127.0.0.1:8000"
 WEB = "http://127.0.0.1:8080"
-BUSQUEDA = API + "/api/v1/documentos/buscar"
 BUILD = ROOT / "tecnologia/app/build/web"
 
 
-def buscar(page, consulta):
-    page.goto(WEB, wait_until="networkidle")
+def buscar(page, consulta, *, web_url=WEB, api_url=API):
+    ruta = api_url + "/api/v1/documentos/buscar"
+    page.goto(web_url, wait_until="networkidle")
     page.locator("flt-semantics-placeholder").evaluate("element => element.click()")
     page.get_by_role("tab", name=re.compile("Documentos")).click()
     campo = page.get_by_role("textbox", name=re.compile("Consulta documental"))
@@ -38,7 +38,7 @@ def buscar(page, consulta):
     expect(campo).to_have_value(consulta)
     with page.expect_response(
         lambda response: (
-            response.url.startswith(BUSQUEDA + "?")
+            response.url.startswith(ruta + "?")
             and parse_qs(urlsplit(response.url).query).get("q") == [consulta]
         )
     ) as captura:
@@ -53,8 +53,8 @@ def esperar_texto(page, texto):
     expect(coincidencia.first).to_be_visible()
 
 
-def verificar_fuente(page, caso, documentos, salida):
-    fragmentos = buscar(page, caso["consulta"])
+def verificar_fuente(page, caso, documentos, salida, *, web_url=WEB, api_url=API):
+    fragmentos = buscar(page, caso["consulta"], web_url=web_url, api_url=api_url)
     resultado = contrastar(caso, documentos, fragmentos)
     assert resultado["aprobado"], f"Falló el contraste de {caso['id']}."
     indice = resultado["posicion_esperada"] - 1
@@ -66,6 +66,13 @@ def verificar_fuente(page, caso, documentos, salida):
     fuente = fragmento["fuente_url"]
     esperar_texto(page, fuente)
 
+    enlace = page.get_by_role("button", name="Abrir fuente", exact=True).nth(indice)
+    fuente_abierta = abrir_fuente_sintetica(page, enlace, fuente)
+    page.screenshot(path=str(salida / f"{caso['id']}.png"), full_page=True)
+    return resultado | {"fuente_abierta": fuente_abierta}
+
+
+def abrir_fuente_sintetica(page, enlace, fuente):
     # Capturar la navegación del popup sin depender de una fuente externa de prueba.
     page.context.route(
         "https://example.org/**", lambda route: route.fulfill(body="Fuente sintética")
@@ -76,12 +83,11 @@ def verificar_fuente(page, caso, documentos, salida):
             predicate=lambda request: request.is_navigation_request() and request.url == fuente,
         ) as solicitud:
             with page.context.expect_page() as popup:
-                page.get_by_role("button", name="Abrir fuente", exact=True).nth(indice).click()
+                enlace.click()
         popup.value.close()
     finally:
         page.context.unroute("https://example.org/**")
-    page.screenshot(path=str(salida / f"{caso['id']}.png"), full_page=True)
-    return resultado | {"fuente_abierta": solicitud.value.url}
+    return solicitud.value.url
 
 
 def verificar_corpus(page, corpus, entorno, casos, inventarios, documentos, salida, reporte):

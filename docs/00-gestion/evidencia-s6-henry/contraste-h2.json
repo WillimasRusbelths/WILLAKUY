@@ -1,0 +1,257 @@
+{
+  "modelo": "intfloat/multilingual-e5-small",
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "casos": [
+    {
+      "caso": "S5-03",
+      "corpus": "s5-principal",
+      "esperado": {
+        "documento_id": "s5-hemeroteca",
+        "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+        "pagina": 2,
+        "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf"
+      },
+      "exclusiones": [
+        {
+          "documento_id": "s5-hemeroteca",
+          "version": "3c21565a22b1e75419f27fc82ffeaa979e953304709b5be4c45c02d320da1789"
+        },
+        {
+          "documento_id": "s5-hemeroteca-auxiliar",
+          "version": "0a0638ebbb5cf0079f28f96d38bb872423b11ecd1acee712843893bb0688b00e"
+        }
+      ],
+      "origen": {
+        "caso": "S5-03",
+        "corpus": "s5-principal",
+        "fase": "revision",
+        "posicion_esperada": 1,
+        "aprobado": true,
+        "top5": [
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          }
+        ]
+      },
+      "restaurada": {
+        "caso": "S5-03",
+        "corpus": "s5-principal",
+        "fase": "revision",
+        "posicion_esperada": 1,
+        "aprobado": true,
+        "top5": [
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          }
+        ]
+      },
+      "misma_procedencia": true,
+      "aprobado": true
+    },
+    {
+      "caso": "S5-04",
+      "corpus": "s5-principal",
+      "esperado": {
+        "documento_id": "s5-huerto",
+        "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+        "pagina": 2,
+        "fuente_url": "https://example.org/fixtures/s5/huerto.pdf"
+      },
+      "exclusiones": [
+        {
+          "documento_id": "s5-hemeroteca",
+          "version": "3c21565a22b1e75419f27fc82ffeaa979e953304709b5be4c45c02d320da1789"
+        },
+        {
+          "documento_id": "s5-hemeroteca-auxiliar",
+          "version": "0a0638ebbb5cf0079f28f96d38bb872423b11ecd1acee712843893bb0688b00e"
+        }
+      ],
+      "origen": {
+        "caso": "S5-04",
+        "corpus": "s5-principal",
+        "fase": "revision",
+        "posicion_esperada": 1,
+        "aprobado": true,
+        "top5": [
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          }
+        ]
+      },
+      "restaurada": {
+        "caso": "S5-04",
+        "corpus": "s5-principal",
+        "fase": "revision",
+        "posicion_esperada": 1,
+        "aprobado": true,
+        "top5": [
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          }
+        ]
+      },
+      "misma_procedencia": true,
+      "aprobado": true
+    },
+    {
+      "caso": "S5-05",
+      "corpus": "s5-auxiliar",
+      "esperado": {
+        "documento_id": "s5-hemeroteca-auxiliar",
+        "version": "0a0638ebbb5cf0079f28f96d38bb872423b11ecd1acee712843893bb0688b00e",
+        "pagina": 1,
+        "fuente_url": "https://example.org/fixtures/s5/hemeroteca-auxiliar.pdf"
+      },
+      "exclusiones": [
+        {
+          "documento_id": "s5-hemeroteca",
+          "version": "3c21565a22b1e75419f27fc82ffeaa979e953304709b5be4c45c02d320da1789"
+        },
+        {
+          "documento_id": "s5-hemeroteca",
+          "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1"
+        },
+        {
+          "documento_id": "s5-huerto",
+          "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d"
+        }
+      ],
+      "origen": {
+        "caso": "S5-05",
+        "corpus": "s5-auxiliar",
+        "fase": "revision",
+        "posicion_esperada": 1,
+        "aprobado": true,
+        "top5": [
+          {
+            "documento_id": "s5-hemeroteca-auxiliar",
+            "version": "0a0638ebbb5cf0079f28f96d38bb872423b11ecd1acee712843893bb0688b00e",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-auxiliar.pdf",
+            "excluido": false
+          }
+        ]
+      },
+      "restaurada": {
+        "caso": "S5-05",
+        "corpus": "s5-auxiliar",
+        "fase": "revision",
+        "posicion_esperada": 1,
+        "aprobado": true,
+        "top5": [
+          {
+            "documento_id": "s5-hemeroteca-auxiliar",
+            "version": "0a0638ebbb5cf0079f28f96d38bb872423b11ecd1acee712843893bb0688b00e",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-auxiliar.pdf",
+            "excluido": false
+          }
+        ]
+      },
+      "misma_procedencia": true,
+      "aprobado": true
+    }
+  ],
+  "apto": true
+}

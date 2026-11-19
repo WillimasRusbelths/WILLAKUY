@@ -86,6 +86,40 @@ Plazas conserva listado, filtro UGEL, paginación y detalle del mismo ID con est
 y fuente. Sus registros y vigencia proceden de la API/SQL. La guarda documental
 se limita a la pantalla de documentos.
 
+## Verificación de Flutter tras restaurar (Sprint 6)
+
+Con la API apuntando a la base restaurada de prueba, espera que estén disponibles
+la API SQL y la [búsqueda documental](../../docs/api/openapi.yaml). Usa el mismo
+origen de API del build y el corpus `s5-principal` con la revisión de E5 fijada.
+El entorno de aceptación usa como fecha de referencia el 15 de enero de 2030.
+
+1. En **Plazas**, abre **Ver detalle** en el ejemplo `DEMO-001`. Contrasta el
+   código, UGEL, estado, fechas y URL con el escenario aprobado. **Abrir fuente**
+   debe abrir la URL del detalle.
+2. En **Documentos**, selecciona **Fragmentos** y busca
+   «¿Qué día y a qué hora atiende la hemeroteca?». Con el lote sintético de
+   ejemplo, debe aparecer el horario de los jueves a las tres de la tarde,
+   página 2, documento `s5-hemeroteca` y la [versión de la revisión](../rag/tests/fixtures/corpus-s5/inventario-revision.json).
+   Comprueba que **Abrir fuente** apunta al PDF de la revisión.
+3. Guarda el commit, los valores observados y una captura de cada pantalla.
+   Usa la plaza y el caso definidos en EL1 para la aceptación final.
+
+Desde la raíz del repositorio, con las dependencias de aceptación y Chromium de
+Playwright instalados, se puede ejecutar el mismo recorrido contra los servicios
+ya iniciados:
+
+```bash
+uv run --no-sync python -m tecnologia.infra.acceptance_restauracion_flutter \
+  --api http://127.0.0.1:8000 --web http://127.0.0.1:8080 \
+  --plaza demo-001 --caso S5-03 --output .artifacts/s6/flutter
+```
+
+El directorio de salida debe ser nuevo. Contiene el resultado JSON con el commit,
+los datos observados y las URLs abiertas, además de las capturas.
+I2 llama a `verificar_flutter` con los datos EL1 y los servicios de I1. El
+recorrido web consulta la base que sirve la API. I1 e I2 documentan la
+restauración de esa base y comparan sus datos con el origen.
+
 ## Verificación de W1 y W2 del Sprint 5
 
 `documentos_corpus_test.dart` comprueba dos documentos del mismo título con IDs,
