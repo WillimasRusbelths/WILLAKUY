@@ -62,6 +62,10 @@ sobre el candidato integrado de I2.
 | I2 · Aceptación integrada | Pendiente. Registrar el commit, el SHA-256 del respaldo, las versiones, los tiempos, el resultado por caso y las capturas. Incluir el respaldo inválido y el destino ocupado. |
 | Decisión conjunta | Pendiente. Registrar la fecha, los participantes, la decisión y los asuntos pendientes para el despliegue del piloto. |
 
-I1 y J2 coincidieron en la revisión Alembic. El ensayo de J2 usó pgvector
-`0.8.1` en ambas bases. I2 debe registrar la versión de su entorno y ejecutar
-el contraste HTTP, documental y web sobre el mismo destino restaurado.
+Una comprobación adicional combinó I1 (`49afb17`) y J2 (`99132fa`) en
+PostgreSQL `16.12` con pgvector `0.8.1` en ambos extremos. I1 respaldó y
+restauró la base de plazas y verificó el SHA-256
+`674e128391c2210ad52c04f0dbb8b0e3b13368da9feb063a8c74931eb3b75ce7`.
+J2 devolvió HTTP 200 en salud y detalle y confirmó los nueve campos de
+`DEMO-001` en el destino creado por I1. I2 reúne este contraste con los casos
+documentales y de navegador sobre un mismo destino restaurado.
