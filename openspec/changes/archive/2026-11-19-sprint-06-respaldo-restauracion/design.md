@@ -1,7 +1,7 @@
 ## Context
 
-El [cierre de S5](../../../docs/00-gestion/cierre-s5.md) acredita la recuperación
-en PostgreSQL y E5 reales. El [arranque existente](../../../docs/00-gestion/arranque-s1.md)
+El [cierre de S5](../../../../docs/00-gestion/cierre-s5.md) acredita la recuperación
+en PostgreSQL y E5 reales. El [arranque existente](../../../../docs/00-gestion/arranque-s1.md)
 proporciona la API, el cliente y la preparación del modelo. Este ensayo verifica
 que esos componentes puedan consultar una restauración del mismo conjunto de datos.
 

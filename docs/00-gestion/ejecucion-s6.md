@@ -62,4 +62,23 @@ Detalle completo: [resultado-i1.json](evidencia-s6-jhonatan/resultado-i1.json).
   transaccional se comprueba con un conflicto provocado a mitad de la restauración
   (escenario 6).
 - Los tiempos son de un solo equipo y no son una medición de despliegue.
-- I2 usará las dos bases de este entorno para el contraste integrado.
+- I2 usa el procedimiento de I1 con las plazas y el corpus de EL1.
+
+## I2 · Aceptación integrada
+
+Compile Flutter con `API_BASE_URL=http://127.0.0.1:8000`, instale Chromium de
+Playwright y configure `RAG_MODEL_MANIFEST` y `WILLAKUY_TEST_ADMIN_URL` con el
+entorno de pruebas. `WILLAKUY_PG_CONTAINER` identifica el contenedor de ese
+mismo PostgreSQL 16 de pruebas.
+
+```sh
+uv run --no-sync python -m tecnologia.infra.acceptance_restauracion
+```
+
+El recorrido genera `.artifacts/s6/integracion/resultado.json`, las capturas
+de las dos fuentes y los registros de los servidores. Para repetirlo, indique
+un directorio de evidencia nuevo con `--output`. Trabaja con bases temporales
+y datos sintéticos. El respaldo de prueba se elimina al finalizar.
+
+[Reporte aprobado](evidencia-s6-cierre/aceptacion-i2.json) · [GitHub Actions](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/44576092972) ·
+[Capturas](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/44576092972/artifacts/14556079526)

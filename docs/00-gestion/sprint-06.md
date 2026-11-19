@@ -38,6 +38,8 @@ institucionales ni acceso al entorno de la DREA. Este sprint prepara el
 procedimiento para un piloto posterior. El **Sprint 9** se reserva para pruebas
 finales y demostración.
 
-[Propuesta](../../openspec/changes/sprint-06-respaldo-restauracion/proposal.md) ·
-[Diseño](../../openspec/changes/sprint-06-respaldo-restauracion/design.md) ·
-[Tareas y criterios](../../openspec/changes/sprint-06-respaldo-restauracion/tasks.md)
+[Propuesta](../../openspec/changes/archive/2026-11-19-sprint-06-respaldo-restauracion/proposal.md) ·
+[Diseño](../../openspec/changes/archive/2026-11-19-sprint-06-respaldo-restauracion/design.md) ·
+[Tareas y criterios](../../openspec/changes/archive/2026-11-19-sprint-06-respaldo-restauracion/tasks.md)
+
+[Cierre técnico y evidencia](cierre-s6.md).
