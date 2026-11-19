@@ -1,0 +1,109 @@
+name: Ensayo temporal Henry S7
+on:
+  push:
+    branches: [test/s7-henry-e5-piloto]
+permissions:
+  contents: read
+jobs:
+  ensayo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      HF_HUB_DISABLE_XET: "1"
+      POSTGRES_PASSWORD: s7-sintetico-ensayo
+      RAG_CORPUS: s5-principal
+      API_PORT: "8107"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: 0.12.23
+      - run: uv sync --locked --all-packages
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ runner.temp }}/willakuy-e5
+          key: e5-${{ runner.os }}-${{ hashFiles('tecnologia/rag/src/willakuy_rag/embeddings/model.json') }}
+      - name: Ensayar H1 y H2 con Compose de referencia
+        shell: bash
+        run: |
+          export RAG_MODEL_DIR="$RUNNER_TEMP/willakuy-e5"
+          uv run --no-sync willakuy-rag descargar-modelo --destino "$RAG_MODEL_DIR"
+          compose=(docker compose -p willakuy-s7-henry -f tecnologia/infra/compose.yaml)
+          trap '"${compose[@]}" down --volumes' EXIT
+          "${compose[@]}" config --quiet
+          "${compose[@]}" build migrate
+          "${compose[@]}" up -d --wait db
+          "${compose[@]}" run --rm migrate
+          "${compose[@]}" up -d --wait api
+          mkdir -p .artifacts/h7
+          perfil=tecnologia/rag/tests/evaluation/perfil_e5.py
+          "${compose[@]}" exec -T api /app/.venv/bin/python - < "$perfil" > .artifacts/h7/perfil-valido.json
+
+          for lote in auxiliar base revision; do
+            corpus=s5-principal
+            if [ "$lote" = auxiliar ]; then corpus=s5-auxiliar; fi
+            "${compose[@]}" exec -T -e "RAG_CORPUS=$corpus" api /app/.venv/bin/willakuy-rag \
+              ingerir-inventario "/fixtures/corpus-s5/inventario-$lote.json" \
+              > ".artifacts/h7/ingesta-$lote.json"
+          done
+
+          api="http://127.0.0.1:$API_PORT"
+          timeout 150 bash -c 'until curl --max-time 5 -fsS "$1/api/v1/documentos/disponibilidad" >/dev/null 2>&1; do sleep 2; done' _ "$api"
+          uv run --no-sync python -m tecnologia.rag.tests.evaluation.piloto \
+            --api "$api" --salida .artifacts/h7/busqueda-inicial.json
+
+          invalido="$RUNNER_TEMP/willakuy-e5-invalido"
+          cp -al "$RAG_MODEL_DIR" "$invalido"
+          rm "$invalido/willakuy-model.json"
+          printf '{}\n' > "$invalido/willakuy-model.json"
+          RAG_MODEL_DIR="$invalido" "${compose[@]}" up -d --force-recreate --no-deps --wait api
+          estado=0
+          RAG_MODEL_DIR="$invalido" "${compose[@]}" exec -T api /app/.venv/bin/python - \
+            < "$perfil" > .artifacts/h7/perfil-invalido.json || estado=$?
+          test "$estado" = 1
+          python -c 'import json; assert json.load(open(".artifacts/h7/perfil-invalido.json"))["diagnostico"] == "manifiesto_invalido"'
+
+          uv run --no-sync python - "$api" <<'PY'
+          import json
+          import sys
+          import httpx
+
+          with httpx.Client(base_url=sys.argv[1], timeout=15, trust_env=False) as cliente:
+              rutas = {
+                  "salud": ("/api/v1/salud", {}),
+                  "plazas": ("/api/v1/plazas", {}),
+                  "disponibilidad": ("/api/v1/documentos/disponibilidad", {}),
+                  "busqueda": ("/api/v1/documentos/buscar", {"q": "Horario de la hemeroteca"}),
+              }
+              resultados = {}
+              for nombre, (ruta, parametros) in rutas.items():
+                  respuesta = cliente.get(ruta, params=parametros)
+                  resultados[nombre] = {"http": respuesta.status_code}
+                  if nombre in ("disponibilidad", "busqueda"):
+                      assert respuesta.status_code == 503
+                      assert respuesta.json()["codigo"] == "SERVICIO_NO_DISPONIBLE"
+                      resultados[nombre]["codigo"] = respuesta.json()["codigo"]
+                  else:
+                      assert respuesta.status_code == 200
+              with open(".artifacts/h7/fallo-http.json", "w", encoding="utf-8") as salida:
+                  json.dump(resultados, salida, indent=2)
+                  salida.write("\n")
+          PY
+
+          "${compose[@]}" up -d --force-recreate --no-deps --wait api
+          timeout 150 bash -c 'until curl --max-time 5 -fsS "$1/api/v1/documentos/disponibilidad" >/dev/null 2>&1; do sleep 2; done' _ "$api"
+          uv run --no-sync python -m tecnologia.rag.tests.evaluation.piloto \
+            --api "$api" --salida .artifacts/h7/busqueda-recuperada.json
+          cmp .artifacts/h7/busqueda-inicial.json .artifacts/h7/busqueda-recuperada.json
+          cat .artifacts/h7/{perfil-valido,perfil-invalido,fallo-http}.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ensayo-henry-s7
+          path: .artifacts/h7/
+          if-no-files-found: ignore
