@@ -1,0 +1,46 @@
+{
+  "commit": "a958d098a1dc75c92d0f0e8e098d60f90fa49b22",
+  "escenarios": {
+    "respaldo_con_hash": {
+      "ok": true,
+      "sha256": "6103e08046c10418c44133d7dfbd8e8b1c2af9875e6117f66f7fcaeb7a5396bf",
+      "bytes": 10146,
+      "postgresql": "16.16 (Debian 16.16-1.pgdg12+1)",
+      "pgvector": "0.8.7",
+      "alembic": "0002_corpus_rag",
+      "segundos": 0.19
+    },
+    "restauracion_en_destino_nuevo": {
+      "ok": true,
+      "tablas": 6,
+      "filas_s6_verificacion": 2,
+      "pgvector": "0.8.7",
+      "alembic": "0002_corpus_rag",
+      "segundos": 0.31
+    },
+    "rechaza_archivo_invalido": {
+      "ok": true,
+      "rechazos": {
+        "basura": "El archivo no es un respaldo pg_dump en formato personalizado.",
+        "truncado": "pg_restore no pudo leer el respaldo: pg_restore: error: could not read from input file: end of file"
+      },
+      "destino_intacto": true
+    },
+    "rechaza_destino_ocupado": {
+      "ok": true,
+      "error": "El destino no está vacío; se conserva sin cambios.",
+      "estado_conservado": true
+    },
+    "rechaza_destino_igual_al_origen": {
+      "ok": true,
+      "error": "El destino no puede ser la base de origen.",
+      "origen_intacto": true
+    },
+    "reversion_transaccional": {
+      "ok": true,
+      "error": "pg_restore falló y la transacción se revirtió: pg_restore: error: could not execute query: ERROR:  type \"s6_verificacion\" already exists\nHINT:  A relation has a",
+      "destino_igual_que_antes": true
+    }
+  },
+  "cierra_s6_i1": true
+}
