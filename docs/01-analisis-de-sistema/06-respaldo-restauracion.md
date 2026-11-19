@@ -55,8 +55,13 @@ sobre el candidato integrado de I2.
 
 | Evidencia | Estado del contraste |
 | --- | --- |
+| I1 · Respaldo y restauración | Contrastado el 19 de noviembre de 2026 (hora de Lima). El reporte aprobó los seis escenarios. Conservó la revisión `0002_corpus_rag` y pgvector `0.8.7` de origen a destino. Verificó el rechazo de un respaldo inválido, de un destino ocupado y del propio origen, además de la reversión transaccional. [PR #51](https://github.com/WillimasRusbelths/WILLAKUY/pull/51) · [Reporte I1](https://github.com/WillimasRusbelths/WILLAKUY/blob/49afb1726fabd785d2862c9c392c08aa6dda6157/docs/00-gestion/evidencia-s6-jhonatan/resultado-i1.json) |
 | J2 · API y plaza restaurada | En un ensayo con `pg_dump` y `pg_restore` sobre dos bases temporales, salud y detalle respondieron HTTP 200 en origen y destino. Los nueve campos públicos de `DEMO-001`, incluida su URL, coincidieron con la fixture. Una revisión ajena de Alembic en el destino fue rechazada antes de consultar la API. [PR #49](https://github.com/WillimasRusbelths/WILLAKUY/pull/49) |
 | H2 · Recuperación | Henry registró S5-03, S5-04 y S5-05 con el pasaje esperado en primera posición antes y después de restaurar y con las exclusiones previstas. [PR #48](https://github.com/WillimasRusbelths/WILLAKUY/pull/48) |
 | W2 · Navegador | El ensayo de Williams abrió las fuentes de `DEMO-001` y de la hemeroteca v2 de S5-03 sobre un destino restaurado. [PR #47](https://github.com/WillimasRusbelths/WILLAKUY/pull/47) |
 | I2 · Aceptación integrada | Pendiente. Registrar el commit, el SHA-256 del respaldo, las versiones, los tiempos, el resultado por caso y las capturas. Incluir el respaldo inválido y el destino ocupado. |
 | Decisión conjunta | Pendiente. Registrar la fecha, los participantes, la decisión y los asuntos pendientes para el despliegue del piloto. |
+
+I1 y J2 coincidieron en la revisión Alembic. El ensayo de J2 usó pgvector
+`0.8.1` en ambas bases. I2 debe registrar la versión de su entorno y ejecutar
+el contraste HTTP, documental y web sobre el mismo destino restaurado.
