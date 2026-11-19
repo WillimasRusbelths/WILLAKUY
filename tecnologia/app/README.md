@@ -120,6 +120,57 @@ I2 llama a `verificar_flutter` con los datos EL1 y los servicios de I1. El
 recorrido web consulta la base que sirve la API. I1 e I2 documentan la
 restauración de esa base y comparan sus datos con el origen.
 
+## Verificación de Flutter en el piloto interno (Sprint 7)
+
+Usa el entorno aislado de I1 y los casos de EL1 del
+[plan del Sprint 7](../../docs/00-gestion/sprint-07.md). Antes de abrir Flutter,
+comprueba que la API y la búsqueda documental estén disponibles y que el
+ensayo tenga las plazas sintéticas y la revisión del corpus principal cargadas.
+
+El build toma el origen de la API. CORS toma el origen desde donde se sirve
+Flutter. Alinea los puertos con el perfil de Compose. Con los puertos de
+referencia, usa `API_PORT=8000`, `WEB_PORT=8080` y
+`CLIENT_ORIGIN=http://127.0.0.1:8080` en el perfil de I1. Si el equipo cambia
+un puerto, actualiza el origen correspondiente. `localhost` y `127.0.0.1`
+son orígenes distintos.
+
+Desde `tecnologia/app`, con Flutter 3.35.7:
+
+```bash
+flutter pub get --enforce-lockfile
+flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BASE_URL=http://127.0.0.1:8000
+```
+
+1. Publica `build/web/` con el servicio web del ensayo y abre el origen web
+   configurado. En **Plazas**, abre **Ver detalle** en `DEMO-001`. Revisa el
+   estado `VIGENTE`, las fechas sembradas por J2 y la URL. **Abrir fuente**
+   debe apuntar a `https://example.org/fixtures/plazas.csv`.
+2. En **Documentos**, selecciona **Fragmentos** y consulta «¿Qué día y a qué
+   hora atiende la hemeroteca?». El caso sintético de referencia S5-03 muestra
+   el pasaje del jueves a las tres de la tarde, documento `s5-hemeroteca`,
+   página 2 y el SHA-256 del
+   [inventario de revisión](../rag/tests/fixtures/corpus-s5/inventario-revision.json).
+   **Abrir fuente** debe apuntar a `https://example.org/fixtures/s5/hemeroteca-v2.pdf`.
+3. Registra el commit, los orígenes usados y dos capturas. Los enlaces son
+   destinos sintéticos del ensayo. Se comprueba la URL que abre cada botón.
+
+Desde la raíz del repositorio, con las dependencias de aceptación y Chromium
+de Playwright instalados, ejecuta el recorrido con las **fechas esperadas de
+J2/EL1** en `PUBLICACION` y `CIERRE` (formato `AAAA-MM-DD`):
+
+```bash
+uv run --no-sync python -m tecnologia.infra.acceptance_restauracion_flutter \
+  --api http://127.0.0.1:8000 --web http://127.0.0.1:8080 \
+  --plaza demo-001 --caso S5-03 --fechas-piloto "$PUBLICACION" "$CIERRE" \
+  --output .artifacts/s7/flutter
+```
+
+Usa un directorio de salida nuevo. El resultado `resultado.json` indica
+`apto`, la plaza, el caso documental, las URLs abiertas y los orígenes del
+ensayo. Las capturas son `plaza-piloto.png` y `S5-03.png`. Para I2 se puede
+invocar directamente `verificar_flutter` con los datos acordados y
+`captura_plaza="plaza-piloto.png"`.
+
 ## Verificación de W1 y W2 del Sprint 5
 
 `documentos_corpus_test.dart` comprueba dos documentos del mismo título con IDs,

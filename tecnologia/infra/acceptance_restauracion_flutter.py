@@ -1,8 +1,9 @@
-"""Verifica desde Flutter una plaza y una fuente en el entorno de restauración."""
+"""Verifica desde Flutter una plaza y una fuente en un entorno de ensayo."""
 
 import argparse
 import json
 import os
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -33,7 +34,9 @@ CAMPOS_PLAZA = (
 )
 
 
-def verificar_plaza(page, plaza, salida, *, web_url=WEB, api_url=API):
+def verificar_plaza(
+    page, plaza, salida, *, web_url=WEB, api_url=API, captura="plaza-restaurada.png"
+):
     ruta = api_url + "/api/v1/plazas"
     with page.expect_response(lambda r: r.url.split("?", 1)[0] == ruta) as listado:
         page.goto(web_url, wait_until="networkidle")
@@ -65,7 +68,6 @@ def verificar_plaza(page, plaza, salida, *, web_url=WEB, api_url=API):
         esperar_texto(page, etiqueta)
     enlace = page.get_by_role("button", name="Abrir fuente", exact=True)
     fuente = abrir_fuente_sintetica(page, enlace, plaza["fuente_url"])
-    captura = "plaza-restaurada.png"
     page.screenshot(path=str(salida / captura), full_page=True)
     return {
         **{campo: datos[campo] for campo in CAMPOS_PLAZA},
@@ -75,9 +77,21 @@ def verificar_plaza(page, plaza, salida, *, web_url=WEB, api_url=API):
     }
 
 
-def verificar_flutter(page, salida, *, plaza, caso, documentos, web_url=WEB, api_url=API):
-    """Recorrido de W2 para I2, con la aplicación abierta sobre el destino restaurado."""
-    datos_plaza = verificar_plaza(page, plaza, salida, web_url=web_url, api_url=api_url)
+def verificar_flutter(
+    page,
+    salida,
+    *,
+    plaza,
+    caso,
+    documentos,
+    web_url=WEB,
+    api_url=API,
+    captura_plaza="plaza-restaurada.png",
+):
+    """Contrasta una plaza y una fuente en los orígenes del ensayo."""
+    datos_plaza = verificar_plaza(
+        page, plaza, salida, web_url=web_url, api_url=api_url, captura=captura_plaza
+    )
     datos_fuente = verificar_fuente(
         page, caso, documentos, salida, web_url=web_url, api_url=api_url
     )
@@ -101,12 +115,29 @@ def origen_http(valor):
     return valor.rstrip("/")
 
 
+def fecha_iso(valor):
+    try:
+        fecha = date.fromisoformat(valor).isoformat()
+    except ValueError as error:
+        raise argparse.ArgumentTypeError("Use una fecha AAAA-MM-DD.") from error
+    if fecha != valor:
+        raise argparse.ArgumentTypeError("Use una fecha AAAA-MM-DD.")
+    return fecha
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api", type=origen_http, default=API)
     parser.add_argument("--web", type=origen_http, default=WEB)
     parser.add_argument("--plaza", default="demo-001", help="ID de la plaza sintética vigente.")
     parser.add_argument("--caso", default="S5-03", help="Caso de revisión del corpus principal.")
+    parser.add_argument(
+        "--fechas-piloto",
+        nargs=2,
+        type=fecha_iso,
+        metavar=("PUBLICACION", "CIERRE"),
+        help="Fechas esperadas de la plaza sembrada para el piloto (AAAA-MM-DD).",
+    )
     parser.add_argument("--output", type=Path, required=True, help="Directorio nuevo de evidencia.")
     args = parser.parse_args(argv)
     plazas = json.loads(PLAZAS.read_text(encoding="utf-8"))["plazas"]
@@ -131,12 +162,24 @@ def main(argv=None):
     )
     if plaza is None or caso is None:
         parser.error("Seleccione una plaza sintética vigente y un caso de revisión de S5.")
+    captura_plaza = "plaza-restaurada.png"
+    if args.fechas_piloto:
+        publicacion, cierre = args.fechas_piloto
+        if publicacion > cierre:
+            parser.error("La fecha de publicación debe ser anterior o igual a la de cierre.")
+        plaza = plaza | {"fecha_publicacion": publicacion, "fecha_cierre": cierre}
+        captura_plaza = "plaza-piloto.png"
     try:
         args.output.mkdir(parents=True, exist_ok=False)
     except FileExistsError:
         parser.error("--output debe apuntar a un directorio nuevo.")
 
-    reporte = {"commit": run(["git", "rev-parse", "HEAD"], os.environ).strip(), "apto": False}
+    reporte = {
+        "commit": run(["git", "rev-parse", "HEAD"], os.environ).strip(),
+        "api_url": args.api,
+        "web_url": args.web,
+        "apto": False,
+    }
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
@@ -152,6 +195,7 @@ def main(argv=None):
                             documentos=documentos,
                             web_url=args.web,
                             api_url=args.api,
+                            captura_plaza=captura_plaza,
                         )
                     )
                 except Exception:
