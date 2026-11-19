@@ -62,10 +62,18 @@ sobre el candidato integrado de I2.
 | I2 · Aceptación integrada | Pendiente. Registrar el commit, el SHA-256 del respaldo, las versiones, los tiempos, el resultado por caso y las capturas. Incluir el respaldo inválido y el destino ocupado. |
 | Decisión conjunta | Pendiente. Registrar la fecha, los participantes, la decisión y los asuntos pendientes para el despliegue del piloto. |
 
-Una comprobación adicional combinó I1 (`49afb17`) y J2 (`99132fa`) en
-PostgreSQL `16.12` con pgvector `0.8.1` en ambos extremos. I1 respaldó y
-restauró la base de plazas y verificó el SHA-256
-`674e128391c2210ad52c04f0dbb8b0e3b13368da9feb063a8c74931eb3b75ce7`.
-J2 devolvió HTTP 200 en salud y detalle y confirmó los nueve campos de
-`DEMO-001` en el destino creado por I1. I2 reúne este contraste con los casos
-documentales y de navegador sobre un mismo destino restaurado.
+### Contraste de I1, J2 y H2 sobre la misma restauración
+
+El 19 de noviembre de 2026 se probaron I1 (`49afb17`), J2 (`8385138`) y H2
+(`f138f0a`) con PostgreSQL `16.12`, pgvector `0.8.1` y E5
+`614241f622f53c4eeff9890bdc4f31cfecc418b3`. El respaldo se generó en
+0,312 s y se restauró en 0,375 s. Su SHA-256 fue
+`48f83160e0453033091304e6ae75833b31b8bb3512c77c4cf30e81eb4ee747e6`.
+
+- J2 obtuvo HTTP 200 en salud y detalle, con los nueve campos de `DEMO-001` idénticos.
+- H2 aprobó S5-03, S5-04 y S5-05 con la misma procedencia y las exclusiones esperadas.
+- I1 rechazó el respaldo inválido y el destino ocupado. La base de prueba
+  vacía siguió vacía y el inventario de las otras dos bases se conservó.
+
+Para I2 queda ejecutar y documentar el recorrido Flutter sobre el candidato
+integrado. La decisión conjunta se registra en EL2 al revisar esa evidencia.
