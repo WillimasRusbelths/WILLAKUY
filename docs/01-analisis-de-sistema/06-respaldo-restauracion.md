@@ -62,7 +62,7 @@ sobre el candidato integrado de I2.
 | I2 · Aceptación integrada | Pendiente. Registrar el commit, el SHA-256 del respaldo, las versiones, los tiempos, el resultado por caso y las capturas. Incluir el respaldo inválido y el destino ocupado. |
 | Decisión conjunta | Pendiente. Registrar la fecha, los participantes, la decisión y los asuntos pendientes para el despliegue del piloto. |
 
-### Contraste de I1, J2 y H2 sobre la misma restauración
+### Contraste de API, recuperación y Flutter sobre la misma restauración
 
 El 19 de noviembre de 2026 se probaron I1 (`49afb17`), J2 (`8385138`) y H2
 (`f138f0a`) con PostgreSQL `16.12`, pgvector `0.8.1` y E5
@@ -75,5 +75,16 @@ El 19 de noviembre de 2026 se probaron I1 (`49afb17`), J2 (`8385138`) y H2
 - I1 rechazó el respaldo inválido y el destino ocupado. La base de prueba
   vacía siguió vacía y el inventario de las otras dos bases se conservó.
 
-Para I2 queda ejecutar y documentar el recorrido Flutter sobre el candidato
-integrado. La decisión conjunta se registra en EL2 al revisar esa evidencia.
+En una segunda ejecución, los mismos escenarios aprobaron y se incorporó el
+recorrido de Williams (`2461844`) con Flutter 3.35.7 y Chromium sobre el mismo
+destino restaurado. J2 se ejecutó desde `937dfe8`. El navegador abrió
+`https://example.org/fixtures/plazas.csv` para `DEMO-001` y
+`https://example.org/fixtures/s5/hemeroteca-v2.pdf` para S5-03, página 2.
+El respaldo se generó en 0,438 s y se restauró en 0,484 s. Su SHA-256 fue
+`0da0070ba7078dc73197b344d70a7ffa16f1da183bf679fcd37aa22c013f332e`.
+[Reporte del ensayo](../00-gestion/evidencia-s6-elio/contraste-restauracion.json) ·
+[Captura de la plaza](../00-gestion/evidencia-s6-elio/plaza-restaurada.png) ·
+[Captura del documento](../00-gestion/evidencia-s6-elio/S5-03.png)
+
+El registro de I2 debe identificar el candidato integrado del equipo. EL2
+queda pendiente de la decisión conjunta.
