@@ -17,7 +17,11 @@ from willakuy_backend.config import Settings
 from willakuy_backend.db import PlazaRegistro
 from willakuy_backend.importador import importar_csv
 
-from tecnologia.backend.tests.verificacion_restauracion import verificar_esquema_restaurado
+from tecnologia.backend.tests.verificacion_restauracion import (
+    comparar_plaza_restaurada,
+    consultar_plaza,
+    verificar_esquema_restaurado,
+)
 
 BACKEND = Path(__file__).resolve().parents[1]
 FIXTURES = BACKEND.parent / "rag/tests/fixtures"
@@ -137,6 +141,22 @@ def test_compatibilidad_rechaza_revision_ajena(engine):
             with pytest.raises(ValueError, match="Alembic"):
                 verificar_esquema_restaurado(conn, pgvector_esperado=vector)
             transaccion.rollback()
+
+
+def test_consultar_plaza_para_restauracion(db):
+    cargar(db)
+    url = db.url.render_as_string(hide_password=False)
+    resultado = consultar_plaza(url, plaza_id="demo-001", hoy=date(2030, 1, 15))
+    with (FIXTURES / "plazas-sinteticas.csv").open(encoding="utf-8", newline="") as stream:
+        esperada = next(fila for fila in csv.DictReader(stream) if fila["id"] == "demo-001")
+    esperada.pop("publica")
+    assert resultado == {"salud_http": 200, "detalle_http": 200, "plaza": esperada}
+
+
+def test_comparacion_rechaza_usar_la_misma_base_para_origen_y_destino(engine):
+    url = engine.url.render_as_string(hide_password=False)
+    with pytest.raises(ValueError, match="bases distintas"):
+        comparar_plaza_restaurada(url, url, plaza_esperada={}, hoy=date(2030, 1, 15))
 
 
 def test_importacion_repetida_y_fuente(db):

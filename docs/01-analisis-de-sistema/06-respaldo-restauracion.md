@@ -49,5 +49,14 @@ archivo. Las URL de `example.org` son referencias sintéticas de prueba.
 
 ## EL2 · Contraste integrado
 
-Registrar en la matriz final el commit de I2, los reportes y las capturas,
-el resultado observado por caso y la decisión del equipo.
+El 18 de noviembre de 2026 (hora de Lima) se contrastaron las entregas
+disponibles con los casos de EL1. Queda pendiente ejecutar el conjunto
+sobre el candidato integrado de I2.
+
+| Evidencia | Estado del contraste |
+| --- | --- |
+| J2 · API y plaza restaurada | En un ensayo con `pg_dump` y `pg_restore` sobre dos bases temporales, salud y detalle respondieron HTTP 200 en origen y destino. Los nueve campos públicos de `DEMO-001`, incluida su URL, coincidieron con la fixture. Una revisión ajena de Alembic en el destino fue rechazada antes de consultar la API. [PR #49](https://github.com/WillimasRusbelths/WILLAKUY/pull/49) |
+| H2 · Recuperación | Henry registró S5-03, S5-04 y S5-05 con el pasaje esperado en primera posición antes y después de restaurar y con las exclusiones previstas. [PR #48](https://github.com/WillimasRusbelths/WILLAKUY/pull/48) |
+| W2 · Navegador | El ensayo de Williams abrió las fuentes de `DEMO-001` y de la hemeroteca v2 de S5-03 sobre un destino restaurado. [PR #47](https://github.com/WillimasRusbelths/WILLAKUY/pull/47) |
+| I2 · Aceptación integrada | Pendiente. Registrar el commit, el SHA-256 del respaldo, las versiones, los tiempos, el resultado por caso y las capturas. Incluir el respaldo inválido y el destino ocupado. |
+| Decisión conjunta | Pendiente. Registrar la fecha, los participantes, la decisión y los asuntos pendientes para el despliegue del piloto. |

@@ -20,7 +20,7 @@ Rama sugerida `test/s6-juanjo-api-restaurada`.
 
 - [x] 3.1 (J1) Verificar esquema y compatibilidad de la base restaurada. Responsable Juanjo. Rutas previstas: tecnologia/backend/tests/. Dependencia: Independiente. Usar Alembic, pgvector y el contrato de salud de main. Estimación: 2 h. Aceptación: La prueba detecta una revisión de Alembic o extensión incompatible antes de aceptar la restauración. Evidencia: Prueba con una base compatible y un caso incompatible.
 
-- [ ] 3.2 (J2) Verificar plazas por API después de restaurar. Responsable Juanjo. Rutas previstas: tecnologia/backend/tests/. Dependencia: J1 y EL1. El contraste real se ejecuta en I2 sobre las bases de I1. Estimación: 2 h. Aceptación: El detalle público esperado conserva su ID, campos y URL de fuente. El contrato de disponibilidad diferencia el caso incompatible del restaurado. Evidencia: Resultado HTTP comparado con el origen y campos verificados.
+- [x] 3.2 (J2) Verificar plazas por API después de restaurar. Responsable Juanjo. Rutas previstas: tecnologia/backend/tests/. Dependencia: J1 y EL1. El contraste real se ejecuta en I2 sobre las bases de I1. Estimación: 2 h. Aceptación: El detalle público esperado conserva su ID, campos y URL de fuente. El contrato de disponibilidad diferencia el caso incompatible del restaurado. Evidencia: Resultado HTTP comparado con el origen y campos verificados.
 
 ## 4. Jhonathan
 
