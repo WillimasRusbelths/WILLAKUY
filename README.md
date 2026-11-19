@@ -26,6 +26,7 @@ de solo lectura. Su conexión al asistente conversacional requiere otro cambio.
 - [Planificación S4 en paralelo con S3: asistente de plazas con SQL](docs/00-gestion/sprint-04.md)
 - [S5 cerrado: corpus documental y fuentes](docs/00-gestion/cierre-s5.md) · [Plan histórico de S5](docs/00-gestion/sprint-05.md)
 - [S6 cerrado: respaldo y restauración para el piloto](docs/00-gestion/cierre-s6.md) · [Plan histórico de S6](docs/00-gestion/sprint-06.md)
+- [Sprint 7: ensayo del piloto interno](docs/00-gestion/sprint-07.md)
 - [Instrucciones para agentes](AGENTS.md)
 
 Código en `tecnologia/backend/`, `tecnologia/rag/` y `tecnologia/app/`; entorno y

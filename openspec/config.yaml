@@ -58,6 +58,9 @@ context: |
   El seguimiento de S4 se registra en su propio cambio.
   S6 quedó cerrado técnicamente con respaldo y restauración probados con PostgreSQL,
   E5, API y Flutter. Acta en docs/00-gestion/cierre-s6.md; cambio archivado y 10/10 tareas.
+  S7 planifica el ensayo interno del piloto con Compose, Flutter y datos sintéticos.
+  Plan en docs/00-gestion/sprint-07.md y cambio sprint-07-ensayo-piloto-interno.
+  S8 propone preparar el entorno objetivo y la guía operativa con la DREA.
   El Sprint 9 se reserva para pruebas finales y demostración.
   Diagramas nuevos: imagen PNG/SVG en docs/img y fuente en docs/img/editables,
   mismo nombre base sin espacios, responsable único y enlaces relativos comprobados.
