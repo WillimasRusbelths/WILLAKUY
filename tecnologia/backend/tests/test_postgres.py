@@ -2,6 +2,7 @@ import csv
 import os
 import subprocess
 import sys
+import time
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -17,11 +18,16 @@ from willakuy_backend.config import Settings
 from willakuy_backend.db import PlazaRegistro
 from willakuy_backend.importador import importar_csv
 
+from tecnologia.backend.tests.verificacion_api_piloto import (
+    verificar_plaza_piloto,
+    verificar_salud_y_cors,
+)
 from tecnologia.backend.tests.verificacion_restauracion import (
     comparar_plaza_restaurada,
     consultar_plaza,
     verificar_esquema_restaurado,
 )
+from tecnologia.infra.plazas_piloto import sembrar_plazas_piloto
 
 BACKEND = Path(__file__).resolve().parents[1]
 FIXTURES = BACKEND.parent / "rag/tests/fixtures"
@@ -115,6 +121,53 @@ def test_migracion_y_salud(pgclient, assert_schema):
     response = pgclient.get("/api/v1/salud")
     assert response.status_code == 200
     assert_schema(response.json(), "Salud")
+
+
+def test_sembrar_y_consultar_plaza_del_piloto(db):
+    with Session(db) as session:
+        reporte = sembrar_plazas_piloto(session)
+        repeticion = sembrar_plazas_piloto(session, fecha=date.fromisoformat(reporte["fecha_lima"]))
+    esperada = reporte["plaza_esperada"]
+    assert esperada["fecha_publicacion"] == reporte["fecha_lima"]
+    assert esperada["id"] == "demo-001"
+    assert esperada["fuente_url"] == "https://example.org/fixtures/plazas.csv"
+    assert reporte["importacion"]["aceptadas"] == 4
+    assert reporte["importacion"]["rechazadas"] == 1
+    assert repeticion["importacion"]["aceptadas"] == 0
+    assert repeticion["importacion"]["existentes"] == 4
+    with TestClient(create_app(Settings(os.environ["WILLAKUY_TEST_DATABASE_URL"]))) as cliente:
+        resultado = verificar_plaza_piloto(cliente, esperada=esperada)
+    assert resultado["plaza"]["estado"] == "VIGENTE"
+
+
+@pytest.mark.real_model
+def test_diagnostico_http_del_piloto_con_manifiesto_valido_e_invalido(db, monkeypatch, tmp_path):
+    manifiesto = os.environ["RAG_TEST_MODEL_MANIFEST"]
+    invalido = tmp_path / "manifiesto.json"
+    invalido.write_text("{}", encoding="utf-8")
+    web = "http://127.0.0.1:8080"
+    ajeno = "http://127.0.0.1:8081"
+    url = os.environ["WILLAKUY_TEST_DATABASE_URL"]
+    monkeypatch.setenv("DATABASE_URL", url)
+    monkeypatch.setenv("RAG_CORPUS", "s7-prueba-api")
+    settings = Settings(url, "willakuy_rag.retrieval:crear_retriever", (web,))
+
+    for ruta, disponible in ((manifiesto, True), (str(invalido), False)):
+        monkeypatch.setenv("RAG_MODEL_MANIFEST", ruta)
+        with TestClient(create_app(settings)) as cliente:
+            if disponible:
+                limite = time.monotonic() + 90
+                while cliente.get("/api/v1/documentos/disponibilidad").status_code != 200:
+                    assert time.monotonic() < limite, "E5 no quedó disponible"
+                    time.sleep(0.1)
+            reporte = verificar_salud_y_cors(
+                cliente, origen_web=web, origen_ajeno=ajeno, documento_disponible=disponible
+            )
+            assert reporte["sql"]["configurado"] == {"http": 200, "cors": web}
+            assert reporte["documental"]["ajeno"] == {
+                "http": 200 if disponible else 503,
+                "cors": None,
+            }
 
 
 def test_compatibilidad_del_esquema_restaurado(engine):
