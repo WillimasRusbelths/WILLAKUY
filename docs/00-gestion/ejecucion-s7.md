@@ -110,3 +110,27 @@ El directorio de salida contiene sus resultados, versiones y capturas.
 
 [runner]: ../../tecnologia/infra/acceptance_piloto.py
 [matriz]: ../01-analisis-de-sistema/07-piloto-interno.md
+
+### Resultado de I2
+
+El [ensayo en GitHub Actions][ci-s7] aprobó el candidato `30c97c1` en el
+checkout `2500b3e`, desde un clon limpio y con las fixtures de EL1. El
+[reporte I2][reporte-i2] registra los tres estados de E5, las versiones,
+la vigencia de la plaza y la procedencia documental. El proyecto aislado
+finalizó con cero contenedores y conservó su volumen.
+
+| Fase | Salud SQL | Disponibilidad documental | Búsqueda documental | Detalle y listado de plaza |
+| --- | --- | --- | --- | --- |
+| Manifiesto E5 válido | 200 | 200 | 200 | 200 |
+| Manifiesto E5 inválido | 200 | 503 | 503 | 200 |
+| Manifiesto E5 restaurado | 200 | 200 | 200 | 200 |
+
+[Captura de la plaza][plaza-s7] · [Captura de hemeroteca v2][hemeroteca-s7] ·
+[Artefacto de Actions][artefacto-s7] · [Contraste técnico de EL2][elio-s7]
+
+[ci-s7]: https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/44956783906
+[reporte-i2]: evidencia-s7-cierre/aceptacion-i2.json
+[plaza-s7]: evidencia-s7-cierre/plaza-piloto.png
+[hemeroteca-s7]: evidencia-s7-cierre/S5-03.png
+[artefacto-s7]: https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/44956783906/artifacts/14728142290
+[elio-s7]: ../01-analisis-de-sistema/07-piloto-interno.md#contraste-técnico-de-el2

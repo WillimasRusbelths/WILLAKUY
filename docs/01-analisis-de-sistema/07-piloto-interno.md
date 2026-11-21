@@ -35,3 +35,30 @@ navegador verifica el destino del enlace con el recurso sintético del runner.
 [base]: ../../tecnologia/rag/tests/fixtures/corpus-s5/inventario-base.json
 [revision]: ../../tecnologia/rag/tests/fixtures/corpus-s5/inventario-revision.json
 [casos]: ../../tecnologia/rag/tests/fixtures/corpus-s5/casos.json
+
+## Contraste técnico de EL2
+
+El ensayo I2 del 21 de noviembre de 2026, hora de Lima, dio `apto: true`.
+Codex contrastó el [reporte I2][reporte] del checkout `2500b3e` con EL1
+por encargo del usuario, ante la indisponibilidad de Elio.
+
+| Caso | Resultado observado | Evidencia en I2 |
+| --- | --- | --- |
+| S7-01 | Flutter respondió HTTP 200. Alembic migró a `0002_corpus_rag`. Se aceptaron cuatro plazas y se rechazó la fila sin fuente. Se procesaron los tres inventarios sin pendientes. E5 quedó offline y en solo lectura, con la revisión esperada. | `web_http`, `versiones`, `siembra`, `ingestas`, `perfil_valido` |
+| S7-02 | El origen web recibió su valor exacto en la cabecera CORS. La cabecera estuvo ausente para el origen ajeno en salud SQL y disponibilidad documental de las tres fases. | `salud_y_cors` en `inicial`, `fallo_e5` y `recuperacion` |
+| S7-03 | El detalle y el listado de `DEMO-001` respondieron HTTP 200. La plaza estuvo vigente con publicación el 21 y cierre el 28 de noviembre. Flutter abrió la URL de la fixture. | `inicial.plaza`, `flutter.plaza` y [captura de la plaza][captura-plaza] |
+| S7-04 | S5-03 y S5-04 devolvieron los pasajes esperados en primera posición, ambos en página 2, con los hashes y URLs del inventario. Los resultados excluyeron hemeroteca v1 y el documento auxiliar. Flutter abrió la fuente de hemeroteca v2. | `inicial.busqueda`, `flutter.documento` y [captura de hemeroteca][captura-documento] |
+| S7-05 | El comprobador diagnosticó `manifiesto_invalido`. Salud SQL, detalle y listado de plazas siguieron en 200. Disponibilidad y búsqueda documental devolvieron 503 con `SERVICIO_NO_DISPONIBLE`. | `perfil_invalido` y `fallo_e5` |
+| S7-06 | Con el manifiesto válido restaurado, búsqueda y disponibilidad volvieron a 200. Se repitieron las comprobaciones de plaza, CORS, procedencia y exclusiones. Compose terminó con cero contenedores del piloto y conservó el volumen PostgreSQL. | `recuperacion` y `parada` |
+
+**Dictamen técnico.** Los seis casos cumplen EL1. El [PR de integración][pr]
+queda listo para revisión conjunta. La decisión del equipo sigue pendiente de
+registro y EL2 permanece abierta en OpenSpec.
+
+Para el piloto institucional quedan pendientes los acuerdos con la DREA sobre
+el entorno objetivo, las condiciones de despliegue y las muestras autorizadas.
+
+[reporte]: ../00-gestion/evidencia-s7-cierre/aceptacion-i2.json
+[captura-plaza]: ../00-gestion/evidencia-s7-cierre/plaza-piloto.png
+[captura-documento]: ../00-gestion/evidencia-s7-cierre/S5-03.png
+[pr]: https://github.com/WillimasRusbelths/WILLAKUY/pull/59
