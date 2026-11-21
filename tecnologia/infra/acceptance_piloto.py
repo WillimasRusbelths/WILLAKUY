@@ -26,7 +26,7 @@ from tecnologia.rag.tests.evaluation.piloto import RUTA_BUSQUEDA, verificar_recu
 DISPONIBILIDAD = "/api/v1/documentos/disponibilidad"
 CASOS = ("S5-03", "S5-04")
 PERFIL_E5 = ROOT / "tecnologia/rag/tests/evaluation/perfil_e5.py"
-ORIGEN_AJENO = "http://127.0.0.1:18081"
+ORIGEN_AJENO = "http://localhost:18081"
 
 
 def compose(entorno, proyecto, *args, entrada=None, esperado=0):
@@ -134,7 +134,7 @@ def ensayar(entorno, proyecto, manifiesto, salida, reporte, invalido):
     servicios = configuracion["services"]
     api = f"http://127.0.0.1:{servicios['api']['ports'][0]['published']}"
     web = f"http://127.0.0.1:{servicios['web']['ports'][0]['published']}"
-    if servicios["api"]["environment"]["WILLAKUY_CORS_ORIGINS"] != web or web == ORIGEN_AJENO:
+    if servicios["api"]["environment"]["WILLAKUY_CORS_ORIGINS"] != web:
         raise ValueError("Configure un CLIENT_ORIGIN que coincida con el puerto web del piloto.")
     reporte["origenes"] = {"api": api, "web": web, "ajeno": ORIGEN_AJENO}
     reporte["versiones"] = {
@@ -247,7 +247,9 @@ def main(argv=None):
             invalido = Path(temporal)
             # El usuario sin privilegios del contenedor debe poder leer el manifiesto de prueba.
             invalido.chmod(0o755)
-            (invalido / manifiesto.name).write_text("{}\n", encoding="utf-8")
+            manifiesto_invalido = invalido / manifiesto.name
+            manifiesto_invalido.write_text("{}\n", encoding="utf-8")
+            manifiesto_invalido.chmod(0o644)
             # Registrar solo estado y nombres del proyecto aislado, sin exportar su entorno.
             try:
                 ensayar(entorno, proyecto, manifiesto, salida, reporte, invalido)
