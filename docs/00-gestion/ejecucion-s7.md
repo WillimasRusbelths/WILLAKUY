@@ -81,3 +81,32 @@ docker volume inspect --format '{{.Name}}' willakuy-s7-piloto_postgres_data
 
 La aceptación de plazas, búsqueda documental y recuperación tras un fallo
 controlado de E5 corresponde a I2.
+
+## I2 · Aceptación integrada
+
+El [runner de S7][runner] aplica la [matriz EL1][matriz] usando el perfil de I1.
+Desde un clon limpio, con Docker Compose, Flutter 3.35.7, Python 3.12 y uv
+disponibles, preparar las dependencias y el modelo fijado del ensayo.
+
+```sh
+uv sync --locked --all-packages --group acceptance
+uv run --no-sync playwright install chromium
+uv run --no-sync willakuy-rag descargar-modelo --destino /ruta/absoluta/e5-s7
+uv run --no-sync python -m tecnologia.infra.acceptance_piloto \
+  --modelo /ruta/absoluta/e5-s7 --output .artifacts/s7/integracion
+```
+
+Usar un directorio de salida nuevo. El runner crea un proyecto Compose con
+sufijo único y una contraseña efímera. Utiliza los puertos locales del ejemplo
+salvo que se configuren `DB_PORT`, `API_PORT`, `WEB_PORT` y `CLIENT_ORIGIN` en el
+entorno. El origen del navegador debe coincidir con el puerto web.
+
+El runner verifica tres fases en la misma base aislada con fixtures sintéticas.
+Con E5 válido, verifica la API y las dos fuentes desde Flutter. Recrea solo
+la API con un manifiesto temporal inválido, vuelve a verificar la plaza y
+comprueba los HTTP 503 documentales. Luego restaura E5 y contrasta nuevamente
+los resultados de API. Al terminar detiene el proyecto y conserva su volumen.
+El directorio de salida contiene sus resultados, versiones y capturas.
+
+[runner]: ../../tecnologia/infra/acceptance_piloto.py
+[matriz]: ../01-analisis-de-sistema/07-piloto-interno.md

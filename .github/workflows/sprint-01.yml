@@ -150,6 +150,10 @@ jobs:
           POSTGRES_PASSWORD: local-ci-example
           RAG_MODEL_DIR: ${{ runner.temp }}/willakuy-e5
         run: docker compose -f tecnologia/infra/compose.yaml config --quiet
+      - name: Aceptar el piloto interno de Sprint 7 con Compose
+        run: |
+          uv run --no-sync python -m tecnologia.infra.acceptance_piloto \
+            --modelo "$RUNNER_TEMP/willakuy-e5" --output .artifacts/s7/integracion
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
