@@ -1,0 +1,253 @@
+{
+  "commit_ensayado": "5193b5fe412c3394a41922a092604448cf5ecfd7",
+  "github_actions": 44623880158,
+  "perfil_valido": {
+    "offline": {
+      "HF_HUB_OFFLINE": true,
+      "TRANSFORMERS_OFFLINE": true
+    },
+    "montaje_solo_lectura": true,
+    "apto": true,
+    "modelo": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "dimension": 384,
+    "manifiesto_sha256": "0fa3396210bbda6dc638d4b7a7e2124cccfc3c70f5c2e7b1073376c4ca1298d2",
+    "revision_fijada": true
+  },
+  "perfil_invalido": {
+    "offline": {
+      "HF_HUB_OFFLINE": true,
+      "TRANSFORMERS_OFFLINE": true
+    },
+    "montaje_solo_lectura": true,
+    "apto": false,
+    "diagnostico": "manifiesto_invalido"
+  },
+  "fallo_http": {
+    "salud": {
+      "http": 200
+    },
+    "plazas": {
+      "http": 200
+    },
+    "disponibilidad": {
+      "http": 503,
+      "codigo": "SERVICIO_NO_DISPONIBLE"
+    },
+    "busqueda": {
+      "http": 503,
+      "codigo": "SERVICIO_NO_DISPONIBLE"
+    }
+  },
+  "ingestas": {
+    "auxiliar": {
+      "procesados": [
+        {
+          "documento_id": "s5-hemeroteca-auxiliar",
+          "version": "0a0638ebbb5cf0079f28f96d38bb872423b11ecd1acee712843893bb0688b00e",
+          "paginas": 1,
+          "estado": "indexado",
+          "fragmentos": 1
+        }
+      ],
+      "pendientes": []
+    },
+    "base": {
+      "procesados": [
+        {
+          "documento_id": "s5-hemeroteca",
+          "version": "3c21565a22b1e75419f27fc82ffeaa979e953304709b5be4c45c02d320da1789",
+          "paginas": 2,
+          "estado": "indexado",
+          "fragmentos": 2
+        },
+        {
+          "documento_id": "s5-huerto",
+          "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+          "paginas": 2,
+          "estado": "indexado",
+          "fragmentos": 2
+        }
+      ],
+      "pendientes": []
+    },
+    "revision": {
+      "procesados": [
+        {
+          "documento_id": "s5-hemeroteca",
+          "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+          "paginas": 2,
+          "estado": "indexado",
+          "fragmentos": 2
+        }
+      ],
+      "pendientes": []
+    }
+  },
+  "busqueda_inicial": {
+    "casos": [
+      {
+        "caso": "S5-03",
+        "corpus": "s5-principal",
+        "fase": "revision",
+        "posicion_esperada": 1,
+        "aprobado": true,
+        "top5": [
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          }
+        ],
+        "http": 200,
+        "consulta_correcta": true
+      },
+      {
+        "caso": "S5-04",
+        "corpus": "s5-principal",
+        "fase": "revision",
+        "posicion_esperada": 1,
+        "aprobado": true,
+        "top5": [
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          }
+        ],
+        "http": 200,
+        "consulta_correcta": true
+      }
+    ],
+    "apto": true
+  },
+  "busqueda_recuperada": {
+    "casos": [
+      {
+        "caso": "S5-03",
+        "corpus": "s5-principal",
+        "fase": "revision",
+        "posicion_esperada": 1,
+        "aprobado": true,
+        "top5": [
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          }
+        ],
+        "http": 200,
+        "consulta_correcta": true
+      },
+      {
+        "caso": "S5-04",
+        "corpus": "s5-principal",
+        "fase": "revision",
+        "posicion_esperada": 1,
+        "aprobado": true,
+        "top5": [
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-huerto",
+            "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 2,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          },
+          {
+            "documento_id": "s5-hemeroteca",
+            "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+            "pagina": 1,
+            "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+            "excluido": false
+          }
+        ],
+        "http": 200,
+        "consulta_correcta": true
+      }
+    ],
+    "apto": true
+  }
+}
