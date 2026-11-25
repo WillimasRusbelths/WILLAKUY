@@ -33,7 +33,10 @@ una fábrica SQL del paquete `willakuy_rag`. La fábrica entrega el mismo
 
 ## Entrada y salida del adaptador OCR
 
-Contrato interno entre la ingesta y el adaptador que construye Henry.
+Contrato interno entre la ingesta y el adaptador que construye Henry. El
+[esquema JSON](piloto-nube-ocr.schema.json) documenta la representación
+normalizada para las pruebas del adaptador. La integración es una llamada
+interna y no incorpora una ruta pública.
 
 | Límite | Contrato propuesto |
 |---|---|
@@ -42,6 +45,13 @@ Contrato interno entre la ingesta y el adaptador que construye Henry.
 | Página sin texto o dudosa | Conserva su número original. Una página sin texto reconocible devuelve texto vacío y requiere revisión. El operador revisa el texto y contrasta fechas, identificadores y tablas críticos con el PDF antes de habilitarlos para búsqueda. |
 | Salida inválida o incompleta | Falla el intento completo si faltan páginas esperadas, hay páginas duplicadas o la respuesta no se puede interpretar. La ingesta contrasta la secuencia con el número de páginas del PDF. |
 | Fallos recuperables | Distinguir `cuota_agotada`, `tiempo_agotado`, `proveedor_no_disponible` y `respuesta_invalida` mediante un código interno estable. Registrar solo el código de fallo. Un timeout queda pendiente de decisión del operador. |
+
+El adaptador entrega el texto extraído como contenido literal. La ingesta
+compara los números devueltos con la secuencia `1..N` del PDF, incluyendo las
+páginas vacías. Esta comprobación depende del PDF y se realiza al integrar el
+adaptador. Los errores se comunican como excepciones internas con un atributo
+`codigo`, con los valores de la tabla. El operador puede distinguir cuota
+agotada, timeout y respuesta inválida sin inspeccionar el mensaje del proveedor.
 
 La ingesta reserva primero la combinación de corpus, documento y hash.
 Un reintento de una versión ya extraída reutiliza el texto persistido. Los
@@ -67,7 +77,8 @@ conservan su contrato y su fuente SQL.
 
 ## Comprobación
 
-`test_respuestas_http.py` comprueba la correspondencia entre disponibilidad,
+`test_contrato_ocr_piloto.py` valida la representación normalizada con casos
+sintéticos. `test_respuestas_http.py` comprueba la correspondencia entre disponibilidad,
 búsqueda, respuesta con cita, abstención y fallo de generación usando un
 proveedor controlado de pruebas. La validación del OCR y la búsqueda sobre
 PostgreSQL real pertenecen a las tareas 1.4 y 1.5. El acuerdo de consumidores,
