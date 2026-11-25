@@ -1,8 +1,10 @@
+import asyncio
 import csv
 import os
 import subprocess
 import sys
 from datetime import UTC, date, datetime
+from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -64,8 +66,10 @@ def engine():
             "rag_corpus",
             "rag_documento",
             "rag_fragmento",
+            "documento_sql_version",
+            "documento_sql_pagina",
         }
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0002_corpus_rag"
+        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0003_documentos_sql"
     comprobacion = subprocess.run(
         [sys.executable, "-m", "alembic", "check"],
         cwd=BACKEND,
@@ -117,12 +121,123 @@ def test_migracion_y_salud(pgclient, assert_schema):
     assert_schema(response.json(), "Salud")
 
 
+def test_perfil_documental_sql_desde_api(db, monkeypatch, assert_schema):
+    from pypdf import PdfWriter
+    from willakuy_rag.recuperacion_sql import RecuperadorSql
+    from willakuy_rag.utils import PdfIngestionError
+
+    url = os.environ["WILLAKUY_TEST_DATABASE_URL"]
+    monkeypatch.setenv("DATABASE_URL", url)
+    monkeypatch.setenv("RAG_CORPUS", "piloto-sql-test")
+    monkeypatch.delenv("RAG_MODEL_MANIFEST", raising=False)
+    recuperador = RecuperadorSql(url, "piloto-sql-test")
+    fuente = "https://example.org/convocatoria-sintetica.pdf"
+    datos = {
+        "documento_id": "escaner-demo-sql",
+        "titulo": "Convocatoria sintética de prueba",
+        "numero": "N.º DEMO-18",
+        "fuente_url": fuente,
+    }
+
+    def pdf(ancho):
+        escritor = PdfWriter()
+        escritor.add_blank_page(width=ancho, height=72)
+        escritor.add_blank_page(width=ancho, height=72)
+        archivo = BytesIO()
+        escritor.write(archivo)
+        return archivo.getvalue()
+
+    async def incorporar():
+        await recuperador.preparar()
+        assert await recuperador.buscar("requisitos") == []
+        llamadas = []
+        inicio_ocr, terminar_ocr = asyncio.Event(), asyncio.Event()
+
+        async def ocr(original):
+            llamadas.append(original)
+            inicio_ocr.set()
+            await terminar_ocr.wait()
+            return [
+                {"pagina": 1, "texto": "Requisitos de postulación", "requiere_revision": False},
+                {"pagina": 2, "texto": "Plazo de recepción pendiente", "requiere_revision": True},
+            ]
+
+        original = pdf(72)
+        primera = asyncio.create_task(
+            recuperador.incorporar(original, **datos, extraer_paginas=ocr)
+        )
+        await asyncio.wait_for(inicio_ocr.wait(), 5)
+        repetida = await recuperador.incorporar(original, **datos, extraer_paginas=ocr)
+        assert repetida["estado"] == "pendiente_ocr" and repetida["reutilizada"]
+        terminar_ocr.set()
+        version = await primera
+        assert version["estado"] == "extraida" and not version["reutilizada"]
+        repetida = await recuperador.incorporar(original, **datos, extraer_paginas=ocr)
+        assert repetida["estado"] == "extraida" and repetida["reutilizada"]
+        assert llamadas == [original]
+        assert await recuperador.buscar("requisitos") == []
+        await recuperador.publicar(datos["documento_id"], version["version"], [1])
+        assert await recuperador.buscar("recepción") == []
+
+        async def ocr_incompleto(_):
+            return [{"pagina": 1, "texto": "Datos nuevos", "requiere_revision": False}]
+
+        actualizado = pdf(73)
+        fallida = await recuperador.incorporar(actualizado, **datos, extraer_paginas=ocr_incompleto)
+        assert fallida["estado"] == "respuesta_invalida"
+        anterior = (await recuperador.buscar("DEMO-18"))[0]
+        assert anterior["version"] == version["version"]
+        assert anterior["pagina"] == 1 and anterior["fuente_url"] == fuente
+
+        corregida = await recuperador.incorporar(
+            actualizado, **datos, extraer_paginas=ocr, reintentar=True
+        )
+        assert corregida["estado"] == "extraida"
+        with pytest.raises(PdfIngestionError, match="no existe"):
+            await recuperador.publicar(datos["documento_id"], corregida["version"], [1, 3])
+        assert (await recuperador.buscar("DEMO-18"))[0]["version"] == version["version"]
+        await recuperador.publicar(datos["documento_id"], corregida["version"], [2])
+        assert await recuperador.buscar("requisitos") == []
+        por_texto = await recuperador.buscar("recepción")
+        assert [(pasaje["pagina"], pasaje["version"]) for pasaje in por_texto] == [
+            (2, corregida["version"])
+        ]
+        assert await RecuperadorSql(url, "otro-corpus").buscar("DEMO-18") == []
+        return corregida["version"]
+
+    version_publicada = asyncio.run(incorporar())
+    cargar(db)
+    app = create_app(Settings(url, rag_factory="willakuy_rag.recuperacion_sql:crear_retriever"))
+    app.dependency_overrides[plazas.hoy_lima] = lambda: date(2030, 1, 15)
+    with TestClient(app) as cliente:
+
+        async def preparar():
+            await app.state.documental.tarea
+
+        cliente.portal.call(preparar)
+        rutas = "/api/v1/documentos"
+        assert cliente.get(f"{rutas}/disponibilidad").json() == {"estado": "disponible"}
+        respuesta = cliente.get(f"{rutas}/buscar", params={"q": "DEMO-18"})
+        assert respuesta.status_code == 200
+        assert_schema(respuesta.json(), "BusquedaDocumental")
+        (resultado,) = respuesta.json()["resultados"]
+        assert (resultado["pagina"], resultado["version"], resultado["fuente_url"]) == (
+            2,
+            version_publicada,
+            fuente,
+        )
+        degradada = cliente.post(f"{rutas}/responder", json={"consulta": "DEMO-18"})
+        assert degradada.status_code == 503
+        assert degradada.json()["fuentes"][0]["version"] == version_publicada
+        assert cliente.get("/api/v1/plazas").json()["total"] > 0
+
+
 def test_compatibilidad_del_esquema_restaurado(engine):
     with engine.connect() as conn:
         vector = conn.scalar(text("SELECT extversion FROM pg_extension WHERE extname = 'vector'"))
         assert vector
         reporte = verificar_esquema_restaurado(conn, pgvector_esperado=vector)
-    assert reporte == {"alembic": ["0002_corpus_rag"], "pgvector": vector}
+    assert reporte == {"alembic": ["0003_documentos_sql"], "pgvector": vector}
 
 
 def test_compatibilidad_rechaza_pgvector_distinto(engine):

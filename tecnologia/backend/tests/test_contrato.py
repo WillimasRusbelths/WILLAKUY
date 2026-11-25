@@ -221,7 +221,7 @@ def test_inyeccion_cargador_real(monkeypatch):
     proveedor = cargar_proveedor("willakuy_rag.retrieval:crear")
     assert proveedor.retriever is doble
     assert proveedor.error_no_disponible is RagUnavailableError
-    assert set(nombres) == {"willakuy_rag.retrieval"}
+    assert set(nombres) == {"willakuy_rag.utils", "willakuy_rag.retrieval"}
 
 
 def test_404_uniforme(client, assert_schema):

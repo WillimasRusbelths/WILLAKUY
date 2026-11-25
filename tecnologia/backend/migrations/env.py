@@ -8,9 +8,18 @@ target_metadata = Base.metadata
 
 
 def include_object(obj, name, type_, reflected, compare_to):
-    # Henry mantiene estas tablas por migraciones explícitas, fuera del ORM de plazas.
-    # Excluir solo sus tablas evita que autogenerate proponga eliminarlas.
-    return not (type_ == "table" and name in {"rag_corpus", "rag_documento", "rag_fragmento"})
+    # El almacenamiento documental se mantiene por migraciones, fuera del ORM de plazas.
+    return not (
+        type_ == "table"
+        and name
+        in {
+            "rag_corpus",
+            "rag_documento",
+            "rag_fragmento",
+            "documento_sql_version",
+            "documento_sql_pagina",
+        }
+    )
 
 
 if context.is_offline_mode():
