@@ -1,0 +1,74 @@
+# Contrato documental del piloto en la nube
+
+Tarea 1.1 de Juan Josué. Propuesta técnica para coordinación con Henry
+(OCR y generación), Williams (Flutter) y Jhonathan (operación). El estado
+de aprobación se registra con la evidencia del equipo.
+Véanse el [diseño del cambio](../../openspec/changes/piloto-nube-documentos-escaneados/design.md)
+y el [OpenAPI vigente](openapi.yaml).
+
+## Proveedor de recuperación
+
+FastAPI mantiene la selección de fábrica del servidor y el ciclo de vida
+definido en el [contrato RAG](rag-interface.md). El perfil de nube selecciona
+una fábrica SQL del paquete `willakuy_rag`. La fábrica entrega el mismo
+`Retriever`, con `preparar()`, `comprobar_disponibilidad()` y
+`buscar(consulta, limite=5)` asíncronos. Los clientes siguen usando la misma API.
+
+- `preparar()` comprueba el acceso al esquema de búsqueda y deja el proveedor
+  listo para servir. `comprobar_disponibilidad()` comprueba nuevamente el acceso
+  a PostgreSQL y a las tablas de recuperación. El corpus vacío es válido.
+  Ambos métodos quedan independientes de las cuotas de OCR y generación.
+- La búsqueda respeta el corpus configurado, las versiones activas y las
+  páginas revisadas. Prioriza número de publicación exacto y luego ordena
+  coincidencias por texto en español, con desempate estable por documento y
+  posición del pasaje. Devuelve como máximo `limite` resultados.
+- Cada resultado mantiene `documento_id`, `titulo`, `version` (SHA-256 del
+  PDF original), `pagina` (entero desde uno), `texto`, `fuente_url` y
+  `puntuacion` (número finito usado para ordenar coincidencias). El significado
+  de la puntuación depende del proveedor. La cita conserva la URL del original
+  y la página por separado.
+- La entrada inválida genera `ValueError`. El fallo de almacenamiento o del
+  esquema genera `RagUnavailableError`. Una búsqueda válida sin coincidencias
+  devuelve una lista vacía.
+
+## Entrada y salida del adaptador OCR
+
+Contrato interno entre la ingesta y el adaptador que construye Henry.
+
+| Límite | Contrato propuesto |
+|---|---|
+| Entrada del adaptador | `extraer_paginas(pdf: bytes)` asíncrono. Recibe el PDF autorizado, validado y acotado por la ingesta. El llamador conserva el corpus, la identidad estable, el SHA-256 y la URL de procedencia. |
+| Salida utilizable | Una secuencia ordenada de páginas con `pagina: int` desde uno, `texto: str` y `requiere_revision: bool`. Si el proveedor enumera desde cero, el adaptador convierte una vez. Cada número del PDF aparece una sola vez. |
+| Página sin texto o dudosa | Conserva su número original. Una página sin texto reconocible devuelve texto vacío y requiere revisión. El operador revisa el texto y contrasta fechas, identificadores y tablas críticos con el PDF antes de habilitarlos para búsqueda. |
+| Salida inválida o incompleta | Falla el intento completo si faltan páginas esperadas, hay páginas duplicadas o la respuesta no se puede interpretar. La ingesta contrasta la secuencia con el número de páginas del PDF. |
+| Fallos recuperables | Distinguir `cuota_agotada`, `tiempo_agotado`, `proveedor_no_disponible` y `respuesta_invalida` mediante un código interno estable. Registrar solo el código de fallo. Un timeout queda pendiente de decisión del operador. |
+
+La ingesta reserva primero la combinación de corpus, documento y hash.
+Un reintento de una versión ya extraída reutiliza el texto persistido. Los
+resultados se registran para revisión y la activación posterior conserva la
+versión previa hasta confirmar la publicación de la nueva.
+
+## Compatibilidad para los clientes
+
+| Ruta / condición | Contrato público |
+|---|---|
+| `GET /api/v1/documentos/disponibilidad` | 200 con `estado: disponible` cuando la recuperación SQL está operativa. 503 `SERVICIO_NO_DISPONIBLE` si está en preparación o falla. |
+| `GET /api/v1/documentos/buscar?q=...` | 200 con `consulta` y `resultados`, inclusive lista vacía. `q` es obligatorio y `limite` acepta de 1 a 5. 422 para entrada inválida y 503 para recuperación no disponible. |
+| `POST /api/v1/documentos/responder` | Conserva el [contrato de respuesta](respuesta-documental-interface.md). 200 `respondida` con afirmaciones y citas verificables o 200 `sin_evidencia` con ambas listas vacías. 422 para entrada inválida. |
+| Concurrencia local de generación | 429 `GENERACION_OCUPADA` con fuentes vacías. |
+| Proveedor de generación sin cupo o no disponible | 503 `GENERACION_NO_DISPONIBLE`. Si se obtuvieron fuentes verificadas, se devuelven como evidencia recuperada. |
+| Plazo de generación agotado | 504 `GENERACION_AGOTADA` y las fuentes verificadas que ya se hayan recuperado. |
+
+La búsqueda y el POST conservan la política de normalización de entrada de cada
+ruta. Las citas del POST mantienen `cita_id` con los metadatos de la evidencia
+recuperada y excluyen `puntuacion`. Flutter puede mostrar los fragmentos de un
+error técnico y conservar la consulta para reintentar. Las rutas de plazas
+conservan su contrato y su fuente SQL.
+
+## Comprobación
+
+`test_respuestas_http.py` comprueba la correspondencia entre disponibilidad,
+búsqueda, respuesta con cita, abstención y fallo de generación usando un
+proveedor controlado de pruebas. La validación del OCR y la búsqueda sobre
+PostgreSQL real pertenecen a las tareas 1.4 y 1.5. El acuerdo de consumidores,
+junto con estos casos, constituye la evidencia de cierre de 1.1.
