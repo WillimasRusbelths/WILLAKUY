@@ -2,8 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SourceLink extends StatelessWidget {
-  const SourceLink({super.key, required this.uri});
+  const SourceLink({
+    super.key,
+    required this.uri,
+    this.label = 'Abrir fuente',
+    this.showUrl = true,
+  });
   final Uri uri;
+  final String label;
+  final bool showUrl;
 
   Future<void> _open(BuildContext context) async {
     bool opened;
@@ -28,16 +35,17 @@ class SourceLink extends StatelessWidget {
       TextButton.icon(
         onPressed: () => _open(context),
         icon: const Icon(Icons.open_in_new, size: 18),
-        label: const Text('Abrir fuente'),
+        label: Text(label),
       ),
-      Semantics(
-        label: uri.toString(),
-        excludeSemantics: true,
-        child: SelectableText(
-          uri.toString(),
-          style: Theme.of(context).textTheme.bodySmall,
+      if (showUrl)
+        Semantics(
+          label: uri.toString(),
+          excludeSemantics: true,
+          child: SelectableText(
+            uri.toString(),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ),
-      ),
     ],
   );
 }

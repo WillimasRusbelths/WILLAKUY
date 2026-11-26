@@ -3,11 +3,22 @@ import 'package:flutter/material.dart';
 import '../domain/consulta_repository.dart';
 import '../domain/respuesta_documental.dart';
 import 'widgets/async_result.dart';
+import 'widgets/home_intro.dart';
+import 'theme.dart';
 import 'widgets/pasaje_documental.dart';
 import 'widgets/respuesta_documental_view.dart';
 
 class DocumentosPage extends StatefulWidget {
-  const DocumentosPage({super.key, required this.repository});
+  const DocumentosPage({
+    super.key,
+    required this.repository,
+    this.usarPortada = false,
+    this.respuestaInicial = false,
+    this.onPlazas,
+  });
+  final bool usarPortada;
+  final bool respuestaInicial;
+  final VoidCallback? onPlazas;
   final ConsultaRepository repository;
 
   @override
@@ -39,6 +50,12 @@ class _DocumentosPageState extends State<DocumentosPage> {
   Future<RespuestaDocumental>? _respuesta;
   bool _pendiente = false;
   int _solicitud = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.respuestaInicial) _operacion = _Operacion.responder;
+  }
 
   @override
   void dispose() {
@@ -107,73 +124,188 @@ class _DocumentosPageState extends State<DocumentosPage> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(24),
-    children: [
-      Text(
-        'Consulta los documentos',
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 8),
-      const Text('Busca fragmentos o pide una respuesta con citas.'),
-      const SizedBox(height: 24),
-      Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextFormField(
-              controller: _controller,
-              enabled: !_pendiente,
-              maxLength: _operacion == _Operacion.buscar ? 500 : null,
-              textInputAction: TextInputAction.search,
-              decoration: const InputDecoration(
-                labelText: 'Consulta documental',
-                hintText: '¿Qué requisitos se indican para postular?',
-                border: OutlineInputBorder(),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, size) {
+      final compact = size.maxWidth < 700;
+      final portada = widget.usarPortada && _ultimaConsulta == null;
+      return ListView(
+        primary: false,
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 20 : 40,
+          vertical: compact ? 28 : 44,
+        ),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1120),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (portada) ...[
+                    HomeIntro(composer: _formulario()),
+                    HomeGuide(onPlazas: widget.onPlazas),
+                  ] else ...[
+                    Text(
+                      'Consulta los documentos',
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: WillakuyColors.navy,
+                          ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Busca fragmentos o pide una respuesta con citas.',
+                    ),
+                    const SizedBox(height: 24),
+                    _formulario(),
+                    const SizedBox(height: 24),
+                    if (_ultimaConsulta case final consulta?)
+                      ..._resultados(context, consulta)
+                    else
+                      const EmptyResult(
+                        message:
+                            'Escribe tu consulta para buscar evidencia documental.',
+                      ),
+                  ],
+                ],
               ),
-              validator: _validar,
-              onFieldSubmitted: (_) => _enviarBorrador(),
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              alignment: WrapAlignment.end,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                Semantics(
-                  label: 'Modo de consulta documental',
-                  child: DropdownButton<_Operacion>(
-                    value: _operacion,
-                    onChanged: _pendiente ? null : _seleccionar,
-                    items: [
-                      for (final operacion in _Operacion.values)
-                        DropdownMenuItem(
-                          value: operacion,
-                          child: Text(operacion.modo),
+          ),
+        ],
+      );
+    },
+  );
+
+  Widget _formulario() => Form(
+    key: _formKey,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
+          controller: _controller,
+          enabled: !_pendiente,
+          maxLength: _operacion == _Operacion.buscar ? 500 : null,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            labelText: 'Consulta documental',
+            hintText: '¿Qué necesitas saber?',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(28)),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(28),
+              borderSide: const BorderSide(color: WillakuyColors.steel),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(28),
+              borderSide: const BorderSide(
+                color: WillakuyColors.steel,
+                width: 2,
+              ),
+            ),
+            suffixIcon: Padding(
+              padding: const EdgeInsets.all(6),
+              child: IconButton.filled(
+                style: IconButton.styleFrom(
+                  backgroundColor: WillakuyColors.navy,
+                  foregroundColor: Colors.white,
+                ),
+                tooltip: _operacion.accion,
+                onPressed: _pendiente ? null : _enviarBorrador,
+                icon: const Icon(Icons.arrow_forward),
+              ),
+            ),
+          ),
+          validator: _validar,
+          onFieldSubmitted: (_) => _enviarBorrador(),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            Semantics(
+              label: 'Modo de consulta documental',
+              child: SizedBox(
+                width: 240,
+                child: DropdownButton<_Operacion>(
+                  isExpanded: true,
+                  itemHeight: null,
+                  underline: const SizedBox.shrink(),
+                  borderRadius: BorderRadius.circular(12),
+                  selectedItemBuilder: (context) => [
+                    for (final operacion in _Operacion.values)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          operacion.modo,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: WillakuyColors.muted,
+                          ),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
+                  value: _operacion,
+                  onChanged: _pendiente ? null : _seleccionar,
+                  items: [
+                    for (final operacion in _Operacion.values)
+                      DropdownMenuItem(
+                        value: operacion,
+                        child: Text(
+                          operacion.modo,
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ),
+                  ],
                 ),
-                FilledButton.icon(
-                  onPressed: _pendiente ? null : _enviarBorrador,
-                  icon: Icon(_operacion.icono),
-                  label: Text(_operacion.accion),
-                ),
-              ],
+              ),
+            ),
+            FilledButton.icon(
+              onPressed: _pendiente ? null : _enviarBorrador,
+              icon: Icon(_operacion.icono, size: 18),
+              label: Text(_operacion.accion),
             ),
           ],
         ),
-      ),
-      const SizedBox(height: 24),
-      if (_ultimaConsulta case final consulta?)
-        ..._resultados(context, consulta)
-      else
-        const EmptyResult(
-          message: 'Escribe tu consulta para buscar evidencia documental.',
-        ),
-    ],
+        if (widget.usarPortada && _ultimaConsulta == null) ...[
+          const SizedBox(height: 18),
+          const Text(
+            'Ejemplos de consulta',
+            style: TextStyle(color: WillakuyColors.muted, fontSize: 12),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final ejemplo in const {
+                'Requisitos': '¿Qué requisitos se indican para postular?',
+                'Cronogramas': '¿Qué fechas indica el cronograma?',
+                'Resoluciones': '¿Qué establece la resolución?',
+              }.entries)
+                ActionChip(
+                  avatar: const Icon(Icons.search, size: 16),
+                  label: Text(ejemplo.key),
+                  onPressed: _pendiente
+                      ? null
+                      : () {
+                          _controller.value = TextEditingValue(
+                            text: ejemplo.value,
+                            selection: TextSelection.collapsed(
+                              offset: ejemplo.value.length,
+                            ),
+                          );
+                        },
+                ),
+            ],
+          ),
+        ],
+      ],
+    ),
   );
 
   List<Widget> _resultados(BuildContext context, _Consulta consulta) {
@@ -204,9 +336,15 @@ class _DocumentosPageState extends State<DocumentosPage> {
           onRetry: reintentar,
           errorDetails: (error) =>
               error is RespuestaFailure && error.fuentes.isNotEmpty
-              ? EvidenciaDisponible(fuentes: error.fuentes.values)
+              ? EvidenciaDisponible(
+                  fuentes: error.fuentes.values,
+                  mostrarPasajes: widget.usarPortada,
+                )
               : null,
-          builder: (datos) => RespuestaDocumentalView(respuesta: datos),
+          builder: (datos) => RespuestaDocumentalView(
+            respuesta: datos,
+            mostrarFuentes: widget.usarPortada,
+          ),
         ),
     ];
   }

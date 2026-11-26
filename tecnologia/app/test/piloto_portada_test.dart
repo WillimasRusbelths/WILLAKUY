@@ -1,0 +1,172 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:willakuy_app/app.dart';
+import 'package:willakuy_app/domain/consulta_repository.dart';
+import 'package:willakuy_app/domain/respuesta_documental.dart';
+import 'fixtures.dart';
+
+final fuente = FuenteRespuesta(
+  citaId: 'F1',
+  documentoId: 'demo',
+  titulo: 'Convocatoria sintética',
+  version: 'a' * 64,
+  pagina: 2,
+  texto: 'El formulario figura en la página dos.',
+  fuente: Uri.parse('https://example.org/fixtures/demo.pdf'),
+);
+
+RespuestaDocumental respuesta(String q) => RespuestaDocumental(
+  consulta: q,
+  estado: EstadoRespuestaDocumental.respondida,
+  afirmaciones: const [
+    AfirmacionDocumental(texto: 'Presenta el formulario.', citas: ['F1']),
+  ],
+  fuentes: {'F1': fuente},
+);
+
+Future<void> abrir(
+  WidgetTester tester,
+  FakeRepository repo,
+  double width, {
+  double scale = 1,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width, 1000);
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(WillakuyApp(repository: repo));
+  if (scale != 1) {
+    final context = tester.element(find.byType(Scaffold).first);
+    final data = MediaQuery.of(
+      context,
+    ).copyWith(textScaler: TextScaler.linear(scale));
+    await tester.pumpWidget(
+      MediaQuery(
+        data: data,
+        child: WillakuyApp(repository: repo),
+      ),
+    );
+  }
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  for (final width in [320.0, 390.0, 1440.0]) {
+    testWidgets(
+      'portada y consulta adaptables a $width con apertura de la fuente declarada',
+      (tester) async {
+        final launches = <String>[];
+        const channel = MethodChannel('plugins.flutter.io/url_launcher');
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          (call) async {
+            if (call.method == 'launch') {
+              launches.add((call.arguments as Map)['url'] as String);
+              return true;
+            }
+            return true;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            channel,
+            null,
+          ),
+        );
+        final repo = FakeRepository()..onResponder = (q) async => respuesta(q);
+        await abrir(tester, repo, width);
+        expect(
+          find.text('Información clara.'),
+          width >= 1440 ? findsOneWidget : findsNothing,
+        );
+        expect(find.text('Publicaciones recientes'), findsNothing);
+        await tester.tap(find.text('Requisitos'));
+        expect(repo.preguntas, isEmpty);
+        await tester.ensureVisible(find.text('Responder'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Responder'));
+        await tester.pumpAndSettle();
+        expect(repo.preguntas, ['¿Qué requisitos se indican para postular?']);
+        expect(find.text('Presenta el formulario.'), findsOneWidget);
+        await tester.ensureVisible(find.text('Abrir PDF'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Abrir PDF'));
+        await tester.pumpAndSettle();
+        expect(launches, [fuente.fuente.toString()]);
+        expect(find.text('Página 2'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('fallo con fuentes y reintento conservan pregunta', (
+    tester,
+  ) async {
+    final pending = Completer<RespuestaDocumental>();
+    final repo = FakeRepository()..onResponder = (_) => pending.future;
+    await abrir(tester, repo, 390);
+    await tester.enterText(find.byType(TextFormField), 'consulta original');
+    await tester.tap(find.text('Responder'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(
+      tester.widget<TextFormField>(find.byType(TextFormField)).enabled,
+      isFalse,
+    );
+    pending.completeError(
+      RespuestaFailure(
+        'Generación no disponible',
+        codigo: CodigoFalloRespuesta.generacionNoDisponible,
+        idSolicitud: 'demo',
+        fuentes: {'F1': fuente},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Evidencia recuperada'), findsOneWidget);
+    expect(find.text(fuente.texto), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'borrador');
+    repo.onResponder = (q) async => RespuestaDocumental(
+      consulta: q,
+      estado: EstadoRespuestaDocumental.sinEvidencia,
+      afirmaciones: const [],
+      fuentes: const {},
+    );
+    await tester.ensureVisible(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+    expect(repo.preguntas, ['consulta original', 'consulta original']);
+    expect(
+      find.text('No hay evidencia suficiente para responder esta consulta.'),
+      findsOneWidget,
+    );
+    expect(find.text(fuente.texto), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('accesos a plazas y SIDWARI y navegación conservan el borrador', (
+    tester,
+  ) async {
+    await abrir(tester, FakeRepository(), 390);
+    await tester.enterText(find.byType(TextFormField), 'mi borrador');
+    await Scrollable.ensureVisible(
+      tester.element(find.text('Consultar plazas')),
+      alignment: .5,
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Consultar plazas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Docente de prueba'), findsOneWidget);
+    await tester.tap(find.text('Documentos'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text,
+      'mi borrador',
+    );
+    expect(find.text('Ir a SIDWARI'), findsOneWidget);
+  });
+}

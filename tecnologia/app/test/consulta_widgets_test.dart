@@ -21,6 +21,7 @@ void main() {
     final pending = Completer<PaginaPlazas>();
     final repo = FakeRepository()..onPlazas = ((_, _) => pending.future);
     await tester.pumpWidget(WillakuyApp(repository: repo));
+    await tester.tap(find.text('Plazas'));
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     pending.complete(
@@ -35,6 +36,7 @@ void main() {
   ) async {
     final repo = FakeRepository();
     await tester.pumpWidget(WillakuyApp(repository: repo));
+    await tester.tap(find.text('Plazas'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await tester.pumpAndSettle();
@@ -62,6 +64,7 @@ void main() {
         plazas: [pruebaPlaza],
       ));
     await tester.pumpWidget(WillakuyApp(repository: repo));
+    await tester.tap(find.text('Plazas'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byTooltip('Página siguiente'));
     await tester.drag(find.byType(ListView).first, const Offset(0, -250));
@@ -79,6 +82,7 @@ void main() {
       ..onPlazas = ((_, pagina) async =>
           PaginaPlazas(total: 0, pagina: pagina, tamano: 20, plazas: []));
     await tester.pumpWidget(WillakuyApp(repository: repo));
+    await tester.tap(find.text('Plazas'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await tester.pumpAndSettle();
@@ -104,6 +108,7 @@ void main() {
         );
       });
     await tester.pumpWidget(WillakuyApp(repository: repo));
+    await tester.tap(find.text('Plazas'));
     await tester.pumpAndSettle();
     expect(find.text('Servicio no disponible'), findsOneWidget);
     expect(find.text('Docente de prueba'), findsNothing);

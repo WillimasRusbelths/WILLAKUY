@@ -1,5 +1,22 @@
 # Cliente Flutter de WILLAKUY
 
+## Piloto en la nube · entrega 1.7 de Williams
+
+La portada usa azul medianoche, blanco y gris pizarra, con navegación adaptada
+al ancho. La aplicación abre **Documentos** en **Respuesta con citas**; el selector
+mantiene **Fragmentos** para búsqueda sin generación. Los clientes no acceden a
+Mistral o Groq directamente: se mantienen el repositorio HTTP y sus contratos.
+
+Incluye ejemplos que rellenan el borrador sin enviarlo, consulta con fuentes,
+fragmentos ante fallo de generación, reintento de la solicitud original,
+acceso a Plazas y enlace oficial a
+[SIDWARI](https://sidwari.dreayacucho.gob.pe/seguimiento).
+El catálogo, publicaciones recientes, Android instalable, seguimientos y avisos
+corresponden a tareas posteriores. No hay datos de demostración en producción.
+
+[Entrega, capturas del código y límites de verificación](../../docs/00-gestion/entrega-williams-piloto-1-7.md).
+
+
 Cliente web de plazas, búsqueda de evidencia y respuesta documental con citas.
 Las plazas proceden de SQL y los pasajes del recuperador documental. La opción
 **Responder** consume la API descrita en el
@@ -51,8 +68,8 @@ ni acredita que una URL de API esté disponible.
 
 ## Consulta documental e interacción
 
-1. En **Documentos**, elige **Fragmentos** (modo inicial) para **Buscar evidencia**,
-   o **Respuesta con citas** para **Responder**. El botón y Enter ejecutan el modo
+1. En **Documentos**, elige **Respuesta con citas** (modo inicial de la portada)
+   para **Responder**, o **Fragmentos** para **Buscar evidencia**. El botón y Enter ejecutan el modo
    elegido. El POST envía una pregunta normalizada de 1 a 500 puntos de código Unicode.
 2. Mientras se procesa, el campo, el selector y el botón quedan bloqueados.
    Botón, Enter y Reintentar comparten una guarda, incluso entre dos eventos
