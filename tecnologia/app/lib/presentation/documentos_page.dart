@@ -59,7 +59,14 @@ typedef _Consulta = ({String texto, _Operacion operacion});
 
 class _DocumentosPageState extends State<DocumentosPage> {
   final _controller = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
+  final _portadaFormKey = GlobalKey<FormState>();
+  final _consultaFormKey = GlobalKey<FormState>();
+  // Cada ubicación conserva su propio formulario. Reubicar un GlobalKey entre
+  // la portada y el compositor fijo pierde sus nodos de accesibilidad en web.
+  GlobalKey<FormState> get _formKey =>
+      widget.usarPortada && _ultimaConsulta != null
+      ? _consultaFormKey
+      : _portadaFormKey;
   _Operacion _operacion = _Operacion.buscar;
   _Consulta? _ultimaConsulta;
   Future<List<Fragmento>>? _busqueda;

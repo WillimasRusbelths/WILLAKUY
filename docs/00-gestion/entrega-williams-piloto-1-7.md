@@ -97,3 +97,10 @@ envío y de la caída de API; el reintento sigue contrastando la consulta origin
 Validación local de esta corrección: análisis Flutter sin incidencias, 79 pruebas
 aprobadas, Ruff y compilación sintáctica de los tres runners aprobados. El resultado
 de la aceptación con servicios reales corresponde a la nueva ejecución de Actions.
+
+La ejecución 45824399974 superó el recorrido inicial y detectó un segundo fallo
+en la accesibilidad del compositor después del primer envío: el formulario se
+reubicaba con el mismo GlobalKey y el DOM web quedaba sin sus controles hijos.
+Se asigna un formulario distinto a cada ubicación, compartiendo el borrador, y
+se añade una prueba de semántica y segundo envío. Validación local: 80 pruebas
+Flutter aprobadas. Se conserva la etiqueta Consulta documental y el diseño.

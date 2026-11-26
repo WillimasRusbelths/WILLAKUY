@@ -53,6 +53,39 @@ Future<void> abrir(
 }
 
 void main() {
+  testWidgets('el compositor sigue accesible y permite una segunda consulta', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final repo = FakeRepository()..onResponder = (q) async => respuesta(q);
+    await abrir(tester, repo, 1440);
+    final portada = tester.state<FormState>(find.byType(Form));
+    void comprobarCampo() {
+      final node = tester.getSemantics(
+        find.descendant(
+          of: find.byType(TextFormField),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(node.getSemanticsData().label, contains('Consulta documental'));
+      expect(node.getSemanticsData().flagsCollection.isTextField, isTrue);
+    }
+
+    comprobarCampo();
+    await tester.enterText(find.byType(TextFormField), 'primera consulta');
+    await tester.tap(find.byKey(const ValueKey('enviar-consulta')));
+    await tester.pumpAndSettle();
+    expect(tester.state<FormState>(find.byType(Form)), isNot(same(portada)));
+    comprobarCampo();
+    await tester.enterText(find.byType(TextFormField), 'segunda consulta');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    comprobarCampo();
+    expect(repo.preguntas, ['primera consulta', 'segunda consulta']);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
+
   for (final width in [320.0, 390.0, 1440.0]) {
     testWidgets(
       'portada y consulta adaptables a $width con apertura de la fuente declarada',
