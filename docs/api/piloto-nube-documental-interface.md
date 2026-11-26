@@ -1,8 +1,9 @@
 # Contrato documental del piloto en la nube
 
-Tarea 1.1 de Juan Josué. Propuesta técnica para coordinación con Henry
-(OCR y generación), Williams (Flutter) y Jhonathan (operación). El estado
-de aprobación se registra con la evidencia del equipo.
+Tarea 1.1 de Juan Josué. En el chat del 25 de noviembre de 2026, Juanjo
+comunicó la conformidad de Henry (OCR y generación), Williams (Flutter)
+y Jhonathan (operación) con el contrato publicado en el
+[PR #61](https://github.com/WillimasRusbelths/WILLAKUY/pull/61).
 Véanse el [diseño del cambio](../../openspec/changes/piloto-nube-documentos-escaneados/design.md)
 y el [OpenAPI vigente](openapi.yaml).
 
@@ -80,6 +81,29 @@ conservan su contrato y su fuente SQL.
 `test_contrato_ocr_piloto.py` valida la representación normalizada con casos
 sintéticos. `test_respuestas_http.py` comprueba la correspondencia entre disponibilidad,
 búsqueda, respuesta con cita, abstención y fallo de generación usando un
-proveedor controlado de pruebas. La validación del OCR y la búsqueda sobre
-PostgreSQL real pertenecen a las tareas 1.4 y 1.5. El acuerdo de consumidores,
-junto con estos casos, constituye la evidencia de cierre de 1.1.
+proveedor controlado de pruebas. `test_postgres.py` comprueba migraciones,
+publicación y búsqueda con PostgreSQL 16 y un adaptador OCR de prueba. El
+ensayo con Mistral se incorpora al integrar la tarea 1.4.
+
+## Activación del perfil SQL
+
+Aplicar Alembic hasta `0003_documentos_sql` o una revisión posterior y
+configurar en el backend:
+
+```dotenv
+WILLAKUY_RAG_FACTORY=willakuy_rag.recuperacion_sql:crear_retriever
+RAG_CORPUS=piloto
+```
+
+Usar el `DATABASE_URL` habitual. Este perfil prepara PostgreSQL sin
+`RAG_MODEL_MANIFEST`. La búsqueda textual usa el diccionario español y
+admite consultar el número de publicación completo. Los datos vectoriales
+anteriores se conservan en sus tablas. Para aparecer en el perfil nuevo,
+cada versión debe incorporarse y publicarse con sus páginas aprobadas.
+
+La operación interna entrega el PDF a `incorporar` con el adaptador
+`extraer_paginas`. El operador activa una versión extraída con
+`publicar(documento_id, version, paginas_revisadas)`. Los estados de fallo
+permiten un reintento explícito con `reintentar=True`. Una reserva aún marcada
+como `pendiente_ocr` devuelve su estado y evita otra llamada, incluso tras una
+interrupción del proceso con resultado incierto.
