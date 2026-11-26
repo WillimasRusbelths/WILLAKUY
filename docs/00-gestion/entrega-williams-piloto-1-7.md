@@ -33,7 +33,7 @@ existente y comprobación de hashes; no se actualizó `pubspec.lock`.
 
 - `flutter pub get --offline --enforce-lockfile`: aprobado tras preparar la caché.
 - `flutter analyze --no-pub`: sin incidencias.
-- `flutter test --no-pub --reporter expanded`: 78 pruebas aprobadas.
+- `flutter test --no-pub --reporter expanded`: 80 pruebas aprobadas.
 - `flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BASE_URL=http://127.0.0.1:8765`: aprobado.
 - `flutter test --no-pub --update-goldens test/visual_capture.dart`: seis capturas
   renderizadas por el motor Flutter, con fuentes locales y repositorio sintético
@@ -48,11 +48,21 @@ y volver al inicio mientras una solicitud está pendiente sin publicar su result
 La regresión de plazas entra explícitamente en
 su sección porque la portada inicial ahora es documental.
 
-El navegador de esta sesión no pudo ejecutarse por las restricciones de sockets
-del entorno. Las capturas proceden del motor de pruebas de Flutter. No se atribuye
-aceptación en navegador, teléfono, backend SQL ni proveedores reales a esta entrega.
-Esa integración del piloto se comprueba en 1.8/1.9 y la prueba Android en 2.3.
-No se ejecutaron suites Python porque no se modificó el backend ni los contratos.
+La ejecución [45826231512](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/45826231512)
+terminó en verde para el código `7af3181a7a13ebb088ce770bef3b511aef5c5065`
+(merge de prueba `1a6e86e9f242d0bb80b4a4f6993bb83b401717a1`). Specs e integration
+aprobados: 744 pruebas Python y 71 subtests, 80 pruebas Flutter, análisis y
+compilación web, Chromium con API/PostgreSQL, doble envío, fallos y recuperación,
+corpus S5, respaldo/restauración S6, contenedor y Compose. El artefacto
+`evidencia-s1` tiene ID `15120632153`.
+
+Las capturas adjuntas proceden del motor Flutter; la regresión de navegador se
+verificó en Actions. Los ensayos heredados de E5 solo acreditan regresión del
+repositorio: no incorporan modelos locales al nuevo piloto. La integración real
+SQL/Mistral/Groq y la aceptación pública pertenecen a 1.4–1.6 y 1.8–1.9; el teléfono
+real corresponde a 2.3. Esta actualización solo modifica documentación y conserva
+el código verificado.
+
 En la revisión visual del 26 de noviembre se empleó `CI=true` y
 `FLUTTER_SUPPRESS_ANALYTICS=true`: el modo CI evita que el detector de entorno
 del SDK consulte metadatos de instancia; el acceso inicial quedó bloqueado por
@@ -70,8 +80,8 @@ la revisión automática antes de adoptar esta configuración.
 
 Se entrega la implementación y su evidencia para revisión. Elio coordina el
 checklist de OpenSpec: no se marcó 1.7 como terminada ni se atribuyó aprobación
-conjunta. Los PR #60/#61 conservan sus autores y archivos; esta entrega se limita
-al cliente Flutter y su documentación. La integración en main no se realiza aquí.
+conjunta. Los PR #60/#61 conservan sus autores y archivos; esta entrega incluye
+el cliente Flutter, su documentación y la adaptación de sus recorridos de aceptación. La integración en main no se realiza aquí.
 
 ## Corrección de fidelidad visual · 26 de noviembre de 2026
 
@@ -104,3 +114,36 @@ reubicaba con el mismo GlobalKey y el DOM web quedaba sin sus controles hijos.
 Se asigna un formulario distinto a cada ubicación, compartiendo el borrador, y
 se añade una prueba de semántica y segundo envío. Validación local: 80 pruebas
 Flutter aprobadas. Se conserva la etiqueta Consulta documental y el diseño.
+
+## Conformidad del consumidor Flutter · 26 de noviembre de 2026
+
+Por encargo de Williams se contrastó el contrato del PR #61, commit
+`ffda5b5f5027861f08ccf0f6b2a0f797e74e69a1`, con el cliente y sus pruebas.
+Se registra conformidad técnica del consumidor HTTP Flutter para este contrato;
+no constituye aprobación global del OCR, SQL o despliegue ni revisión conjunta.
+
+| Contrato público | Evidencia del consumidor |
+| --- | --- |
+| GET buscar: consulta, resultados, límite 1–5 y lista vacía | `HttpConsultaRepository.buscar` valida la consulta devuelta, límite, hash, página desde uno, URL y puntuación finita; no depende de la escala del proveedor. |
+| POST respondida y sin_evidencia | Se validan IDs únicos, referencias de las afirmaciones y fuentes; la abstención exige listas vacías. |
+| 422, 429 GENERACION_OCUPADA, 503 GENERACION_NO_DISPONIBLE y 504 GENERACION_AGOTADA | El adaptador distingue códigos; 429 exige fuentes vacías y 503/504 conservan evidencia verificable. Los widgets permiten reintentar la consulta original. |
+| Disponibilidad 200/503 | El contrato no exige sondeo previo en Flutter; buscar conserva el manejo de 503 y reintento. La disponibilidad del nuevo perfil SQL se acepta en 1.5/1.8. |
+| Metadatos y plazas | Se conserva documento, versión, página y URL original; Plazas sigue usando su API SQL. |
+
+Referencias: `tecnologia/app/lib/data/http_consulta_repository.dart`,
+`tecnologia/app/test/documentos_responder_test.dart` y
+`tecnologia/app/test/piloto_portada_test.dart`. Las pruebas HTTP usan proveedores
+controlados; la ejecución de navegador citada verifica la regresión con servicios
+reales existentes, no una llamada a Groq/Mistral.
+
+## Entrega para revisión
+
+Se inspeccionaron capturas de inicio de escritorio y consulta móvil: jerarquía,
+paleta, buscador, fuente y compositor corresponden a la dirección visual elegida.
+Esto es revisión técnica de capturas, no aprobación visual final de Williams ni
+prueba en un teléfono. Las publicaciones vacías y funciones futuras deshabilitadas
+siguen siendo intencionales y no bloquean el alcance de 1.7.
+
+La implementación queda entregada para revisión en el PR #62. Quedan la valoración
+visual final de Williams, la revisión conjunta y la consolidación de `tasks.md` por
+Elio. No se marca la tarea cerrada ni se fusionan los PR #60, #61 o #62.
