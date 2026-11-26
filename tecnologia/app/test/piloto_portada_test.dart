@@ -78,18 +78,25 @@ void main() {
         final repo = FakeRepository()..onResponder = (q) async => respuesta(q);
         await abrir(tester, repo, width);
         expect(
-          find.text('Información clara.'),
+          find.text('Información clara. /'),
           width >= 1440 ? findsOneWidget : findsNothing,
         );
-        expect(find.text('Publicaciones recientes'), findsNothing);
+        expect(find.text('Publicaciones recientes'), findsOneWidget);
+        expect(find.byType(DropdownButton), findsNothing);
+        expect(find.text('Responder'), findsNothing);
         await tester.tap(find.text('Requisitos'));
         expect(repo.preguntas, isEmpty);
-        await tester.ensureVisible(find.text('Responder'));
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('enviar-consulta')),
+        );
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Responder'));
+        await tester.tap(find.byKey(const ValueKey('enviar-consulta')));
         await tester.pumpAndSettle();
         expect(repo.preguntas, ['¿Qué requisitos se indican para postular?']);
-        expect(find.text('Presenta el formulario.'), findsOneWidget);
+        expect(
+          find.textContaining('Presenta el formulario.', findRichText: true),
+          findsOneWidget,
+        );
         await tester.ensureVisible(find.text('Abrir PDF'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Abrir PDF'));
@@ -108,7 +115,7 @@ void main() {
     final repo = FakeRepository()..onResponder = (_) => pending.future;
     await abrir(tester, repo, 390);
     await tester.enterText(find.byType(TextFormField), 'consulta original');
-    await tester.tap(find.text('Responder'));
+    await tester.tap(find.byKey(const ValueKey('enviar-consulta')));
     await tester.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(
@@ -125,7 +132,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Evidencia recuperada'), findsOneWidget);
-    expect(find.text(fuente.texto), findsOneWidget);
+    expect(find.text('“${fuente.texto}”'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'borrador');
     repo.onResponder = (q) async => RespuestaDocumental(
       consulta: q,
@@ -142,7 +149,7 @@ void main() {
       find.text('No hay evidencia suficiente para responder esta consulta.'),
       findsOneWidget,
     );
-    expect(find.text(fuente.texto), findsNothing);
+    expect(find.text('“${fuente.texto}”'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -161,7 +168,7 @@ void main() {
     await tester.tap(find.text('Consultar plazas'));
     await tester.pumpAndSettle();
     expect(find.text('Docente de prueba'), findsOneWidget);
-    await tester.tap(find.text('Documentos'));
+    await tester.tap(find.text('Consultar'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text,
@@ -169,4 +176,87 @@ void main() {
     );
     expect(find.text('Ir a SIDWARI'), findsOneWidget);
   });
+  testWidgets(
+    'cita selecciona su fuente y volver restaura portada y navegación',
+    (tester) async {
+      final repo = FakeRepository()..onResponder = (q) async => respuesta(q);
+      await abrir(tester, repo, 390);
+      final navigation = tester.widget<NavigationBar>(
+        find.byType(NavigationBar),
+      );
+      final destinations = navigation.destinations
+          .cast<NavigationDestination>();
+      expect(destinations.map((d) => d.label), [
+        'Consultar',
+        'Explorar',
+        'Plazas',
+        'Seguimientos',
+      ]);
+      expect(destinations.map((d) => d.enabled), [true, false, true, false]);
+      await tester.enterText(find.byType(TextFormField), 'mi pregunta');
+      await tester.tap(find.byKey(const ValueKey('enviar-consulta')));
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.text('mi pregunta'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextFormField>(find.byType(TextFormField))
+            .controller!
+            .text,
+        isEmpty,
+      );
+      await tester.tap(find.byTooltip('Ver cita F1'));
+      await tester.pumpAndSettle();
+      final selected = find.byWidgetPredicate(
+        (w) =>
+            w is AnimatedContainer &&
+            w.decoration is BoxDecoration &&
+            (w.decoration! as BoxDecoration).border is Border &&
+            ((w.decoration! as BoxDecoration).border! as Border).top.width == 2,
+      );
+      expect(selected, findsOneWidget);
+      await tester.tap(find.byTooltip('Volver al inicio'));
+      await tester.pumpAndSettle();
+      expect(find.text('Publicaciones recientes'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.text(fuente.titulo), findsNothing);
+      expect(repo.preguntas, ['mi pregunta']);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'volver mientras carga no publica una respuesta tardía ni duplica el envío',
+    (tester) async {
+      final pending = Completer<RespuestaDocumental>();
+      final repo = FakeRepository()..onResponder = (_) => pending.future;
+      await abrir(tester, repo, 390);
+      await tester.enterText(find.byType(TextFormField), 'primera pregunta');
+      final send = tester
+          .widget<IconButton>(find.byKey(const ValueKey('enviar-consulta')))
+          .onPressed!;
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      send();
+      await tester.pump();
+      expect(repo.preguntas, ['primera pregunta']);
+      await tester.tap(find.byTooltip('Volver al inicio'));
+      await tester.pump();
+      expect(
+        tester.widget<TextFormField>(find.byType(TextFormField)).enabled,
+        isFalse,
+      );
+      pending.complete(respuesta('primera pregunta'));
+      await tester.pumpAndSettle();
+      expect(find.text('Publicaciones recientes'), findsOneWidget);
+      expect(
+        find.textContaining('Presenta el formulario.', findRichText: true),
+        findsNothing,
+      );
+      expect(
+        tester.widget<TextFormField>(find.byType(TextFormField)).enabled,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

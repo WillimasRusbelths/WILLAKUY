@@ -24,25 +24,16 @@ class HomeIntro extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'CONSULTA DOCUMENTAL',
-            style: text.labelSmall?.copyWith(
-              color: WillakuyColors.muted,
-              letterSpacing: 2,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            wide ? 'Información clara.' : 'Encuentra tu',
+            wide ? 'Información clara. /' : 'Encuentra tu',
             style: title.copyWith(color: WillakuyColors.navy),
           ),
           Text(
             wide ? 'Fuentes a tu alcance.' : 'próxima respuesta.',
             style: title.copyWith(color: WillakuyColors.steel),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
           Text(
-            'Consulta documentos y comprueba cada respuesta en su fuente.',
+            'Consulta documentos y encuentra publicaciones.',
             style: text.bodyLarge?.copyWith(
               color: WillakuyColors.muted,
               height: 1.5,
@@ -93,7 +84,7 @@ class _EvidenceIllustration extends StatelessWidget {
           const SizedBox(height: 28),
           Center(
             child: Container(
-              width: 150,
+              width: 166,
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -143,8 +134,8 @@ class _EvidenceIllustration extends StatelessWidget {
   );
 }
 
-class HomeGuide extends StatelessWidget {
-  const HomeGuide({super.key, this.onPlazas});
+class RecentPublications extends StatelessWidget {
+  const RecentPublications({super.key, this.onPlazas});
   final VoidCallback? onPlazas;
 
   @override
@@ -153,56 +144,52 @@ class HomeGuide extends StatelessWidget {
     children: [
       const Divider(height: 48),
       Text(
-        'De tu pregunta al documento',
+        'Publicaciones recientes',
         style: Theme.of(context).textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
           color: WillakuyColors.navy,
         ),
       ),
       const SizedBox(height: 20),
-      LayoutBuilder(
-        builder: (context, size) {
-          final steps = [
-            _step(
-              context,
-              '01',
-              'Pregunta',
-              'Escribe tu duda o una referencia documental.',
+      Container(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: WillakuyColors.pale,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.description_outlined,
+                color: WillakuyColors.navy,
+              ),
             ),
-            _step(
-              context,
-              '02',
-              'Revisa',
-              'Lee la respuesta o los fragmentos recuperados.',
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Aún no hay publicaciones para mostrar.',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Puedes realizar una consulta o revisar las plazas disponibles.',
+                    style: TextStyle(color: WillakuyColors.muted, height: 1.5),
+                  ),
+                ],
+              ),
             ),
-            _step(
-              context,
-              '03',
-              'Comprueba',
-              'Abre la fuente y contrasta la página citada.',
-            ),
-          ];
-          return size.maxWidth >= 700
-              ? Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < steps.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 24),
-                      Expanded(child: steps[i]),
-                    ],
-                  ],
-                )
-              : Column(
-                  children: [
-                    for (final step in steps) ...[
-                      step,
-                      const SizedBox(height: 18),
-                    ],
-                  ],
-                );
-        },
+          ],
+        ),
       ),
-      const Divider(height: 40),
+      const Divider(height: 32),
       Wrap(
         spacing: 16,
         runSpacing: 12,
@@ -210,62 +197,16 @@ class HomeGuide extends StatelessWidget {
           if (onPlazas != null)
             FilledButton.icon(
               onPressed: onPlazas,
-              icon: const Icon(Icons.work_outline, size: 20),
+              icon: const Icon(Icons.search, size: 20),
               label: const Text('Consultar plazas'),
             ),
-          SourceLink(uri: sidwariUrl, label: 'Ir a SIDWARI', showUrl: false),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Text(
-        'SIDWARI abre el seguimiento de expedientes en el sitio oficial de la DREA.',
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(color: WillakuyColors.muted),
-      ),
-    ],
-  );
-
-  Widget _step(
-    BuildContext context,
-    String number,
-    String title,
-    String detail,
-  ) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: WillakuyColors.pale,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          number,
-          style: const TextStyle(
-            color: WillakuyColors.steel,
-            fontWeight: FontWeight.w700,
+          SourceLink(
+            uri: sidwariUrl,
+            label: 'Ir a SIDWARI',
+            showUrl: false,
+            outlined: true,
           ),
-        ),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              detail,
-              style: const TextStyle(color: WillakuyColors.muted, height: 1.5),
-            ),
-          ],
-        ),
+        ],
       ),
     ],
   );

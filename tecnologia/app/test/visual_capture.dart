@@ -63,14 +63,14 @@ void main() {
             find.byType(TextFormField),
             '¿Qué documentos debo presentar?',
           );
-          await tester.tap(find.text('Responder'));
+          await tester.tap(find.byKey(const ValueKey('enviar-consulta')));
           await tester.pumpAndSettle();
         }
         expect(tester.takeException(), isNull);
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile(
-            '../../../docs/00-gestion/evidencia-piloto-williams-1-7/${viewport.$3}-$state.png',
+            '../../../docs/00-gestion/evidencia-piloto-williams-1-7/${viewport.$3}-$state-revisado.png',
           ),
         );
       });

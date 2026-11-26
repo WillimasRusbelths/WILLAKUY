@@ -25,7 +25,7 @@ ThemeData willakuyTheme() {
     useMaterial3: true,
     fontFamily: 'RobotoLocal',
     colorScheme: scheme,
-    scaffoldBackgroundColor: WillakuyColors.background,
+    scaffoldBackgroundColor: Colors.white,
   );
   return base.copyWith(
     textTheme: base.textTheme.apply(

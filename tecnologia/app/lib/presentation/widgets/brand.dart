@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 
 class WillakuyBrand extends StatelessWidget {
-  const WillakuyBrand({super.key});
+  const WillakuyBrand({super.key, this.compact = false});
+  final bool compact;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -11,17 +12,18 @@ class WillakuyBrand extends StatelessWidget {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(
-          width: 34,
-          height: 38,
-          child: CustomPaint(painter: _Mark()),
+        SizedBox(
+          width: compact ? 28 : 34,
+          height: compact ? 32 : 38,
+          child: const CustomPaint(painter: _Mark()),
         ),
         const SizedBox(width: 12),
         Text(
           'WILLAKUY',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
-            letterSpacing: 1,
+            fontSize: compact ? 20 : 24,
+            letterSpacing: .5,
             color: WillakuyColors.navy,
           ),
         ),
