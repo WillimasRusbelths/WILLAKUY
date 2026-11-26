@@ -1334,6 +1334,7 @@ name = "willakuy-rag"
 version = "0.1.0"
 source = { editable = "tecnologia/rag" }
 dependencies = [
+    { name = "httpx" },
     { name = "huggingface-hub" },
     { name = "numpy" },
     { name = "pgvector" },
@@ -1355,6 +1356,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "httpx", specifier = "==0.28.1" },
     { name = "huggingface-hub", specifier = "==0.35.3" },
     { name = "numpy", specifier = "==2.3.4" },
     { name = "pgvector", specifier = "==0.4.1" },
