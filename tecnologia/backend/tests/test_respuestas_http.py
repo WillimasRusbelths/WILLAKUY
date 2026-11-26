@@ -212,6 +212,46 @@ def test_fallo_seguro_y_recuperacion_sin_reinicio(entorno, fallo, status, assert
         assert len(entorno[1].llamadas) == 2
 
 
+@pytest.mark.parametrize(
+    "fallo,status,codigo",
+    [
+        (None, 200, None),
+        (RuntimeError("cuota del proveedor de prueba agotada"), 503, "GENERACION_NO_DISPONIBLE"),
+        (TimeoutError(), 504, "GENERACION_AGOTADA"),
+    ],
+    ids=["respuesta", "cuota-proveedor", "tiempo-agotado"],
+)
+def test_busqueda_y_respuesta_comparten_procedencia(entorno, fallo, status, codigo, assert_schema):
+    retriever, servicio = entorno
+    servicio.fallo = fallo
+    app = construir(entorno)
+    with TestClient(app) as client:
+        listo(client, app)
+        disponibilidad = client.get("/api/v1/documentos/disponibilidad")
+        assert disponibilidad.status_code == 200
+        assert disponibilidad.json() == {"estado": "disponible"}
+        busqueda = client.get("/api/v1/documentos/buscar", params={"q": "formulario"})
+        assert busqueda.status_code == 200
+        assert_schema(busqueda.json(), "BusquedaDocumental")
+        assert busqueda.json()["resultados"] == retriever.fragmentos
+
+        respuesta = client.post(PATH, json={"consulta": "formulario"})
+        assert respuesta.status_code == status
+        body = respuesta.json()
+        assert_schema(body, "RespuestaDocumental" if codigo is None else f"ErrorGeneracion{status}")
+        esperado = {"cita_id": "F1", **busqueda.json()["resultados"][0]}
+        esperado.pop("puntuacion")
+        assert body["fuentes"] == [esperado]
+        assert body["fuentes"][0]["pagina"] == 2
+        if codigo is None:
+            assert body["estado"] == "respondida"
+            assert body["afirmaciones"][0]["citas"] == ["F1"]
+        else:
+            assert body["codigo"] == codigo
+            assert body["id_solicitud"] == respuesta.headers["X-Request-ID"]
+            assert "afirmaciones" not in body
+
+
 def test_fallo_rag_no_publica_fuentes_parciales(entorno):
     app = construir(entorno)
     with TestClient(app) as client:
