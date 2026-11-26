@@ -1,0 +1,193 @@
+openapi: 3.1.0
+info:
+  title: WILLAKUY - Catálogo de publicaciones
+  version: 0.1.0
+  description: Borrador de la tarea 2.1 de Juanjo para coordinar con Flutter.
+paths:
+  /api/v1/publicaciones:
+    get:
+      operationId: listarPublicaciones
+      description: El listado combina los filtros y pagina solo las publicaciones visibles.
+      parameters:
+      - name: q
+        in: query
+        schema: {type: string, minLength: 1, maxLength: 200, pattern: '\S'}
+      - name: tipo
+        in: query
+        schema: {$ref: '#/components/schemas/Etiqueta'}
+      - name: anio
+        in: query
+        schema: {type: integer, minimum: 1900, maximum: 9999}
+      - name: ugel
+        in: query
+        schema: {$ref: '#/components/schemas/Etiqueta'}
+      - name: pagina
+        in: query
+        schema: {type: integer, minimum: 1, maximum: 2147483647, default: 1}
+      responses:
+        '200':
+          description: Página de resúmenes. Sin coincidencias o fuera de rango devuelve items vacío.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PaginaPublicaciones'}
+        '422': {$ref: '#/components/responses/EntradaInvalida'}
+        '503': {$ref: '#/components/responses/ServicioNoDisponible'}
+  /api/v1/publicaciones/opciones:
+    get:
+      operationId: consultarOpcionesPublicaciones
+      responses:
+        '200':
+          description: Tipos, años y UGEL del catálogo visible.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OpcionesPublicaciones'}
+        '422': {$ref: '#/components/responses/EntradaInvalida'}
+        '503': {$ref: '#/components/responses/ServicioNoDisponible'}
+  /api/v1/publicaciones/desde-documento:
+    get:
+      operationId: encontrarPublicacionDesdeDocumento
+      description: Resuelve el par documento y versión de una cita pública a su ficha visible actual.
+      parameters:
+      - name: documento_id
+        in: query
+        required: true
+        schema: {$ref: '#/components/schemas/DocumentoId'}
+      - name: version
+        in: query
+        required: true
+        schema: {$ref: '#/components/schemas/VersionDocumento'}
+      responses:
+        '200': {$ref: '#/components/responses/FichaVisible'}
+        '404': {$ref: '#/components/responses/PublicacionNoEncontrada'}
+        '422': {$ref: '#/components/responses/EntradaInvalida'}
+        '503': {$ref: '#/components/responses/ServicioNoDisponible'}
+  /api/v1/publicaciones/{publicacion_id}:
+    get:
+      operationId: consultarPublicacion
+      parameters:
+      - name: publicacion_id
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/PublicacionId'}
+      responses:
+        '200': {$ref: '#/components/responses/FichaVisible'}
+        '404': {$ref: '#/components/responses/PublicacionNoEncontrada'}
+        '422': {$ref: '#/components/responses/EntradaInvalida'}
+        '503': {$ref: '#/components/responses/ServicioNoDisponible'}
+components:
+  headers:
+    Solicitud:
+      description: Identificador generado por el servidor. Coincide con id_solicitud en errores.
+      schema: {type: string}
+  responses:
+    FichaVisible:
+      description: Ficha actual con relaciones públicas verificadas.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/FichaPublicacion'}
+    EntradaInvalida:
+      description: ENTRADA_INVALIDA. Incluye parámetros inválidos o repetidos.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/Solicitud'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    PublicacionNoEncontrada:
+      description: NO_ENCONTRADO. Misma respuesta para identificadores inexistentes y no públicos.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/Solicitud'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    ServicioNoDisponible:
+      description: SERVICIO_NO_DISPONIBLE. Fallo recuperable del almacenamiento.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/Solicitud'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        codigo: {type: string}
+        mensaje: {type: string}
+        id_solicitud: {type: string}
+      required: [codigo, mensaje, id_solicitud]
+    Etiqueta:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: '\S'
+    PublicacionId:
+      type: string
+      pattern: '^[a-zA-Z0-9_-]{1,80}$'
+    DocumentoId:
+      type: string
+      minLength: 1
+      maxLength: 200
+      pattern: '\S'
+    VersionDocumento:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    CamposPublicacion:
+      type: object
+      required: [id, titulo, tipo, fecha_publicacion, ugel, fuente_url, version]
+      properties:
+        id: {$ref: '#/components/schemas/PublicacionId'}
+        titulo: {type: string, minLength: 1, pattern: '\S'}
+        tipo: {$ref: '#/components/schemas/Etiqueta'}
+        fecha_publicacion: {type: string, format: date}
+        ugel:
+          anyOf:
+          - {$ref: '#/components/schemas/Etiqueta'}
+          - {type: 'null'}
+        fuente_url:
+          type: string
+          format: uri
+          pattern: '^https?://[^/@\s?#]+(?:[/?#][^\s]*)?$'
+        version: {$ref: '#/components/schemas/VersionDocumento'}
+    ResumenPublicacion:
+      allOf:
+      - {$ref: '#/components/schemas/CamposPublicacion'}
+      unevaluatedProperties: false
+    FichaPublicacion:
+      allOf:
+      - {$ref: '#/components/schemas/CamposPublicacion'}
+      - type: object
+        required: [relacionadas]
+        properties:
+          relacionadas:
+            type: array
+            items: {$ref: '#/components/schemas/ResumenPublicacion'}
+      unevaluatedProperties: false
+    PaginaPublicaciones:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, tamano, total]
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          items: {$ref: '#/components/schemas/ResumenPublicacion'}
+        pagina: {type: integer, minimum: 1, maximum: 2147483647}
+        tamano: {type: integer, const: 20}
+        total: {type: integer, minimum: 0}
+    OpcionesPublicaciones:
+      type: object
+      additionalProperties: false
+      required: [tipos, anios, ugels]
+      properties:
+        tipos:
+          type: array
+          uniqueItems: true
+          items: {$ref: '#/components/schemas/Etiqueta'}
+        anios:
+          type: array
+          uniqueItems: true
+          items: {type: integer, minimum: 1900, maximum: 9999}
+        ugels:
+          type: array
+          uniqueItems: true
+          items: {$ref: '#/components/schemas/Etiqueta'}
