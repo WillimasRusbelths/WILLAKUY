@@ -29,12 +29,14 @@ class DocumentosPage extends StatefulWidget {
     this.usarPortada = false,
     this.respuestaInicial = false,
     this.onPlazas,
+    this.onPublicacion,
     this.controller,
   });
   final DocumentosController? controller;
   final bool usarPortada;
   final bool respuestaInicial;
   final VoidCallback? onPlazas;
+  final ValueChanged<FuenteRespuesta>? onPublicacion;
   final ConsultaRepository repository;
 
   @override
@@ -623,11 +625,13 @@ class _DocumentosPageState extends State<DocumentosPage> {
               ? EvidenciaDisponible(
                   fuentes: error.fuentes.values,
                   mostrarPasajes: widget.usarPortada,
+                  onPublicacion: widget.onPublicacion,
                 )
               : null,
           builder: (datos) => RespuestaDocumentalView(
             respuesta: datos,
             mostrarFuentes: widget.usarPortada,
+            onPublicacion: widget.onPublicacion,
           ),
         ),
     ];
