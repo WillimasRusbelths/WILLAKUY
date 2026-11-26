@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "sintetico": true,
+  "convocatoria_id": "CONV-DEMO-2027-A",
+  "documentos": [
+    {
+      "id": "pn12-cronograma",
+      "archivo": "cronograma.pdf",
+      "tipo": "cronograma",
+      "titulo": "CRONOGRAMA DEMO-2027-001",
+      "origen": "Creación sintética del equipo para evaluación; sin institución ni personas reales.",
+      "uso_permitido": "Pruebas internas y ensayo OCR/generación con proveedores del piloto; sin datos personales.",
+      "paginas": [
+        {
+          "pagina": 1,
+          "lineas": [
+            "Convocatoria sintética CONV-DEMO-2027-A.",
+            "Inscripción: del 04 al 08 de enero de 2027.",
+            "Evaluación documental: 11 de enero de 2027.",
+            "La inscripción se realiza en la mesa virtual de demostración."
+          ]
+        },
+        {
+          "pagina": 2,
+          "lineas": [
+            "Publicación de resultados: 12 de enero de 2027.",
+            "Reclamos: 13 de enero de 2027, de 09:00 a 13:00.",
+            "Adjudicación: 15 de enero de 2027.",
+            "Horario de referencia: hora de Perú (UTC-5)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pn12-resolucion",
+      "archivo": "resolucion.pdf",
+      "tipo": "resolucion",
+      "titulo": "RESOLUCIÓN DEMO-2027-014",
+      "origen": "Creación sintética del equipo para evaluación; sin institución ni personas reales.",
+      "uso_permitido": "Pruebas internas y ensayo OCR/generación con proveedores del piloto; sin datos personales.",
+      "paginas": [
+        {
+          "pagina": 1,
+          "lineas": [
+            "Convocatoria sintética CONV-DEMO-2027-A.",
+            "Artículo 1. Aprobar las bases de la convocatoria de demostración.",
+            "Esta resolución es un documento sintético sin validez administrativa."
+          ]
+        },
+        {
+          "pagina": 2,
+          "lineas": [
+            "Artículo 2. Presentar el formulario DEMO-A y copia simple del diploma.",
+            "Artículo 3. No se requiere pago por derecho de inscripción.",
+            "Artículo 4. La revisión corresponde al Comité de Prueba Alfa."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pn12-plazas",
+      "archivo": "plazas.pdf",
+      "tipo": "cuadro_plazas",
+      "titulo": "CUADRO DE PLAZAS DEMO-2027-003",
+      "origen": "Creación sintética del equipo para evaluación; sin institución ni personas reales.",
+      "uso_permitido": "Pruebas internas y ensayo OCR/generación con proveedores del piloto; sin datos personales.",
+      "paginas": [
+        {
+          "pagina": 1,
+          "lineas": [
+            "Convocatoria sintética CONV-DEMO-2027-A.",
+            "Las filas son datos de evaluación; no representan ofertas de trabajo."
+          ],
+          "tabla": {
+            "columnas": [
+              "Código",
+              "Centro ficticio",
+              "UGEL ficticia",
+              "Especialidad",
+              "Horas"
+            ],
+            "filas": [
+              [
+                "PLZ-DEMO-101",
+                "Centro de Prueba Norte",
+                "UGEL-DEMO-A",
+                "Matemática",
+                "20"
+              ],
+              [
+                "PLZ-DEMO-102",
+                "Centro de Prueba Sur",
+                "UGEL-DEMO-A",
+                "Comunicación",
+                "30"
+              ]
+            ]
+          }
+        },
+        {
+          "pagina": 2,
+          "lineas": [
+            "Cada código identifica una fila del cuadro de demostración.",
+            "El cuadro documental no sustituye el servicio SQL de plazas."
+          ],
+          "tabla": {
+            "columnas": [
+              "Código",
+              "Centro ficticio",
+              "UGEL ficticia",
+              "Especialidad",
+              "Horas"
+            ],
+            "filas": [
+              [
+                "PLZ-DEMO-103",
+                "Centro de Prueba Este",
+                "UGEL-DEMO-B",
+                "Ciencia y Tecnología",
+                "24"
+              ],
+              [
+                "PLZ-DEMO-104",
+                "Centro de Prueba Oeste",
+                "UGEL-DEMO-B",
+                "Educación Física",
+                "18"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "pn12-fe-erratas",
+      "archivo": "fe-erratas.pdf",
+      "tipo": "fe_erratas",
+      "titulo": "FE DE ERRATAS DEMO-2027-002",
+      "origen": "Creación sintética del equipo para evaluación; sin institución ni personas reales.",
+      "uso_permitido": "Pruebas internas y ensayo OCR/generación con proveedores del piloto; sin datos personales.",
+      "paginas": [
+        {
+          "pagina": 1,
+          "lineas": [
+            "Convocatoria sintética CONV-DEMO-2027-A.",
+            "Corrige CRONOGRAMA DEMO-2027-001, página 2.",
+            "Donde dice: Adjudicación: 15 de enero de 2027.",
+            "Debe decir: Adjudicación: 18 de enero de 2027.",
+            "Solo cambia la adjudicación; las demás fechas permanecen iguales."
+          ]
+        }
+      ]
+    }
+  ]
+}
