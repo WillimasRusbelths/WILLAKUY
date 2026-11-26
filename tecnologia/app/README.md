@@ -4,7 +4,8 @@
 
 La portada usa azul medianoche, blanco y gris pizarra, con navegación adaptada
 al ancho. La aplicación abre **Consultar** con un buscador y una sola flecha de envío.
-El menú de opciones de la consulta mantiene la búsqueda de **Fragmentos** sin generación. Los clientes no acceden a
+El menú **Modo de consulta** de la cabecera permite seleccionar **Fragmentos**
+antes del primer envío, sin llamar al generador. Los clientes no acceden a
 Mistral o Groq directamente: se mantienen el repositorio HTTP y sus contratos.
 
 Incluye ejemplos que rellenan el borrador sin enviarlo, consulta con fuentes,

@@ -259,4 +259,23 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets(
+    'el menú permite buscar fragmentos desde inicio sin llamar al generador',
+    (tester) async {
+      final repo = FakeRepository();
+      await abrir(tester, repo, 1440);
+      await tester.tap(find.byTooltip('Modo de consulta'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buscar fragmentos'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'formulario');
+      await tester.tap(find.byKey(const ValueKey('enviar-consulta')));
+      await tester.pumpAndSettle();
+      expect(repo.consultas, ['formulario']);
+      expect(repo.preguntas, isEmpty);
+      expect(find.text('Documento de prueba'), findsOneWidget);
+      expect(find.text('Página 2'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

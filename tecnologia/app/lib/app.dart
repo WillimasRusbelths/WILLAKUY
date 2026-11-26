@@ -79,6 +79,7 @@ class _ShellState extends State<_Shell> {
                           onPressed: _documentos.volverAlInicio,
                           icon: const Icon(Icons.arrow_back),
                         ),
+                      if (_selected == 0) _modoConsulta(),
                       _avisos(),
                     ],
                   )
@@ -87,14 +88,24 @@ class _ShellState extends State<_Shell> {
                     'Consulta',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   )
-                : const WillakuyBrand(compact: true),
+                : const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: WillakuyBrand(compact: true),
+                  ),
             bottom: const PreferredSize(
               preferredSize: Size.fromHeight(1),
               child: Divider(height: 1),
             ),
-            actions: wide || consulta
+            actions: wide
                 ? null
-                : [_avisos(), const SizedBox(width: 8)],
+                : consulta
+                ? [_modoConsulta()]
+                : [
+                    if (_selected == 0) _modoConsulta(),
+                    _avisos(),
+                    const SizedBox(width: 8),
+                  ],
           ),
           body: IndexedStack(
             index: _selected == 2 ? 1 : 0,
@@ -172,6 +183,17 @@ class _ShellState extends State<_Shell> {
         );
       },
     ),
+  );
+
+  Widget _modoConsulta() => PopupMenuButton<bool>(
+    tooltip: 'Modo de consulta',
+    icon: const Icon(Icons.more_horiz),
+    onSelected: (respuesta) =>
+        _documentos.seleccionarModo(respuesta: respuesta),
+    itemBuilder: (context) => const [
+      PopupMenuItem(value: true, child: Text('Respuesta con citas')),
+      PopupMenuItem(value: false, child: Text('Buscar fragmentos')),
+    ],
   );
 
   Widget _avisos() => const Tooltip(

@@ -113,6 +113,28 @@ def esperar_documental(process, api_url, timeout, *, evidencia=None):
             )
 
 
+def seleccionar_busqueda_documental(page):
+    """Selecciona el GET desde la navegación y el menú visibles del piloto."""
+    page.get_by_role("button", name="Consultar", exact=True).click()
+    page.get_by_role("button", name="Modo de consulta", exact=True).click()
+    opcion = page.get_by_text("Buscar fragmentos", exact=True).or_(
+        page.get_by_label("Buscar fragmentos", exact=True)
+    )
+    opcion.first.click()
+
+
+def completar_consulta(page, consulta):
+    """Escribe en el editor activo de Flutter, también tras vaciar el compositor."""
+    campo = page.get_by_role("textbox", name=re.compile("Consulta documental"))
+    campo.click()
+    expect(campo).to_have_attribute("autocorrect", "on")
+    expect(campo).to_be_focused()
+    campo.press("ControlOrMeta+A")
+    page.keyboard.insert_text(consulta)
+    expect(campo).to_have_value(consulta)
+    return campo
+
+
 def browser_checks(page, web_url, api_url, *, with_model, screenshot):
     responses = []
     page.on(
@@ -123,6 +145,7 @@ def browser_checks(page, web_url, api_url, *, with_model, screenshot):
     )
     page.goto(web_url, wait_until="networkidle")
     page.locator("flt-semantics-placeholder").evaluate("element => element.click()")
+    page.get_by_role("button", name="Plazas", exact=True).click()
     expect(page.get_by_role("button", name="Ver detalle").first).to_be_visible(timeout=30000)
     page.get_by_role("button", name="Ver detalle").first.click()
     expect(page.get_by_label("Código: DEMO-001", exact=False).first).to_be_visible()
@@ -141,15 +164,9 @@ def browser_checks(page, web_url, api_url, *, with_model, screenshot):
     page.get_by_label("UGEL-DEMO-A", exact=True).last.click()
     expect(page.get_by_label("1 plazas encontradas", exact=False).first).to_be_visible()
     assert any("ugel=UGEL-DEMO-A" in response.url for response in responses)
-    page.get_by_role("tab", name=re.compile("Documentos")).click()
-    field = page.get_by_role("textbox", name=re.compile("Consulta documental"))
+    seleccionar_busqueda_documental(page)
     query = "Qué formulario se requiere para postular?"
-    # Flutter 3.35.7 activa el editor después del foco y entonces configura
-    # autocorrect. Antes solo existe el input semántico, aún sin sus eventos.
-    field.click()
-    expect(field).to_have_attribute("autocorrect", "on")
-    field.fill(query)
-    expect(field).to_have_value(query)
+    completar_consulta(page, query)
     with page.expect_request(
         lambda request: (
             request.url.startswith(api_url + "/api/v1/documentos/buscar?")
@@ -229,6 +246,7 @@ def browser_duplicate_check(page, api_url, output):
     flag = output / "demorar-busqueda"
     flag.touch()
     try:
+        completar_consulta(page, "Qué formulario se requiere para postular?")
         button = page.get_by_role("button", name="Buscar evidencia")
         box = button.bounding_box()
         with page.expect_response(
@@ -236,7 +254,10 @@ def browser_duplicate_check(page, api_url, output):
         ) as received:
             # Eventos reales consecutivos, sin el auto-wait que serializaría dos locator.click().
             page.mouse.click(
-                box["x"] + box["width"] / 2, box["y"] + box["height"] / 2, click_count=2, delay=20
+                box["x"] + box["width"] / 2,
+                box["y"] + box["height"] / 2,
+                click_count=2,
+                delay=20,
             )
             expect(button).to_be_disabled()
             page.keyboard.press("Enter")
@@ -244,7 +265,11 @@ def browser_duplicate_check(page, api_url, output):
         expect(button).to_be_enabled()
         expect(page.get_by_label("Página 2", exact=False).first).to_be_visible()
         assert len(requests) == 1, "Se emitió más de una solicitud durante el doble envío."
-        return {"solicitudes": len(requests), "demora_controlada_ms": 750, "resultado": "aprobado"}
+        return {
+            "solicitudes": len(requests),
+            "demora_controlada_ms": 750,
+            "resultado": "aprobado",
+        }
     finally:
         flag.unlink(missing_ok=True)
         page.remove_listener("request", observe)
@@ -257,7 +282,10 @@ def failed_model_checks(process, api_url, output):
         assert client.get("/api/v1/catalogos").status_code == 200
         assert client.get("/api/v1/plazas").json()["total"] == 2
         assert client.get("/api/v1/plazas/demo-001").status_code == 200
-        for path in ["/api/v1/documentos/disponibilidad", "/api/v1/documentos/buscar?q=formulario"]:
+        for path in [
+            "/api/v1/documentos/disponibilidad",
+            "/api/v1/documentos/buscar?q=formulario",
+        ]:
             response = client.get(path)
             assert response.status_code == 503
             assert response.json()["codigo"] == "SERVICIO_NO_DISPONIBLE"
@@ -422,7 +450,11 @@ def main():
             )
             assert json.loads(rejected)["codigo"] == "ENTRADA_INVALIDA"
             report["checks"].extend(
-                ["evaluador_real_cargado", "evaluador_real_vacio", "pdf_invalido_rechazado"]
+                [
+                    "evaluador_real_cargado",
+                    "evaluador_real_vacio",
+                    "pdf_invalido_rechazado",
+                ]
             )
         else:
             environment["RAG_MODEL_MANIFEST"] = str(output / "modelo-no-disponible.json")
@@ -540,6 +572,7 @@ def main():
                         report["checks"].append("db_documental_caida_recuperada_sin_recarga")
                     api.terminate()
                     api.wait(timeout=10)
+                    completar_consulta(page, "Qué formulario se requiere para postular?")
                     page.get_by_role("button", name="Buscar evidencia").click()
                     expect(page.get_by_role("button", name="Reintentar")).to_be_visible()
                     if not args.without_model:
@@ -572,12 +605,7 @@ def main():
                                     output / f"api-{label}.log",
                                 ) as failed_api:
                                     evidence = failed_model_checks(failed_api, api_url, output)
-                                    field = page.get_by_role(
-                                        "textbox", name=re.compile("Consulta documental")
-                                    )
-                                    field.click()
-                                    expect(field).to_have_attribute("autocorrect", "on")
-                                    field.fill("borrador que no debe enviarse")
+                                    completar_consulta(page, "borrador que no debe enviarse")
                                     with page.expect_response(
                                         lambda r: "/documentos/buscar?" in r.url
                                     ) as response:
@@ -591,7 +619,10 @@ def main():
                                     ).to_be_visible()
                                     report["fallos_modelo"].append({"escenario": label, **evidence})
                             report["checks"].extend(
-                                ["modelo_ausente_sql_operativo", "modelo_alterado_sql_operativo"]
+                                [
+                                    "modelo_ausente_sql_operativo",
+                                    "modelo_alterado_sql_operativo",
+                                ]
                             )
                     with server(
                         [

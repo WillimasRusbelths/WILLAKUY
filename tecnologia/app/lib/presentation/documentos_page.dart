@@ -12,6 +12,8 @@ import 'widgets/respuesta_documental_view.dart';
 class DocumentosController extends ChangeNotifier {
   bool enConsulta = false;
   VoidCallback? _volver;
+  void Function(bool)? _modo;
+  void seleccionarModo({required bool respuesta}) => _modo?.call(respuesta);
   void volverAlInicio() => _volver?.call();
   void _mostrar(bool activo) {
     if (enConsulta == activo) return;
@@ -70,11 +72,14 @@ class _DocumentosPageState extends State<DocumentosPage> {
     super.initState();
     if (widget.respuestaInicial) _operacion = _Operacion.responder;
     widget.controller?._volver = _volverAlInicio;
+    widget.controller?._modo = (respuesta) =>
+        _seleccionar(respuesta ? _Operacion.responder : _Operacion.buscar);
   }
 
   @override
   void dispose() {
     widget.controller?._volver = null;
+    widget.controller?._modo = null;
     _controller.dispose();
     super.dispose();
   }

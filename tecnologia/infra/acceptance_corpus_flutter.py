@@ -3,14 +3,19 @@
 import argparse
 import json
 import os
-import re
 import sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from tecnologia.infra.acceptance import esperar_documental, run, server
+from tecnologia.infra.acceptance import (
+    completar_consulta,
+    esperar_documental,
+    run,
+    seleccionar_busqueda_documental,
+    server,
+)
 from tecnologia.infra.testing import ROOT, temporary_databases
 from tecnologia.rag.tests.evaluar_corpus_s5 import (
     AUXILIAR,
@@ -29,13 +34,8 @@ def buscar(page, consulta, *, web_url=WEB, api_url=API):
     ruta = api_url + "/api/v1/documentos/buscar"
     page.goto(web_url, wait_until="networkidle")
     page.locator("flt-semantics-placeholder").evaluate("element => element.click()")
-    page.get_by_role("tab", name=re.compile("Documentos")).click()
-    campo = page.get_by_role("textbox", name=re.compile("Consulta documental"))
-    campo.click()
-    expect(campo).to_have_attribute("autocorrect", "on")
-    expect(campo).to_be_focused()
-    page.keyboard.insert_text(consulta)
-    expect(campo).to_have_value(consulta)
+    seleccionar_busqueda_documental(page)
+    completar_consulta(page, consulta)
     with page.expect_response(
         lambda response: (
             response.url.startswith(ruta + "?")

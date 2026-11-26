@@ -82,3 +82,18 @@ botón redundante, ejemplos compactos, bloque Publicaciones recientes y accesos
 inferiores. La respuesta usa una pregunta en una banda superior, citas [1], fuente
 en una tarjeta azul clara y campo fijo para continuar. El botón Volver restaura
 la portada. El catálogo real continúa en 2.2 y no se inventan filas para rellenarlo.
+
+## Corrección del recorrido de GitHub Actions
+
+La ejecución 45822573937 aprobó las pruebas Flutter y la compilación, pero falló
+al buscar Ver detalle en la portada: el recorrido anterior suponía Plazas como
+pantalla inicial. Se actualizan los runners de aceptación, corpus y restauración
+para entrar explícitamente en Plazas y Consultar. La búsqueda de fragmentos puede
+seleccionarse antes de enviar desde el menú Modo de consulta, sin llamar al generador.
+Se mantiene la comprobación del GET y de las mismas fuentes, páginas, versiones,
+abstención, fallos y recuperación. El compositor vacío se rellena antes del doble
+envío y de la caída de API; el reintento sigue contrastando la consulta original.
+
+Validación local de esta corrección: análisis Flutter sin incidencias, 79 pruebas
+aprobadas, Ruff y compilación sintáctica de los tres runners aprobados. El resultado
+de la aceptación con servicios reales corresponde a la nueva ejecución de Actions.
