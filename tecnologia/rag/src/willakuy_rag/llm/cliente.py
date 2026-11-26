@@ -109,15 +109,18 @@ class ClienteChatCompletions:
             # el mensaje podría incluir la URL, cabeceras o el cuerpo del proveedor.
             raise GeneracionError(MotivoGeneracion.RESPUESTA_INVALIDA) from None
 
-    async def _llamar(self, mensajes: list[dict[str, str]]) -> SalidaGenerador:
-        httpx = self._httpx
-        cuerpo = {
+    def _cuerpo(self, mensajes: list[dict[str, str]]) -> dict:
+        return {
             "model": self._modelo,
             "messages": mensajes,
             "temperature": 0,
             "max_tokens": self._max_tokens,
             "stream": False,
         }
+
+    async def _llamar(self, mensajes: list[dict[str, str]]) -> SalidaGenerador:
+        httpx = self._httpx
+        cuerpo = self._cuerpo(mensajes)
         async with httpx.AsyncClient(
             transport=self._transporte,
             verify=self._verify,
