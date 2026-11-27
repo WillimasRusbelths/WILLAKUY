@@ -1,6 +1,6 @@
 import 'consulta_repository.dart';
 
-/// Modelos de presentación; el contrato HTTP de 2.1 sigue pendiente.
+/// Modelos del consumidor del contrato HTTP de catálogo #69.
 class Publicacion {
   const Publicacion({
     required this.id,
@@ -61,7 +61,7 @@ class OpcionesCatalogo {
   final List<int> anios;
 }
 
-/// Puerto para conectar 2.1 sin asumir sus URLs, JSON ni equivalencia de IDs.
+/// La ficha tiene identidad independiente del documento/versión de una cita.
 abstract interface class CatalogoRepository {
   Future<OpcionesCatalogo> opciones();
   Future<PaginaPublicaciones> listar(FiltroCatalogo filtro);

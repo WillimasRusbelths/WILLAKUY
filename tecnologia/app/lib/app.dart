@@ -9,6 +9,7 @@ import 'presentation/documentos_page.dart';
 import 'presentation/plazas_page.dart';
 import 'presentation/theme.dart';
 import 'presentation/widgets/brand.dart';
+import 'presentation/widgets/ultimas_publicaciones.dart';
 
 class WillakuyApp extends StatelessWidget {
   const WillakuyApp({
@@ -124,6 +125,19 @@ class _ShellState extends State<_Shell> {
                 controller: _documentos,
                 usarPortada: true,
                 respuestaInicial: true,
+                recientes: widget.catalogo is CatalogoPendiente
+                    ? null
+                    : UltimasPublicaciones(
+                        repository: widget.catalogo,
+                        onAbrir: (id) => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => PublicacionPage(
+                              repository: widget.catalogo,
+                              id: id,
+                            ),
+                          ),
+                        ),
+                      ),
                 onPlazas: () => _select(2),
                 onPublicacion: (cita) => Navigator.of(context).push(
                   MaterialPageRoute<void>(

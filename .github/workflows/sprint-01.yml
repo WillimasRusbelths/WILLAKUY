@@ -157,3 +157,61 @@ jobs:
           path: .artifacts/
           include-hidden-files: true
           if-no-files-found: ignore
+
+  catalogo_flutter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16@sha256:33198da2828a14c30348d2ccb4750833d5ed9a44c88d840a0e523d7417120337
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local-ci-example
+          POSTGRES_DB: willakuy_ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d willakuy_ci_test"
+          --health-interval 3s --health-timeout 3s --health-retries 30
+    env:
+      WILLAKUY_TEST_ADMIN_URL: postgresql+psycopg://postgres:local-ci-example@127.0.0.1:5432/willakuy_ci_test
+      HF_HUB_DISABLE_XET: "1"
+      HF_HUB_VERBOSITY: error
+      FLUTTER_SUPPRESS_ANALYTICS: "true"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Obtener backend de catálogo de Juanjo para integración 2.2
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: WillimasRusbelths/WILLAKUY
+          ref: 1d5f07b0f1412f116cff827679af45666bf49375
+          path: .integration/catalogo-backend
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: 0.12.23
+      - run: uv sync --project .integration/catalogo-backend --locked --all-packages --group acceptance
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: 3.35.7
+          channel: stable
+          cache: true
+      - name: Construir Flutter web para el catálogo real
+        working-directory: tecnologia/app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BASE_URL=http://127.0.0.1:8000
+      - run: uv run --project .integration/catalogo-backend --no-sync playwright install --with-deps chromium
+      - name: Aceptar catálogo 2.2 con Flutter API y PostgreSQL reales
+        run: uv run --project .integration/catalogo-backend --no-sync python -m tecnologia.infra.acceptance_catalogo_flutter --backend .integration/catalogo-backend
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: evidencia-catalogo-2-2
+          path: .artifacts/catalogo-2-2/
+          if-no-files-found: ignore

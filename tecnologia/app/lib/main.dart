@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'app.dart';
 import 'core/app_config.dart';
 import 'data/http_consulta_repository.dart';
+import 'data/http_catalogo_repository.dart';
 
 void main() {
   const baseUrl = String.fromEnvironment('API_BASE_URL');
@@ -27,9 +28,11 @@ void main() {
     );
     return;
   }
+  final client = http.Client();
   runApp(
     WillakuyApp(
-      repository: HttpConsultaRepository(config: config, client: http.Client()),
+      repository: HttpConsultaRepository(config: config, client: client),
+      catalogo: HttpCatalogoRepository(config: config, client: client),
     ),
   );
 }

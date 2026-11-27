@@ -1,68 +1,95 @@
-# Williams · avance 2.2: Explorar y ficha compartida
+# Williams · 2.2: Explorar y ficha del catálogo HTTP
 
-## Alcance entregado
+## Resultado
 
-Construcción independiente del frontend sobre el PR #62, commit
-`b55710367df15d610c0578d25a306a6ec9270965`, sin incluir el lote de Elio del PR #66.
-Mantiene Flutter 3.35.7, lockfile, paleta azul medianoche/blanco/gris y consulta de 1.7.
+Explorar y la ficha compartida consumen el catálogo de Juanjo. `main.dart` inyecta
+`HttpCatalogoRepository` con el mismo `API_BASE_URL` y cliente HTTP de la consulta.
+No usa publicaciones ficticias ni un catálogo simulado en producción. Se conserva
+el estilo azul medianoche, blanco y gris de la portada 1.7.
 
-- Explorar habilitado en navegación de escritorio y móvil.
-- Consulta por texto y filtros de tipo, año y UGEL, opciones suministradas por el repositorio.
-- Aplicación explícita de filtros, limpieza, paginación, carga, vacío y error con reintento.
-- El reintento y cambio de página conservan filtros aplicados aunque se edite el borrador.
-- Guarda de concurrencia para botón, Enter y paginación; conservación del estado al navegar.
-- Ficha compartida con fecha, fuente y publicaciones relacionadas navegables.
-- Acceso Ver publicación desde las fuentes de una respuesta, incluidas fuentes de un fallo
-  de generación; [1] sigue resaltando la evidencia y Abrir PDF conserva su acción.
-- Desde una cita se transportan documento y versión a un método de resolución separado:
-  no se supone que documento_id sea el ID de publicación. El pasaje, página y PDF originales
-  quedan visibles incluso si falla la ficha. Si cambia la versión se indica expresamente.
-
-## Dependencia de 2.1
-
-Al revisar el 26 de noviembre de 2026 no se encontró contrato de catálogo en el OpenAPI
-vigente ni en los PR abiertos. El PR #63 (`0944c87b2156c935db0e5a7931ec87c6856f1740`)
-es 1.5: persistencia y recuperación SQL; no define el catálogo de 2.1.
-
-`CatalogoRepository` y sus modelos son un puerto de presentación **provisional**;
-no constituyen un contrato HTTP aprobado. El cliente de producción usa
-`CatalogoPendiente`, que muestra un mensaje de preparación: no devuelve listas sintéticas,
-no usa un mock HTTP ni llama endpoints inventados. La inyección de datos solo se usa en tests.
-
-Para completar 2.2 con Juanjo hay que contrastar:
-
-| Acuerdo de 2.1 | Conexión pendiente en Flutter |
+| Función | Comportamiento |
 | --- | --- |
-| Rutas y cuerpos de listado/detalle, filtros y opciones | Adaptador HTTP, validación de respuestas y pruebas de transporte sobre ejemplos acordados. |
-| Paginación, estados y errores 404/422/503 | Conservar distinción entre vacío, inexistente/privado y fallo técnico. |
-| Identidad estable de publicación y documento/versión de una cita | Implementar `desdeDocumento` sin equiparar IDs o resolver por títulos. |
-| Fecha, fuente, versión y relaciones/correcciones revisadas | Mostrar metadatos del servidor sin inferir vigencia ni relaciones desde el texto. |
+| Explorar | Filtros por texto (hasta 200 caracteres), tipo, año y UGEL combinados por AND; opciones del servidor. |
+| Listado | Página desde uno, 20 registros, total, vacío válido incluso fuera de rango; no inventa filas. |
+| Reintento | Conserva filtros y página aplicados aunque el usuario edite el borrador. Guarda de envío durante carga. |
+| Ficha | Fecha y fuente actuales, publicaciones relacionadas verificadas y navegación de retorno. |
+| Desde cita | Resuelve documento_id + versión sin equiparar IDs; conserva página, pasaje y PDF citado, incluso si falla la ficha. |
+| Otra versión | Indica la diferencia y mantiene separados los enlaces del PDF histórico y de la ficha actual. |
+| Portada | Publicaciones recientes reales, hasta tres de la primera página ordenada por el servidor; carga, vacío y error con reintento. |
+| Fallos | Distingue 404/422/503; preserva código e id_solicitud sin mostrar mensajes internos arbitrarios. |
 
-Después: conectar el adaptador al mismo `API_BASE_URL`, probar con el catálogo real y
-verificar navegación a fichas desde citas/relacionadas y apertura exacta de fuentes.
-Publicaciones recientes de la portada sigue sin datos hasta este acuerdo. Android,
-seguimientos y avisos conservan sus propias tareas. No se marca 2.2 completada.
+El adaptador valida forma y metadatos: hash SHA-256, fecha existente, identidad,
+URL HTTP(S) sin credenciales, paginación, opciones y relaciones no anidadas. Rechaza
+respuestas incoherentes. No infiere relaciones, vigencia de plazas ni hechos desde
+el texto. Sin cambios del backend, contrato compartido ni dependencias de Flutter.
 
-## Validación
+## Contrato contrastado
 
-- `flutter analyze --no-pub`: sin incidencias.
-- `flutter test --no-pub --reporter expanded`: **90 pruebas aprobadas**, 10 nuevas de 2.2.
-- `flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BASE_URL=http://127.0.0.1:8000`: aprobado.
-- Anchos de pruebas: 320, 390 y 1440; texto móvil ampliado a 1.6.
-- Fuentes externas verificadas mediante el adaptador de plataforma controlado en test:
-  URL de cita histórica y URL actual se abren por separado, sin reescribir la primera.
-- `flutter test --no-pub --update-goldens test/visual_catalogo.dart`: cuatro capturas
-  del motor Flutter con fuentes locales y datos sintéticos exclusivos de test.
-- No se atribuye aceptación de un catálogo real ni captura de teléfono/navegador.
-- Comandos ejecutados con `CI=true`, analítica deshabilitada y dependencias existentes.
+- Contrato #69: `42976908e0080f91ea0e865a04056dcaa0bef60d`.
+- API #70: `1d5f07b0f1412f116cff827679af45666bf49375`.
+- Referencias: `docs/api/catalogo-piloto-interface.md` y
+  `docs/api/catalogo-piloto.openapi.yaml` en esas ramas de Juanjo.
+- Rutas GET: `/api/v1/publicaciones`, `/opciones`, `/{publicacion_id}` y
+  `/desde-documento?documento_id=...&version=...` bajo la raíz de publicaciones.
+- El cuerpo usa `fecha_publicacion`, `fuente_url`, `relacionadas` y `ugel: null`
+  para alcance general. `q` se omite si está vacío. No se renombra el contrato.
 
-## Capturas de referencia
+La implementación anterior de la interfaz era independiente y usaba un puerto de
+presentación pendiente de 2.1. Ese bloqueo queda resuelto por los PR #69 y #70. El
+fallback `CatalogoPendiente` solo permanece para construcciones de app sin repositorio
+inyectado (compatibilidad de pruebas); el arranque real inyecta el adaptador HTTP.
+
+## Validación local
+
+Flutter 3.35.7 / Dart 3.9.2, lockfile sin cambios, `CI=true` y analítica deshabilitada:
+
+- `flutter analyze --no-pub`: limpio.
+- `flutter test --no-pub --reporter expanded`: **110 pruebas aprobadas**.
+- Veinte pruebas nuevas del transporte: cuatro rutas, UTF-8 y parámetros codificados,
+  filtros, histórico a actual, 404/422/503, validación de entradas sin HTTP, metadatos
+  malformados, campos extra, fechas, URLs, opciones duplicadas, timeout y fallo de red.
+- Se conserva la cobertura de widgets de anchos 320/390/1440 y texto ampliado 1.6,
+  paginación, borrador/reintento, fuente original, relacionadas y regreso al catálogo.
+- Ruff y compilación sintáctica del runner de integración comprobados.
+- Las capturas previas ilustran el diseño con datos sintéticos de test; no sustituyen
+  la aceptación HTTP ni representan contenido del catálogo real.
+
+## Aceptación integrada reproducible
+
+La sesión local no tiene PostgreSQL ni navegador ejecutable. Se añade el job
+`catalogo_flutter` en GitHub Actions para verificar **API, PostgreSQL y Flutter reales**.
+Obtiene el backend exacto de #70 en un checkout separado, instala su lockfile y ejecuta
+`tecnologia.infra.acceptance_catalogo_flutter`. No fusiona esos archivos en la rama
+Flutter ni altera el backend de la regresión histórica. La CI existente se conserva.
+
+El runner crea una base PostgreSQL 16 temporal propia, migra hasta el catálogo,
+siembra 22 publicaciones públicas, una privada y una versión histórica revisada.
+Solo son fixtures sintéticas. Usa el recuperador SQL sin E5 ni llamadas a OCR/Groq.
+
+Comprueba recientes, filtros AND, paginación real de 20, ficha y fuente exacta,
+relaciones, vacío, caída real de DB 503 y recuperación con la consulta original,
+resolución histórica a ficha actual, 404 indistinguible para privado/inexistente,
+422 y el acceso a ficha desde evidencia recuperada de generación no disponible.
+Las navegaciones a fuentes example.org se capturan con respuesta controlada de
+prueba: acredita la URL solicitada, no la representación de un PDF institucional.
+
+El artefacto `evidencia-catalogo-2-2` contiene `resultado.json`, commits de ambas
+partes y capturas del navegador; `apto` solo se marca true al terminar todos los
+casos. El resultado efectivo de Actions se registra en el PR #67. Una suite de
+transporte con dobles no se presenta como aceptación de SQL o navegador.
+
+## Capturas del diseño anterior (solo datos de prueba)
 
 | Escritorio | Móvil |
 | --- | --- |
 | ![Explorar escritorio](evidencia-williams-2-2/web-explorar.png) | ![Explorar móvil](evidencia-williams-2-2/movil-explorar.png) |
 | ![Ficha escritorio](evidencia-williams-2-2/web-ficha.png) | ![Ficha móvil](evidencia-williams-2-2/movil-ficha.png) |
 
-Las publicaciones DEMO pertenecen únicamente al repositorio de pruebas de las capturas;
-la app de producción no las presenta como datos disponibles. Revisión conjunta, integración
-de dependencias y actualización de `tasks.md` permanecen pendientes; sin merge a main.
+## Revisión y cierre
+
+Entrega de implementación y evidencia para revisión conjunta. Elio consolida
+`tasks.md`; no se marca cierre conjunto ni se fusiona a main desde esta tarea.
+El despliegue público, Android y seguimientos mantienen sus tareas 1.8, 2.3 y 3.3.
+Los PR de backend siguen abiertos: la aceptación fija sus commits sin afirmar que
+ya están integrados en main. El PR #68 de Android debe incorporar después esta
+actualización del cliente, preservando su configuración HTTPS.
