@@ -102,12 +102,15 @@ def escribir(page, value):
 
 
 def bajar_hasta(page, locator):
-    for _ in range(12):
+    # Flutter expone un proxy de scroll nativo al activar accesibilidad web.
+    # Desplazar ese proxy produce el evento de scroll que consume el motor.
+    scroll = page.locator("flt-semantics:has(> flt-semantics-scroll-overflow)")
+    expect(scroll.first).to_be_attached()
+    for _ in range(16):
         if locator.count() and locator.is_visible():
             return
-        page.mouse.move(900, 600)
-        page.mouse.wheel(0, 1800)
-        page.wait_for_timeout(120)
+        scroll.evaluate_all("(nodes) => nodes.forEach(el => el.scrollBy(0, 700))")
+        page.wait_for_timeout(200)
     expect(locator).to_be_visible()
 
 
