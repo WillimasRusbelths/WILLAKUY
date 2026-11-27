@@ -13,7 +13,7 @@ from sqlalchemy import create_engine, func, inspect, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from willakuy_backend import plazas
+from willakuy_backend import catalogo_publicaciones, plazas
 from willakuy_backend.api import create_app
 from willakuy_backend.config import Settings
 from willakuy_backend.db import PlazaRegistro
@@ -68,8 +68,13 @@ def engine():
             "rag_fragmento",
             "documento_sql_version",
             "documento_sql_pagina",
+            "catalogo_publicacion",
+            "catalogo_relacion",
         }
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0003_documentos_sql"
+        assert (
+            conn.scalar(text("SELECT version_num FROM alembic_version"))
+            == "0004_catalogo_publicaciones"
+        )
     comprobacion = subprocess.run(
         [sys.executable, "-m", "alembic", "check"],
         cwd=BACKEND,
@@ -232,12 +237,140 @@ def test_perfil_documental_sql_desde_api(db, monkeypatch, assert_schema):
         assert cliente.get("/api/v1/plazas").json()["total"] > 0
 
 
+def sembrar_version_catalogo(
+    session, documento, version, *, corpus="catalogo-demo", activo=True, revisada=True, numero=None
+):
+    datos = {
+        "corpus": corpus,
+        "documento": documento,
+        "version": version,
+        "titulo": f"Documento sintético {documento}",
+        "fuente": f"https://example.org/{documento}-{version[:2]}.pdf",
+        "activo": activo,
+        "revisada": revisada,
+        "numero": numero,
+    }
+    session.execute(
+        text("""
+        INSERT INTO documento_sql_version
+            (corpus, documento_id, version, titulo, fuente_url, numero_normalizado,
+             paginas, estado, activo)
+        VALUES (:corpus, :documento, :version, :titulo, :fuente, :numero,
+                1, 'extraida', :activo)
+        """),
+        datos,
+    )
+    session.execute(
+        text("""
+        INSERT INTO documento_sql_pagina
+            (corpus, documento_id, version, pagina, texto, requiere_revision, revisada)
+        VALUES (:corpus, :documento, :version, 1,
+                'Contenido sintético para comprobar adjudicación', false, :revisada)
+        """),
+        datos,
+    )
+
+
+def test_catalogo_filtros_y_paginacion(engine):
+    with Session(engine) as session, session.begin():
+        corpus = "catalogo-listado"
+        for orden in range(21):
+            documento = f"documento-{orden:02}"
+            sembrar_version_catalogo(
+                session, documento, f"{orden:064x}", corpus=corpus, numero=f"demo{orden:02}"
+            )
+            catalogo_publicaciones.registrar_publicacion(
+                session,
+                corpus,
+                f"pub-{orden:02}",
+                documento,
+                tipo="Convocatoria",
+                fecha_publicacion=date(2026, 11, 26),
+                ugel="Huamanga" if orden == 0 else None,
+                publica=True,
+            )
+
+        catalogo = catalogo_publicaciones
+        consulta = catalogo.listar(session, corpus, q="adjudicación")
+        assert (consulta["pagina"], consulta["tamano"], consulta["total"]) == (1, 20, 21)
+        assert [fila["id"] for fila in consulta["items"]] == [f"pub-{i:02}" for i in range(20)]
+        assert [fila["id"] for fila in catalogo.listar(session, corpus, pagina=2)["items"]] == [
+            "pub-20"
+        ]
+        assert catalogo.listar(session, corpus, pagina=3) == {
+            "items": [],
+            "pagina": 3,
+            "tamano": 20,
+            "total": 21,
+        }
+        filtrada = catalogo.listar(
+            session,
+            corpus,
+            q="N.º DEMO-00",
+            tipo="Convocatoria",
+            anio=2026,
+            ugel="Huamanga",
+        )
+        assert [fila["id"] for fila in filtrada["items"]] == ["pub-00"]
+        assert catalogo.listar(session, corpus, anio=2025)["total"] == 0
+        assert catalogo.opciones(session, corpus) == {
+            "tipos": ["Convocatoria"],
+            "anios": [2026],
+            "ugels": ["Huamanga"],
+        }
+        assert catalogo.opciones(session, "otro-corpus") == {"tipos": [], "anios": [], "ugels": []}
+
+
+def test_catalogo_relaciones_visibles_y_resolucion_de_cita_historica(engine):
+    with Session(engine) as session, session.begin():
+        catalogo = catalogo_publicaciones
+        corpus = "catalogo-demo"
+        previa, actual, pendiente, errata, privada = (caracter * 64 for caracter in "abcde")
+        sembrar_version_catalogo(session, "cronograma", previa, activo=False)
+        sembrar_version_catalogo(session, "cronograma", actual)
+        sembrar_version_catalogo(session, "cronograma", pendiente, activo=False, revisada=False)
+        sembrar_version_catalogo(session, "fe-erratas", errata)
+        sembrar_version_catalogo(session, "borrador", privada)
+
+        for publicacion, documento, tipo, visible in (
+            ("pub-cronograma", "cronograma", "Convocatoria", True),
+            ("pub-correccion", "fe-erratas", "Fe de erratas", True),
+            ("pub-borrador", "borrador", "Borrador", False),
+        ):
+            catalogo.registrar_publicacion(
+                session,
+                corpus,
+                publicacion,
+                documento,
+                tipo=tipo,
+                fecha_publicacion=date(2026, 11, 26),
+                publica=visible,
+            )
+        catalogo.vincular(session, corpus, "pub-cronograma", "pub-correccion")
+        catalogo.vincular(session, corpus, "pub-correccion", "pub-cronograma")
+        catalogo.vincular(session, corpus, "pub-cronograma", "pub-borrador")
+
+        ficha = catalogo.desde_documento(session, corpus, "cronograma", previa)
+        assert ficha == catalogo.detalle(session, corpus, "pub-cronograma")
+        assert ficha["version"] == actual
+        assert ficha["fuente_url"] == "https://example.org/cronograma-bb.pdf"
+        assert [relacion["id"] for relacion in ficha["relacionadas"]] == ["pub-correccion"]
+        assert ficha["relacionadas"][0]["fuente_url"] == "https://example.org/fe-erratas-dd.pdf"
+        assert catalogo.detalle(session, corpus, "pub-correccion")["relacionadas"][0]["id"] == (
+            "pub-cronograma"
+        )
+        assert catalogo.desde_documento(session, corpus, "cronograma", pendiente) is None
+        assert catalogo.desde_documento(session, corpus, "cronograma", errata) is None
+        assert catalogo.desde_documento(session, corpus, "borrador", privada) is None
+        assert catalogo.detalle(session, "otro-corpus", "pub-cronograma") is None
+
+
 def test_compatibilidad_del_esquema_restaurado(engine):
     with engine.connect() as conn:
         vector = conn.scalar(text("SELECT extversion FROM pg_extension WHERE extname = 'vector'"))
         assert vector
         reporte = verificar_esquema_restaurado(conn, pgvector_esperado=vector)
-    assert reporte == {"alembic": ["0003_documentos_sql"], "pgvector": vector}
+    assert reporte == {"alembic": ["0004_catalogo_publicaciones"], "pgvector": vector}
 
 
 def test_compatibilidad_rechaza_pgvector_distinto(engine):
