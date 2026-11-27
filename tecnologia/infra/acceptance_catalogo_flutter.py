@@ -92,7 +92,7 @@ def sembrar(url):
 
 
 def escribir(page, value):
-    campo = page.get_by_role("textbox", name=re.compile(r"^Buscar publicaciones(?:\n|$)"))
+    campo = page.get_by_role("textbox", name=re.compile(r"^Buscar publicaciones(?:\s|$)"))
     campo.click()
     expect(campo).to_have_attribute("autocorrect", "on")
     expect(campo).to_be_focused()
