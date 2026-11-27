@@ -179,6 +179,12 @@ def test_perfil_documental_sql_desde_api(db, monkeypatch, assert_schema):
         await recuperador.publicar(datos["documento_id"], version["version"], [1])
         assert await recuperador.buscar("recepción") == []
 
+        pregunta = await recuperador.buscar("¿Cuáles son los papeles que debo presentar?")
+        assert [(r["pagina"], r["version"]) for r in pregunta] == [(1, version["version"])]
+        por_numero = await recuperador.buscar("Busca resolución DEMO-18.")
+        assert [(r["pagina"], r["version"]) for r in por_numero] == [(1, version["version"])]
+        assert await recuperador.buscar("¿Cuál es la remuneración?") == []
+
         async def ocr_incompleto(_):
             return [{"pagina": 1, "texto": "Datos nuevos", "requiere_revision": False}]
 
