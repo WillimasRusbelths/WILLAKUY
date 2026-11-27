@@ -2,13 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'domain/consulta_repository.dart';
+import 'domain/catalogo_repository.dart';
+import 'presentation/explorar_page.dart';
+import 'presentation/publicacion_page.dart';
 import 'presentation/documentos_page.dart';
 import 'presentation/plazas_page.dart';
 import 'presentation/theme.dart';
 import 'presentation/widgets/brand.dart';
+import 'presentation/widgets/ultimas_publicaciones.dart';
 
 class WillakuyApp extends StatelessWidget {
-  const WillakuyApp({super.key, required this.repository});
+  const WillakuyApp({
+    super.key,
+    required this.repository,
+    this.catalogo = const CatalogoPendiente(),
+  });
+  final CatalogoRepository catalogo;
   final ConsultaRepository repository;
 
   @override
@@ -19,12 +28,13 @@ class WillakuyApp extends StatelessWidget {
     supportedLocales: const [Locale('es')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     theme: willakuyTheme(),
-    home: _Shell(repository: repository),
+    home: _Shell(repository: repository, catalogo: catalogo),
   );
 }
 
 class _Shell extends StatefulWidget {
-  const _Shell({required this.repository});
+  const _Shell({required this.repository, required this.catalogo});
+  final CatalogoRepository catalogo;
   final ConsultaRepository repository;
   @override
   State<_Shell> createState() => _ShellState();
@@ -41,7 +51,7 @@ class _ShellState extends State<_Shell> {
   }
 
   void _select(int index) {
-    if (index != 0 && index != 2) return;
+    if (index < 0 || index > 2) return;
     setState(() => _selected = index);
   }
 
@@ -108,15 +118,37 @@ class _ShellState extends State<_Shell> {
                   ],
           ),
           body: IndexedStack(
-            index: _selected == 2 ? 1 : 0,
+            index: _selected,
             children: [
               DocumentosPage(
                 repository: widget.repository,
                 controller: _documentos,
                 usarPortada: true,
                 respuestaInicial: true,
+                recientes: widget.catalogo is CatalogoPendiente
+                    ? null
+                    : UltimasPublicaciones(
+                        repository: widget.catalogo,
+                        onAbrir: (id) => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => PublicacionPage(
+                              repository: widget.catalogo,
+                              id: id,
+                            ),
+                          ),
+                        ),
+                      ),
                 onPlazas: () => _select(2),
+                onPublicacion: (cita) => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => PublicacionPage(
+                      repository: widget.catalogo,
+                      cita: cita,
+                    ),
+                  ),
+                ),
               ),
+              ExplorarPage(repository: widget.catalogo),
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1200),
@@ -150,13 +182,16 @@ class _ShellState extends State<_Shell> {
                       label: 'Consultar',
                     ),
                     NavigationDestination(
-                      enabled: false,
                       icon: Icon(
                         Icons.layers_outlined,
                         color: WillakuyColors.muted,
                       ),
                       label: 'Explorar',
-                      tooltip: 'Explorar · Próximamente',
+                      selectedIcon: Icon(
+                        Icons.layers_outlined,
+                        color: Colors.white,
+                      ),
+                      tooltip: 'Explorar',
                     ),
                     NavigationDestination(
                       icon: Icon(
@@ -211,7 +246,7 @@ class _ShellState extends State<_Shell> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Tooltip(
-          message: index == 1 || index == 3 ? '$title · Próximamente' : title,
+          message: index == 3 ? '$title · Próximamente' : title,
           child: TextButton(
             style: TextButton.styleFrom(
               foregroundColor: WillakuyColors.navy,
@@ -225,7 +260,7 @@ class _ShellState extends State<_Shell> {
               ),
               minimumSize: const Size(64, 42),
             ),
-            onPressed: index == 0 || index == 2 ? () => _select(index) : null,
+            onPressed: index <= 2 ? () => _select(index) : null,
             child: Text(title),
           ),
         ),
