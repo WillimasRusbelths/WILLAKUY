@@ -21,6 +21,8 @@ _TABLAS = {
     "rag_fragmento",
     "documento_sql_version",
     "documento_sql_pagina",
+    "catalogo_publicacion",
+    "catalogo_relacion",
 }
 _PGVECTOR = text("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
 

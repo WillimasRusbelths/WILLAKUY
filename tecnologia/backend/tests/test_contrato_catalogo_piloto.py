@@ -29,7 +29,11 @@ def validar_dato(schema, dato):
 
 def test_borrador_y_errores_compatibles(contrato):
     validate(BORRADOR)
-    assert BORRADOR["components"]["schemas"]["Error"] == contrato["components"]["schemas"]["Error"]
+    for grupo, definiciones in BORRADOR["components"].items():
+        for nombre, definicion in definiciones.items():
+            assert contrato["components"][grupo][nombre] == definicion
+    for ruta, operacion in BORRADOR["paths"].items():
+        assert contrato["paths"][ruta] == operacion
     listado = BORRADOR["paths"]["/api/v1/publicaciones"]["get"]
     assert {p["name"] for p in listado["parameters"]} == {"q", "tipo", "anio", "ugel", "pagina"}
     resolucion = BORRADOR["paths"]["/api/v1/publicaciones/desde-documento"]["get"]
@@ -68,8 +72,36 @@ def test_ficha_con_fe_de_erratas_y_resumen_sin_recursion():
         {"version": "hash no válido"},
         {"ugel": ""},
         {"id": "../privada"},
+        {"id": "opciones"},
+        {"id": "desde-documento"},
     ],
 )
 def test_rechaza_metadatos_invalidos(cambio):
     with pytest.raises(ValidationError):
         validar_dato("ResumenPublicacion", {**RESUMEN, **cambio})
+
+
+@pytest.mark.parametrize(
+    "ruta,params",
+    [
+        ("", {"pagina": "0"}),
+        ("", {"pagina": "1.0"}),
+        ("", {"anio": "10000"}),
+        ("", {"q": " "}),
+        ("", [("ugel", "Huanta"), ("ugel", "Huamanga")]),
+        ("/desde-documento", {"documento_id": "doc-demo", "version": "sin-hash"}),
+        ("/desde-documento", {"version": "a" * 64}),
+        ("/ficha.invalida", {}),
+    ],
+)
+def test_api_rechaza_entrada_invalida_sin_postgres(client, ruta, params):
+    respuesta = client.get("/api/v1/publicaciones" + ruta, params=params)
+    assert respuesta.status_code == 422
+    assert respuesta.json()["codigo"] == "ENTRADA_INVALIDA"
+    assert respuesta.json()["id_solicitud"] == respuesta.headers["X-Request-ID"]
+
+
+def test_api_catalogo_indica_fallo_de_postgres(client):
+    respuesta = client.get("/api/v1/publicaciones/opciones")
+    assert respuesta.status_code == 503
+    assert respuesta.json()["codigo"] == "SERVICIO_NO_DISPONIBLE"
