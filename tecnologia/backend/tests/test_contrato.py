@@ -44,12 +44,15 @@ def test_contrato_versionado_y_ejemplos(contrato, assert_schema):
     for operaciones in contrato["paths"].values():
         for operacion in operaciones.values():
             for respuesta in operacion["responses"].values():
+                if "$ref" in respuesta:
+                    ref = respuesta["$ref"].rsplit("/", 1)[-1]
+                    respuesta = contrato["components"]["responses"][ref]
                 contenido = respuesta["content"]["application/json"]
                 nombre = contenido["schema"]["$ref"].rsplit("/", 1)[1]
                 valores = (
                     [contenido["example"]]
                     if "example" in contenido
-                    else [e["value"] for e in contenido["examples"].values()]
+                    else [e["value"] for e in contenido.get("examples", {}).values()]
                 )
                 for ejemplo in valores:
                     assert_schema(ejemplo, nombre)

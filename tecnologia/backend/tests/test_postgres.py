@@ -274,6 +274,15 @@ def sembrar_version_catalogo(
 def test_catalogo_filtros_y_paginacion(engine):
     with Session(engine) as session, session.begin():
         corpus = "catalogo-listado"
+        with pytest.raises(IntegrityError), session.begin_nested():
+            catalogo_publicaciones.registrar_publicacion(
+                session,
+                corpus,
+                "opciones",
+                "doc-reservado",
+                tipo="Convocatoria",
+                fecha_publicacion=date(2026, 11, 26),
+            )
         for orden in range(21):
             documento = f"documento-{orden:02}"
             sembrar_version_catalogo(
@@ -321,7 +330,7 @@ def test_catalogo_filtros_y_paginacion(engine):
         assert catalogo.opciones(session, "otro-corpus") == {"tipos": [], "anios": [], "ugels": []}
 
 
-def test_catalogo_relaciones_visibles_y_resolucion_de_cita_historica(engine):
+def test_catalogo_relaciones_visibles_y_resolucion_de_cita_historica(engine, assert_schema):
     with Session(engine) as session, session.begin():
         catalogo = catalogo_publicaciones
         corpus = "catalogo-demo"
@@ -363,6 +372,44 @@ def test_catalogo_relaciones_visibles_y_resolucion_de_cita_historica(engine):
         assert catalogo.desde_documento(session, corpus, "cronograma", errata) is None
         assert catalogo.desde_documento(session, corpus, "borrador", privada) is None
         assert catalogo.detalle(session, "otro-corpus", "pub-cronograma") is None
+
+    app = create_app(Settings(os.environ["WILLAKUY_TEST_DATABASE_URL"], rag_corpus=corpus))
+    with TestClient(app) as cliente:
+        raiz = "/api/v1/publicaciones"
+        opciones = cliente.get(f"{raiz}/opciones")
+        assert opciones.status_code == 200
+        assert_schema(opciones.json(), "OpcionesPublicaciones")
+        assert opciones.json() == {
+            "tipos": ["Convocatoria", "Fe de erratas"],
+            "anios": [2026],
+            "ugels": [],
+        }
+        listado = cliente.get(raiz, params={"tipo": "Convocatoria", "anio": 2026, "pagina": 1})
+        assert listado.status_code == 200
+        assert_schema(listado.json(), "PaginaPublicaciones")
+        assert [item["id"] for item in listado.json()["items"]] == ["pub-cronograma"]
+        vacio = cliente.get(raiz, params={"pagina": 3})
+        assert vacio.json() == {"items": [], "pagina": 3, "tamano": 20, "total": 2}
+
+        detalle = cliente.get(f"{raiz}/pub-cronograma")
+        historica = cliente.get(
+            f"{raiz}/desde-documento", params={"documento_id": "cronograma", "version": previa}
+        )
+        assert detalle.status_code == historica.status_code == 200
+        assert_schema(historica.json(), "FichaPublicacion")
+        assert detalle.json() == historica.json()
+        assert historica.json()["version"] == actual
+        assert historica.json()["relacionadas"][0]["id"] == "pub-correccion"
+        for respuesta in (
+            cliente.get(f"{raiz}/pub-borrador"),
+            cliente.get(
+                f"{raiz}/desde-documento",
+                params={"documento_id": "cronograma", "version": pendiente},
+            ),
+        ):
+            assert respuesta.status_code == 404
+            assert respuesta.json()["codigo"] == "NO_ENCONTRADO"
+            assert respuesta.json()["id_solicitud"] == respuesta.headers["X-Request-ID"]
 
 
 def test_compatibilidad_del_esquema_restaurado(engine):

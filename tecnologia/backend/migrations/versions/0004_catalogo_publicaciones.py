@@ -22,6 +22,9 @@ def upgrade():
         sa.UniqueConstraint("corpus", "documento_id", name="uq_catalogo_publicacion_documento"),
         sa.CheckConstraint("id ~ '^[a-zA-Z0-9_-]{1,80}$'", name="ck_catalogo_publicacion_id"),
         sa.CheckConstraint(
+            "id NOT IN ('opciones', 'desde-documento')", name="ck_catalogo_publicacion_id_reservado"
+        ),
+        sa.CheckConstraint(
             "btrim(tipo) <> '' AND (ugel IS NULL OR btrim(ugel) <> '')",
             name="ck_catalogo_publicacion_etiquetas",
         ),

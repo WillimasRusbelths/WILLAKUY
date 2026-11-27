@@ -33,6 +33,7 @@ inválidos o parámetros repetidos con HTTP 422.
 
 - `id` identifica la ficha durante todo su ciclo de vida. El `documento_id`
   identifica la evidencia recuperada y `version` es el SHA-256 del PDF.
+  Los identificadores `opciones` y `desde-documento` se reservan para las rutas.
   La resolución consulta el par exacto de una cita pública. Si coincide con
   una versión histórica publicada, devuelve la ficha actual de esa publicación.
   La UI conserva el enlace original de la cita y puede comparar el hash recibido
@@ -50,6 +51,8 @@ inválidos o parámetros repetidos con HTTP 422.
   del almacenamiento para que la pantalla ofrezca reintentar. Ambos siguen
   el formato `Error` vigente con `id_solicitud` y `X-Request-ID`.
 
-El borrador está separado del OpenAPI de producción hasta coordinarlo con
-los consumidores e implementar las rutas. Los ejemplos del contrato se
-validan con casos sintéticos en las pruebas del backend.
+La rama de Juanjo incorpora estas rutas al [OpenAPI de la API](openapi.yaml).
+Las pruebas comprueban que coincide con el borrador del PR y verifican ejemplos
+sintéticos. Para consultar un catálogo concreto, el backend usa el mismo
+`RAG_CORPUS` que la recuperación documental. El acuerdo con los consumidores
+se registra antes de integrar la entrega.
