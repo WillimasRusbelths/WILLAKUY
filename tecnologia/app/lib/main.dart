@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'app.dart';
@@ -10,7 +11,13 @@ void main() {
   const baseUrl = String.fromEnvironment('API_BASE_URL');
   AppConfig config;
   try {
-    config = AppConfig(baseUrl);
+    config = AppConfig(
+      baseUrl,
+      requireHttps:
+          kReleaseMode &&
+          !kIsWeb &&
+          defaultTargetPlatform == TargetPlatform.android,
+    );
   } on ArgumentError {
     runApp(
       const MaterialApp(
