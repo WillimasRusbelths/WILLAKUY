@@ -11,10 +11,12 @@ class RespuestaDocumentalView extends StatelessWidget {
     super.key,
     required this.respuesta,
     this.mostrarFuentes = false,
+    this.onPublicacion,
   });
 
   final RespuestaDocumental respuesta;
   final bool mostrarFuentes;
+  final ValueChanged<FuenteRespuesta>? onPublicacion;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +25,12 @@ class RespuestaDocumentalView extends StatelessWidget {
         message: 'No hay evidencia suficiente para responder esta consulta.',
       );
     }
-    if (mostrarFuentes) return _PilotoRespuesta(respuesta: respuesta);
+    if (mostrarFuentes) {
+      return _PilotoRespuesta(
+        respuesta: respuesta,
+        onPublicacion: onPublicacion,
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -68,7 +75,7 @@ class RespuestaDocumentalView extends StatelessWidget {
         if (mostrarFuentes) ...[
           const SizedBox(height: 8),
           for (final fuente in respuesta.fuentes.values)
-            _FuenteCard(fuente: fuente),
+            _FuenteCard(fuente: fuente, onPublicacion: onPublicacion),
         ],
       ],
     );
@@ -80,10 +87,12 @@ class EvidenciaDisponible extends StatelessWidget {
     super.key,
     required this.fuentes,
     this.mostrarPasajes = false,
+    this.onPublicacion,
   });
 
   final Iterable<FuenteRespuesta> fuentes;
   final bool mostrarPasajes;
+  final ValueChanged<FuenteRespuesta>? onPublicacion;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -97,14 +106,16 @@ class EvidenciaDisponible extends StatelessWidget {
       ),
       if (mostrarPasajes) ...[
         const SizedBox(height: 16),
-        for (final fuente in fuentes) _FuenteCard(fuente: fuente),
+        for (final fuente in fuentes)
+          _FuenteCard(fuente: fuente, onPublicacion: onPublicacion),
       ],
     ],
   );
 }
 
 class _PilotoRespuesta extends StatefulWidget {
-  const _PilotoRespuesta({required this.respuesta});
+  const _PilotoRespuesta({required this.respuesta, this.onPublicacion});
+  final ValueChanged<FuenteRespuesta>? onPublicacion;
   final RespuestaDocumental respuesta;
   @override
   State<_PilotoRespuesta> createState() => _PilotoRespuestaState();
@@ -189,6 +200,7 @@ class _PilotoRespuestaState extends State<_PilotoRespuesta> {
           key: _fuentes.putIfAbsent(fuente.citaId, GlobalKey.new),
           fuente: fuente,
           seleccionada: _seleccionada == fuente.citaId,
+          onPublicacion: widget.onPublicacion,
         ),
     ],
   );
@@ -227,9 +239,11 @@ class _FuenteCard extends StatelessWidget {
     super.key,
     required this.fuente,
     this.seleccionada = false,
+    this.onPublicacion,
   });
   final FuenteRespuesta fuente;
   final bool seleccionada;
+  final ValueChanged<FuenteRespuesta>? onPublicacion;
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
@@ -281,6 +295,12 @@ class _FuenteCard extends StatelessWidget {
             SourceLink(uri: fuente.fuente, label: 'Abrir PDF', showUrl: false),
           ],
         ),
+        if (onPublicacion != null)
+          TextButton.icon(
+            onPressed: () => onPublicacion!(fuente),
+            icon: const Icon(Icons.library_books_outlined),
+            label: const Text('Ver publicación'),
+          ),
         const Divider(height: 24),
         SelectableText(
           '“${fuente.texto}”',

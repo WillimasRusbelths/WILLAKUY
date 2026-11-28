@@ -10,6 +10,25 @@ void main() {
     );
   });
 
+  test('Android release exige HTTPS sin alterar desarrollo web/local', () {
+    expect(
+      () => AppConfig('http://10.0.2.2:8000', requireHttps: true),
+      throwsArgumentError,
+    );
+    expect(
+      () => AppConfig('http://api.example.org', requireHttps: true),
+      throwsArgumentError,
+    );
+    expect(
+      AppConfig(
+        'https://api.example.org',
+        requireHttps: true,
+      ).apiBaseUrl.scheme,
+      'https',
+    );
+    expect(AppConfig('http://10.0.2.2:8000').apiBaseUrl.host, '10.0.2.2');
+  });
+
   test(
     'rechaza configuración ausente o URL con credenciales/rutas/parámetros',
     () {
