@@ -72,10 +72,12 @@ def engine():
             "catalogo_relacion",
             "instalacion",
             "seguimiento",
+            "aviso_evento",
+            "aviso",
         }
         assert (
             conn.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0005_seguimiento_instalacion"
+            == "0006_avisos_publicacion"
         )
     comprobacion = subprocess.run(
         [sys.executable, "-m", "alembic", "check"],
@@ -419,7 +421,7 @@ def test_compatibilidad_del_esquema_restaurado(engine):
         vector = conn.scalar(text("SELECT extversion FROM pg_extension WHERE extname = 'vector'"))
         assert vector
         reporte = verificar_esquema_restaurado(conn, pgvector_esperado=vector)
-    assert reporte == {"alembic": ["0005_seguimiento_instalacion"], "pgvector": vector}
+    assert reporte == {"alembic": ["0006_avisos_publicacion"], "pgvector": vector}
 
 
 def test_compatibilidad_rechaza_pgvector_distinto(engine):
@@ -706,3 +708,140 @@ def test_seguimientos_aislados_por_instalacion_e_idempotentes(engine, assert_sch
         )
         desconocida = {"Authorization": "Bearer " + "B" * 43}
         assert cliente.get("/api/v1/seguimientos", headers=desconocida).status_code == 401
+
+
+def test_avisos_al_publicar_deduplicados_y_bloqueados_por_baja(engine, assert_schema):
+    from pypdf import PdfWriter
+    from willakuy_rag.recuperacion_sql import RecuperadorSql
+
+    url = os.environ["WILLAKUY_TEST_DATABASE_URL"]
+    corpus = "avisos-demo"
+    recuperador = RecuperadorSql(url, corpus)
+
+    def pdf(ancho):
+        escritor = PdfWriter()
+        escritor.add_blank_page(width=ancho, height=72)
+        archivo = BytesIO()
+        escritor.write(archivo)
+        return archivo.getvalue()
+
+    async def ocr(_):
+        return [{"pagina": 1, "texto": "Texto sintético de prueba", "requiere_revision": False}]
+
+    def publicar(documento, ancho, *, repetir=False):
+        """Incorpora y publica una versión con la operación real del perfil SQL."""
+
+        async def operar():
+            version = await recuperador.incorporar(
+                pdf(ancho),
+                documento_id=documento,
+                titulo=f"Documento sintético {documento}",
+                numero=None,
+                fuente_url=f"https://example.org/{documento}-{ancho}.pdf",
+                extraer_paginas=ocr,
+            )
+            for _ in range(2 if repetir else 1):
+                await recuperador.publicar(documento, version["version"], [1])
+            return version["version"]
+
+        return asyncio.run(operar())
+
+    publicar("cronograma", 80)
+    publicar("fe-erratas", 80)
+    with Session(engine) as session, session.begin():
+        for publicacion, documento, tipo in (
+            ("pub-cronograma", "cronograma", "Convocatoria"),
+            ("pub-correccion", "fe-erratas", "Fe de erratas"),
+        ):
+            catalogo_publicaciones.registrar_publicacion(
+                session,
+                corpus,
+                publicacion,
+                documento,
+                tipo=tipo,
+                fecha_publicacion=date(2026, 11, 26),
+                publica=True,
+            )
+
+    app = create_app(Settings(url, rag_corpus=corpus))
+    with TestClient(app) as cliente:
+
+        def instalar():
+            registro = cliente.post("/api/v1/instalaciones", json={"transporte": "cabecera"})
+            return {"Authorization": "Bearer " + registro.json()["credencial"]}
+
+        def avisos(cabeceras):
+            respuesta = cliente.get("/api/v1/avisos", headers=cabeceras)
+            assert respuesta.status_code == 200
+            assert_schema(respuesta.json(), "ListadoAvisos")
+            return respuesta.json()
+
+        ambos, baja, documento = instalar(), instalar(), instalar()
+        raiz = "/api/v1/seguimientos"
+        for alcance in ("documento", "convocatoria"):
+            assert cliente.put(f"{raiz}/{alcance}/pub-cronograma", headers=ambos).status_code == 201
+        assert cliente.put(f"{raiz}/documento/pub-cronograma", headers=baja).status_code == 201
+        assert cliente.delete(f"{raiz}/documento/pub-cronograma", headers=baja).status_code == 204
+        assert cliente.put(f"{raiz}/documento/pub-correccion", headers=documento).status_code == 201
+
+        # Vincular la fe de erratas, y reintentarlo, avisa una vez a quien sigue la convocatoria.
+        for _ in range(2):
+            with Session(engine) as session, session.begin():
+                catalogo_publicaciones.vincular(session, corpus, "pub-cronograma", "pub-correccion")
+        (relacionada,) = avisos(ambos)["items"]
+        assert relacionada["motivo"] == "publicacion_relacionada"
+        assert relacionada["publicacion"]["id"] == "pub-correccion"
+        assert relacionada["relacionada_con"] == "pub-cronograma"
+        assert avisos(documento)["total"] == avisos(baja)["total"] == 0
+
+        # Nueva versión de la fe de erratas: su seguidor y el de la convocatoria relacionada.
+        errata_v2 = publicar("fe-erratas", 81, repetir=True)
+        assert [a["version"] for a in avisos(documento)["items"]] == [errata_v2]
+        assert avisos(ambos)["total"] == 2
+
+        # Seguir documento y convocatoria de la misma ficha y reintentar: un único aviso.
+        cronograma_v2 = publicar("cronograma", 81, repetir=True)
+        historial = avisos(ambos)
+        assert (historial["total"], historial["pendientes"]) == (3, 3)
+        ultimo = historial["items"][0]
+        assert (ultimo["motivo"], ultimo["version"]) == ("nueva_version", cronograma_v2)
+        assert ultimo["publicacion"] == {
+            **ultimo["publicacion"],
+            "id": "pub-cronograma",
+            "version": cronograma_v2,
+        }
+        assert ultimo["leido_en"] is None
+        assert avisos(baja)["total"] == 0
+        assert avisos(documento)["total"] == 1
+
+        # La lectura es idempotente, propia y se refleja en la siguiente consulta.
+        lectura = f"/api/v1/avisos/{ultimo['id']}/lectura"
+        assert cliente.put(lectura, headers=documento).status_code == 404
+        primera = cliente.put(lectura, headers=ambos)
+        repetida = cliente.put(lectura, headers=ambos)
+        assert primera.status_code == repetida.status_code == 200
+        assert_schema(primera.json(), "Aviso")
+        assert primera.json()["leido_en"] is not None
+        assert primera.json() == repetida.json()
+        assert avisos(ambos)["pendientes"] == 2
+        assert cliente.put("/api/v1/avisos/999999/lectura", headers=ambos).status_code == 404
+
+        # Retirar todos los seguimientos aplicables impide avisos futuros y conserva el historial.
+        for alcance in ("documento", "convocatoria"):
+            assert (
+                cliente.delete(f"{raiz}/{alcance}/pub-cronograma", headers=ambos).status_code == 204
+            )
+        publicar("cronograma", 82)
+        publicar("fe-erratas", 82)
+        assert [a["id"] for a in avisos(ambos)["items"]] == [a["id"] for a in historial["items"]]
+        assert avisos(documento)["total"] == 2
+        assert (
+            cliente.get("/api/v1/avisos", params={"pagina": 2}, headers=ambos).json()["items"] == []
+        )
+
+    with engine.connect() as conn:
+        claves = conn.scalars(
+            text("SELECT clave FROM aviso_evento WHERE corpus = :corpus ORDER BY id"),
+            {"corpus": corpus},
+        ).all()
+    assert len(claves) == len(set(claves)) == 6

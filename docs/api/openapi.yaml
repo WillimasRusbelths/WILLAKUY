@@ -634,6 +634,88 @@ paths:
         '401': {$ref: '#/components/responses/CredencialInvalida'}
         '422': {$ref: '#/components/responses/EntradaInvalida'}
         '503': {$ref: '#/components/responses/ServicioNoDisponible'}
+  /api/v1/avisos:
+    get:
+      operationId: listarAvisos
+      description: >-
+        Historial de avisos de la instalación, del más reciente al más antiguo, con el total
+        de pendientes. Flutter lo consulta al abrir la app y al volver a primer plano. Solo
+        incluye avisos cuya ficha sigue visible y el resumen trae su versión vigente.
+      security: [{instalacionBearer: []}, {instalacionCookie: []}]
+      parameters:
+      - name: pagina
+        in: query
+        schema: {type: integer, minimum: 1, maximum: 2147483647, default: 1}
+      responses:
+        '200':
+          description: Página de avisos propios. Fuera de rango devuelve items vacío.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ListadoAvisos'}
+              example:
+                items:
+                - id: 7
+                  motivo: publicacion_relacionada
+                  creado_en: '2026-11-28T16:00:00Z'
+                  leido_en: null
+                  version: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                  relacionada_con: pub-cronograma
+                  publicacion:
+                    id: pub-correccion
+                    titulo: Fe de erratas sintética de prueba
+                    tipo: Fe de erratas
+                    fecha_publicacion: '2026-11-27'
+                    ugel: null
+                    fuente_url: https://example.org/fixtures/fe-erratas-sintetica.pdf
+                    version: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                pagina: 1
+                tamano: 20
+                total: 1
+                pendientes: 1
+        '401': {$ref: '#/components/responses/CredencialInvalida'}
+        '422': {$ref: '#/components/responses/EntradaInvalida'}
+        '503': {$ref: '#/components/responses/ServicioNoDisponible'}
+  /api/v1/avisos/{aviso_id}/lectura:
+    put:
+      operationId: marcarAvisoLeido
+      description: Lectura idempotente. Repetirla conserva la fecha de la primera lectura.
+      security: [{instalacionBearer: []}, {instalacionCookie: []}]
+      parameters:
+      - name: aviso_id
+        in: path
+        required: true
+        schema: {$ref: '#/components/schemas/AvisoId'}
+      responses:
+        '200':
+          description: Aviso leído.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Aviso'}
+              example:
+                id: 7
+                motivo: publicacion_relacionada
+                creado_en: '2026-11-28T16:00:00Z'
+                leido_en: '2026-11-28T16:05:00Z'
+                version: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+                relacionada_con: pub-cronograma
+                publicacion:
+                  id: pub-correccion
+                  titulo: Fe de erratas sintética de prueba
+                  tipo: Fe de erratas
+                  fecha_publicacion: '2026-11-27'
+                  ugel: null
+                  fuente_url: https://example.org/fixtures/fe-erratas-sintetica.pdf
+                  version: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+        '401': {$ref: '#/components/responses/CredencialInvalida'}
+        '404':
+          description: NO_ENCONTRADO. Misma respuesta para avisos ajenos, inexistentes o de fichas no visibles.
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/Solicitud'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/EntradaInvalida'}
+        '503': {$ref: '#/components/responses/ServicioNoDisponible'}
 components:
   securitySchemes:
     instalacionBearer:
@@ -1152,3 +1234,45 @@ components:
         items:
           type: array
           items: {$ref: '#/components/schemas/Seguimiento'}
+    AvisoId:
+      type: integer
+      minimum: 1
+      maximum: 9223372036854775807
+    Aviso:
+      type: object
+      additionalProperties: false
+      required: [id, motivo, creado_en, leido_en, version, relacionada_con, publicacion]
+      properties:
+        id: {$ref: '#/components/schemas/AvisoId'}
+        motivo:
+          type: string
+          enum: [nueva_version, publicacion_relacionada]
+          description: >-
+            nueva_version avisa una versión verificada de la ficha. publicacion_relacionada
+            avisa una ficha vinculada a la que la instalación sigue como convocatoria.
+        creado_en: {type: string, format: date-time}
+        leido_en:
+          anyOf:
+          - {type: string, format: date-time}
+          - {type: 'null'}
+        version:
+          allOf: [{$ref: '#/components/schemas/VersionDocumento'}]
+          description: Versión publicada en el evento. publicacion.version es la vigente.
+        relacionada_con:
+          anyOf:
+          - {$ref: '#/components/schemas/PublicacionId'}
+          - {type: 'null'}
+        publicacion: {$ref: '#/components/schemas/ResumenPublicacion'}
+    ListadoAvisos:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, tamano, total, pendientes]
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          items: {$ref: '#/components/schemas/Aviso'}
+        pagina: {type: integer, minimum: 1, maximum: 2147483647}
+        tamano: {type: integer, const: 20}
+        total: {type: integer, minimum: 0}
+        pendientes: {type: integer, minimum: 0}

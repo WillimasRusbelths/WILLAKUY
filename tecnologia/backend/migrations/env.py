@@ -22,6 +22,8 @@ def include_object(obj, name, type_, reflected, compare_to):
             "catalogo_relacion",
             "instalacion",
             "seguimiento",
+            "aviso_evento",
+            "aviso",
         }
     )
 

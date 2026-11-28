@@ -13,11 +13,13 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from willakuy_backend import catalogo_publicaciones, plazas, rag, respuestas, seguimientos
+from willakuy_backend import avisos, catalogo_publicaciones, plazas, rag, respuestas, seguimientos
 from willakuy_backend.config import Settings
 from willakuy_backend.schemas import (
     AlcanceSeguimiento,
     AnioCatalogo,
+    Aviso,
+    AvisoId,
     BusquedaDocumental,
     Catalogos,
     Consulta,
@@ -29,6 +31,7 @@ from willakuy_backend.schemas import (
     FichaPublicacion,
     Instalacion,
     Limite,
+    ListadoAvisos,
     ListadoPlazas,
     ListadoSeguimientos,
     OpcionesPublicaciones,
@@ -393,6 +396,39 @@ def create_app(
             session, settings.rag_corpus, instalacion, publicacion_id, alcance
         )
         return Response(status_code=204)
+
+    @app.get(
+        "/api/v1/avisos",
+        response_model=ListadoAvisos,
+        responses=autenticado,
+        operation_id="listarAvisos",
+    )
+    def listar_avisos(
+        session: session_dep,
+        instalacion: instalacion_dep,
+        pagina: Annotated[PaginaCatalogo, Query()] = 1,
+        _validacion=Depends(no_repetidos),
+    ):
+        return avisos.listar(session, settings.rag_corpus, instalacion, pagina)
+
+    @app.put(
+        "/api/v1/avisos/{aviso_id}/lectura",
+        response_model=Aviso,
+        responses={**autenticado, 404: {"model": Error}},
+        operation_id="marcarAvisoLeido",
+    )
+    def marcar_aviso_leido(
+        aviso_id: Annotated[AvisoId, Path()],
+        request: Request,
+        session: session_dep,
+        instalacion: instalacion_dep,
+    ):
+        if request.query_params:
+            raise HTTPException(422)
+        aviso = avisos.marcar_leido(session, settings.rag_corpus, instalacion, aviso_id)
+        if aviso is None:
+            raise HTTPException(404)
+        return aviso
 
     @app.get(
         "/api/v1/documentos/disponibilidad",
