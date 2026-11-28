@@ -20,6 +20,8 @@ def include_object(obj, name, type_, reflected, compare_to):
             "documento_sql_pagina",
             "catalogo_publicacion",
             "catalogo_relacion",
+            "instalacion",
+            "seguimiento",
         }
     )
 

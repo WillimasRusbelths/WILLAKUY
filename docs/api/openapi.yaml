@@ -539,7 +539,112 @@ paths:
         '404': {$ref: '#/components/responses/PublicacionNoEncontrada'}
         '422': {$ref: '#/components/responses/EntradaInvalida'}
         '503': {$ref: '#/components/responses/ServicioNoDisponible'}
+  /api/v1/instalaciones:
+    post:
+      operationId: registrarInstalacion
+      description: >-
+        Emite una credencial opaca para esta instalación. El servidor guarda solo su SHA-256.
+        Con transporte cabecera, la credencial viaja una vez en el cuerpo y Android la conserva
+        en almacenamiento seguro. Con transporte cookie, la web la recibe como cookie HttpOnly,
+        Secure y SameSite=Strict, limitada a /api/v1 y servida desde el mismo sitio.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SolicitudInstalacion'}
+      responses:
+        '201':
+          description: Instalación registrada. La respuesta incluye Cache-Control no-store.
+          headers:
+            Set-Cookie:
+              description: Solo con transporte cookie; willakuy_instalacion con HttpOnly.
+              schema: {type: string}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Instalacion'}
+              examples:
+                cabecera:
+                  value:
+                    transporte: cabecera
+                    credencial: Q2xhdmUtc2ludGV0aWNhLWRlLXBydWViYS0wMDAwMDA
+                cookie:
+                  value:
+                    transporte: cookie
+        '422': {$ref: '#/components/responses/EntradaInvalida'}
+        '503': {$ref: '#/components/responses/ServicioNoDisponible'}
+  /api/v1/seguimientos:
+    get:
+      operationId: listarSeguimientos
+      description: >-
+        Seguimientos propios de la instalación sobre fichas visibles, del más reciente al
+        más antiguo.
+      security: [{instalacionBearer: []}, {instalacionCookie: []}]
+      responses:
+        '200':
+          description: Solo contiene datos de la instalación autenticada.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ListadoSeguimientos'}
+              example:
+                items:
+                - alcance: documento
+                  creado_en: '2026-11-28T15:00:00Z'
+                  publicacion:
+                    id: pub-cronograma
+                    titulo: Cronograma sintético de prueba
+                    tipo: Convocatoria
+                    fecha_publicacion: '2026-11-26'
+                    ugel: null
+                    fuente_url: https://example.org/fixtures/cronograma-sintetico.pdf
+                    version: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+        '401': {$ref: '#/components/responses/CredencialInvalida'}
+        '422': {$ref: '#/components/responses/EntradaInvalida'}
+        '503': {$ref: '#/components/responses/ServicioNoDisponible'}
+  /api/v1/seguimientos/{alcance}/{publicacion_id}:
+    parameters:
+    - name: alcance
+      in: path
+      required: true
+      description: >-
+        documento sigue nuevas versiones de la ficha; convocatoria sigue publicaciones
+        relacionadas que se incorporen a ella.
+      schema: {$ref: '#/components/schemas/AlcanceSeguimiento'}
+    - name: publicacion_id
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/PublicacionId'}
+    put:
+      operationId: seguirPublicacion
+      description: Alta idempotente. Repetirla devuelve el mismo seguimiento sin crear otro registro.
+      security: [{instalacionBearer: []}, {instalacionCookie: []}]
+      responses:
+        '200': {$ref: '#/components/responses/SeguimientoVigente'}
+        '201': {$ref: '#/components/responses/SeguimientoVigente'}
+        '401': {$ref: '#/components/responses/CredencialInvalida'}
+        '404': {$ref: '#/components/responses/PublicacionNoEncontrada'}
+        '422': {$ref: '#/components/responses/EntradaInvalida'}
+        '503': {$ref: '#/components/responses/ServicioNoDisponible'}
+    delete:
+      operationId: dejarDeSeguirPublicacion
+      description: Baja idempotente. Retirar un seguimiento inexistente también devuelve 204.
+      security: [{instalacionBearer: []}, {instalacionCookie: []}]
+      responses:
+        '204':
+          description: El seguimiento ya no existe para esta instalación.
+        '401': {$ref: '#/components/responses/CredencialInvalida'}
+        '422': {$ref: '#/components/responses/EntradaInvalida'}
+        '503': {$ref: '#/components/responses/ServicioNoDisponible'}
 components:
+  securitySchemes:
+    instalacionBearer:
+      type: http
+      scheme: bearer
+      description: Credencial opaca de la instalación Android, emitida por registrarInstalacion.
+    instalacionCookie:
+      type: apiKey
+      in: cookie
+      name: willakuy_instalacion
+      description: Cookie HttpOnly de la instalación web; solo se envía desde el mismo sitio.
   headers:
     Solicitud:
       description: Identificador generado por el servidor. Coincide con id_solicitud en errores.
@@ -564,6 +669,35 @@ components:
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
+    CredencialInvalida:
+      description: CREDENCIAL_INVALIDA. Falta la credencial o no corresponde a una instalación.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/Solicitud'}
+        WWW-Authenticate:
+          schema: {type: string, const: Bearer}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example:
+            codigo: CREDENCIAL_INVALIDA
+            mensaje: Registre la instalacion o presente una credencial vigente.
+            id_solicitud: 3f9a6c2e-1b7d-4e55-9a10-2c7b8e4d1f00
+    SeguimientoVigente:
+      description: 201 al crear el seguimiento y 200 si ya existía.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Seguimiento'}
+          example:
+            alcance: convocatoria
+            creado_en: '2026-11-28T15:00:00Z'
+            publicacion:
+              id: pub-cronograma
+              titulo: Cronograma sintético de prueba
+              tipo: Convocatoria
+              fecha_publicacion: '2026-11-26'
+              ugel: null
+              fuente_url: https://example.org/fixtures/cronograma-sintetico.pdf
+              version: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
     ServicioNoDisponible:
       description: SERVICIO_NO_DISPONIBLE. Fallo recuperable del almacenamiento.
       headers:
@@ -982,3 +1116,39 @@ components:
           type: array
           uniqueItems: true
           items: {$ref: '#/components/schemas/Etiqueta'}
+    AlcanceSeguimiento:
+      type: string
+      enum: [documento, convocatoria]
+    SolicitudInstalacion:
+      type: object
+      additionalProperties: false
+      required: [transporte]
+      properties:
+        transporte: {type: string, enum: [cabecera, cookie]}
+    Instalacion:
+      type: object
+      additionalProperties: false
+      required: [transporte]
+      properties:
+        transporte: {type: string, enum: [cabecera, cookie]}
+        credencial: {type: string, pattern: '^[A-Za-z0-9_-]{43}$'}
+      if:
+        properties: {transporte: {const: cabecera}}
+      then: {required: [credencial]}
+      else: {not: {required: [credencial]}}
+    Seguimiento:
+      type: object
+      additionalProperties: false
+      required: [alcance, creado_en, publicacion]
+      properties:
+        alcance: {$ref: '#/components/schemas/AlcanceSeguimiento'}
+        creado_en: {type: string, format: date-time}
+        publicacion: {$ref: '#/components/schemas/ResumenPublicacion'}
+    ListadoSeguimientos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Seguimiento'}

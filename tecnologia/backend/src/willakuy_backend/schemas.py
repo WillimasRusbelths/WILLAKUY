@@ -1,5 +1,5 @@
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
@@ -118,6 +118,29 @@ class OpcionesPublicaciones(Modelo):
     tipos: list[EtiquetaCatalogo]
     anios: list[AnioCatalogo]
     ugels: list[EtiquetaCatalogo]
+
+
+AlcanceSeguimiento = Literal["documento", "convocatoria"]
+
+
+class SolicitudInstalacion(Modelo):
+    transporte: Literal["cabecera", "cookie"]
+
+
+class Instalacion(Modelo):
+    transporte: Literal["cabecera", "cookie"]
+    # Solo con transporte "cabecera"; en "cookie" viaja como cookie HttpOnly.
+    credencial: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{43}$")] | None = None
+
+
+class Seguimiento(Modelo):
+    alcance: AlcanceSeguimiento
+    creado_en: datetime
+    publicacion: ResumenPublicacion
+
+
+class ListadoSeguimientos(Modelo):
+    items: list[Seguimiento]
 
 
 class Fragmento(Modelo):

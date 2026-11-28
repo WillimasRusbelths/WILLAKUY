@@ -23,6 +23,8 @@ _TABLAS = {
     "documento_sql_pagina",
     "catalogo_publicacion",
     "catalogo_relacion",
+    "instalacion",
+    "seguimiento",
 }
 _PGVECTOR = text("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
 

@@ -70,10 +70,12 @@ def engine():
             "documento_sql_pagina",
             "catalogo_publicacion",
             "catalogo_relacion",
+            "instalacion",
+            "seguimiento",
         }
         assert (
             conn.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0004_catalogo_publicaciones"
+            == "0005_seguimiento_instalacion"
         )
     comprobacion = subprocess.run(
         [sys.executable, "-m", "alembic", "check"],
@@ -417,7 +419,7 @@ def test_compatibilidad_del_esquema_restaurado(engine):
         vector = conn.scalar(text("SELECT extversion FROM pg_extension WHERE extname = 'vector'"))
         assert vector
         reporte = verificar_esquema_restaurado(conn, pgvector_esperado=vector)
-    assert reporte == {"alembic": ["0004_catalogo_publicaciones"], "pgvector": vector}
+    assert reporte == {"alembic": ["0005_seguimiento_instalacion"], "pgvector": vector}
 
 
 def test_compatibilidad_rechaza_pgvector_distinto(engine):
@@ -588,3 +590,119 @@ def test_hoy_usa_lima(monkeypatch):
 
     monkeypatch.setattr(plazas, "datetime", Reloj)
     assert plazas.hoy_lima() == date(2030, 1, 15)
+
+
+def test_seguimientos_aislados_por_instalacion_e_idempotentes(engine, assert_schema):
+    corpus = "seguimiento-demo"
+    convocatoria, errata, privada = (caracter * 64 for caracter in "123")
+    with Session(engine) as session, session.begin():
+        sembrar_version_catalogo(session, "cronograma", convocatoria, corpus=corpus)
+        sembrar_version_catalogo(session, "fe-erratas", errata, corpus=corpus)
+        sembrar_version_catalogo(session, "borrador", privada, corpus=corpus)
+        for publicacion, documento, tipo, visible in (
+            ("pub-cronograma", "cronograma", "Convocatoria", True),
+            ("pub-correccion", "fe-erratas", "Fe de erratas", True),
+            ("pub-borrador", "borrador", "Borrador", False),
+        ):
+            catalogo_publicaciones.registrar_publicacion(
+                session,
+                corpus,
+                publicacion,
+                documento,
+                tipo=tipo,
+                fecha_publicacion=date(2026, 11, 26),
+                publica=visible,
+            )
+
+    app = create_app(Settings(os.environ["WILLAKUY_TEST_DATABASE_URL"], rag_corpus=corpus))
+    with TestClient(app) as cliente:
+        registro = cliente.post("/api/v1/instalaciones", json={"transporte": "cabecera"})
+        assert registro.status_code == 201
+        assert registro.headers["Cache-Control"] == "no-store"
+        assert "set-cookie" not in registro.headers
+        assert_schema(registro.json(), "Instalacion")
+        primera = {"Authorization": "Bearer " + registro.json()["credencial"]}
+
+        web = cliente.post("/api/v1/instalaciones", json={"transporte": "cookie"})
+        assert web.status_code == 201
+        assert web.json() == {"transporte": "cookie"}
+        cookie = web.headers["set-cookie"]
+        for atributo in ("HttpOnly", "Secure", "SameSite=strict", "Path=/api/v1"):
+            assert atributo.lower() in cookie.lower()
+        credencial_web = web.cookies["willakuy_instalacion"]
+        # El TestClient usa http://testserver y no reenvía cookies Secure: se envía explícita.
+        segunda = {"Cookie": f"willakuy_instalacion={credencial_web}"}
+
+        with engine.connect() as conn:
+            hashes = conn.scalars(text("SELECT credencial_hash FROM instalacion")).all()
+        assert len(hashes) == 2
+        assert all(len(valor) == 32 for valor in hashes)
+        assert registro.json()["credencial"].encode() not in hashes
+
+        ruta = "/api/v1/seguimientos/documento/pub-cronograma"
+        alta = cliente.put(ruta, headers=primera)
+        repetida = cliente.put(ruta, headers=primera)
+        assert (alta.status_code, repetida.status_code) == (201, 200)
+        assert_schema(alta.json(), "Seguimiento")
+        assert alta.json() == repetida.json()
+        assert alta.json()["publicacion"]["id"] == "pub-cronograma"
+        assert (
+            cliente.put(
+                "/api/v1/seguimientos/convocatoria/pub-cronograma", headers=primera
+            ).status_code
+            == 201
+        )
+        assert (
+            cliente.put(
+                "/api/v1/seguimientos/documento/pub-correccion", headers=segunda
+            ).status_code
+            == 201
+        )
+
+        with engine.connect() as conn:
+            filas = conn.scalar(
+                text("""
+                SELECT count(*) FROM seguimiento
+                WHERE corpus = :corpus AND publicacion_id = 'pub-cronograma'
+                  AND alcance = 'documento'
+                """),
+                {"corpus": corpus},
+            )
+        assert filas == 1
+
+        propios = cliente.get("/api/v1/seguimientos", headers=primera)
+        ajenos = cliente.get("/api/v1/seguimientos", headers=segunda)
+        assert propios.status_code == ajenos.status_code == 200
+        assert_schema(propios.json(), "ListadoSeguimientos")
+        assert sorted(
+            (item["alcance"], item["publicacion"]["id"]) for item in propios.json()["items"]
+        ) == [("convocatoria", "pub-cronograma"), ("documento", "pub-cronograma")]
+        assert [
+            (item["alcance"], item["publicacion"]["id"]) for item in ajenos.json()["items"]
+        ] == [("documento", "pub-correccion")]
+
+        # La baja de otra instalación no toca los seguimientos de la primera.
+        assert cliente.delete(ruta, headers=segunda).status_code == 204
+        assert len(cliente.get("/api/v1/seguimientos", headers=primera).json()["items"]) == 2
+
+        for _ in range(2):
+            baja = cliente.delete(ruta, headers=primera)
+            assert baja.status_code == 204
+            assert baja.content == b""
+        assert [
+            item["alcance"]
+            for item in cliente.get("/api/v1/seguimientos", headers=primera).json()["items"]
+        ] == ["convocatoria"]
+
+        for privada_o_inexistente in ("pub-borrador", "pub-inexistente"):
+            respuesta = cliente.put(
+                f"/api/v1/seguimientos/documento/{privada_o_inexistente}", headers=primera
+            )
+            assert respuesta.status_code == 404
+            assert respuesta.json()["codigo"] == "NO_ENCONTRADO"
+        assert (
+            cliente.put("/api/v1/seguimientos/fecha/pub-cronograma", headers=primera).status_code
+            == 422
+        )
+        desconocida = {"Authorization": "Bearer " + "B" * 43}
+        assert cliente.get("/api/v1/seguimientos", headers=desconocida).status_code == 401
