@@ -368,6 +368,8 @@ def test_cors_post_origen_permitido_y_rechazado(entorno):
                 assert set(response.headers["access-control-allow-methods"].split(", ")) == {
                     "GET",
                     "POST",
+                    "PUT",
+                    "DELETE",
                 }
 
 
