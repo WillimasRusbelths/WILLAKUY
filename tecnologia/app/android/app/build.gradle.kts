@@ -30,8 +30,21 @@ android {
         versionName = flutter.versionName
     }
 
-    // La firma y distribución del piloto se implementan en 2.4.
-    // Release no utiliza silenciosamente la clave de debug.
+    // GitHub Actions proporciona la clave temporal y los secretos de firma.
+    signingConfigs {
+        create("release") {
+            storeFile = System.getenv("ANDROID_KEYSTORE_PATH")?.let { file(it) }
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
 
 }
 
