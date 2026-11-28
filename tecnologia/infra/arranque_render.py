@@ -76,7 +76,11 @@ def main():
             sys.executable,
             "-m",
             "uvicorn",
-            "willakuy_backend.api:create_app",
+            (
+                "willakuy_backend.piloto_nube:create_app"
+                if os.environ.get("WILLAKUY_LLM_ENABLED", "false") == "true"
+                else "willakuy_backend.api:create_app"
+            ),
             "--factory",
             "--host",
             "0.0.0.0",
