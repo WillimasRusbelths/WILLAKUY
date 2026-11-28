@@ -35,7 +35,7 @@ def cargar_proveedor(factory_path: str | None) -> ProveedorRag:
         nombre_modulo, nombre_fabrica = factory_path.split(":")
         if not nombre_modulo.startswith("willakuy_rag."):
             raise ValueError("La fabrica debe pertenecer al paquete RAG")
-        contrato = import_module("willakuy_rag.retrieval")
+        contrato = import_module("willakuy_rag.utils")
         fabrica = getattr(import_module(nombre_modulo), nombre_fabrica)
         retriever = fabrica()
         error = contrato.RagUnavailableError
