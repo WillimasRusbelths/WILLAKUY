@@ -21,16 +21,35 @@ _FALLOS_OCR = {
     "proveedor_no_disponible",
     "respuesta_invalida",
 }
+_IDENTIFICADOR = re.compile(
+    r"\b(?=[a-z0-9.-]*[a-z])(?=[a-z0-9.-]*[0-9])[a-z0-9]+(?:[.-][a-z0-9]+)+\b",
+    re.IGNORECASE,
+)
+_PREGUNTA = re.compile(r"^¿|\?$|^(?:cómo|cuándo|cuánto|dónde|qué|quién|cuál)\b", re.IGNORECASE)
+_EQUIVALENCIAS = (
+    (re.compile(r"\bpapeles?\b", re.IGNORECASE), "requisito formulario documento"),
+    (re.compile(r"\bdocumentos?\b", re.IGNORECASE), "documental documentación"),
+    (re.compile(r"\breclamar\b", re.IGNORECASE), "reclamo reclamación"),
+    (re.compile(r"\brevis(?:a|an|ar)\b", re.IGNORECASE), "revisión"),
+    (re.compile(r"\bcorrecci[oó]n(?:es)?\b", re.IGNORECASE), "corrige errata"),
+)
 _BUSQUEDA = """
-WITH consulta AS (SELECT websearch_to_tsquery('spanish', %(consulta)s) AS palabras)
+WITH consulta AS (
+    SELECT websearch_to_tsquery('spanish', %(consulta)s) AS exacta,
+           replace(plainto_tsquery('spanish', %(pregunta)s)::text, ' & ', ' | ')::tsquery
+               AS flexible
+)
 SELECT v.documento_id, v.titulo, v.version, p.pagina, p.texto, v.fuente_url,
-       ts_rank_cd(p.lexemas, consulta.palabras)::double precision AS puntuacion
+       GREATEST(ts_rank_cd(p.lexemas, consulta.exacta),
+                ts_rank_cd(p.lexemas, consulta.flexible))::double precision AS puntuacion
 FROM documento_sql_version AS v
 JOIN documento_sql_pagina AS p USING (corpus, documento_id, version)
 CROSS JOIN consulta
 WHERE v.corpus = %(corpus)s AND v.activo AND p.revisada
-  AND (v.numero_normalizado = %(numero)s OR p.lexemas @@ consulta.palabras)
-ORDER BY (v.numero_normalizado = %(numero)s) DESC NULLS LAST,
+  AND (v.numero_normalizado = ANY(%(numeros)s)
+       OR p.lexemas @@ consulta.exacta OR p.lexemas @@ consulta.flexible)
+ORDER BY (v.numero_normalizado = ANY(%(numeros)s)) DESC NULLS LAST,
+         (p.lexemas @@ consulta.exacta) DESC,
          puntuacion DESC, v.documento_id, p.pagina
 LIMIT %(limite)s
 """
@@ -78,10 +97,21 @@ class RecuperadorSql:
         )
 
     def _buscar(self, consulta: str, limite: int) -> list[dict]:
+        consulta = consulta.strip()
+        pregunta = ""
+        if _PREGUNTA.search(consulta):
+            equivalencias = [texto for patron, texto in _EQUIVALENCIAS if patron.search(consulta)]
+            pregunta = " ".join((consulta, *equivalencias))
+        numeros = [_normalizar_numero(consulta)]
+        if pregunta or consulta.casefold().startswith(("busca ", "buscar ")):
+            numeros.extend(
+                _normalizar_numero(numero) for numero in _IDENTIFICADOR.findall(consulta)
+            )
         parametros = {
             "corpus": self.corpus,
             "consulta": consulta,
-            "numero": _normalizar_numero(consulta),
+            "pregunta": pregunta,
+            "numeros": numeros,
             "limite": limite,
         }
         try:
