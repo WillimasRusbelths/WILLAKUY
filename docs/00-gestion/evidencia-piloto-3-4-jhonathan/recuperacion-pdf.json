@@ -1,0 +1,36 @@
+{
+  "tipo": "recuperacion_local_de_cuatro_pdf_sinteticos",
+  "fecha": "2026-11-28T21:53:33.6476026-05:00",
+  "documentos": [
+    {
+      "archivo": "cronograma.pdf",
+      "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf",
+      "sha256": "16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a",
+      "copia_recuperada_verificada": true
+    },
+    {
+      "archivo": "resolucion.pdf",
+      "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/resolucion.pdf",
+      "sha256": "987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1",
+      "copia_recuperada_verificada": true
+    },
+    {
+      "archivo": "plazas.pdf",
+      "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/plazas.pdf",
+      "sha256": "bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250",
+      "copia_recuperada_verificada": true
+    },
+    {
+      "archivo": "fe-erratas.pdf",
+      "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf",
+      "sha256": "787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8",
+      "copia_recuperada_verificada": true
+    }
+  ],
+  "relacion_documental": {
+    "corrige": "cronograma.pdf",
+    "ambos_conservados": true,
+    "documento": "fe-erratas.pdf"
+  },
+  "alcance": "Descarga y copia local verificadas; no acredita OCR, indexacion SQL ni republicacion."
+}
