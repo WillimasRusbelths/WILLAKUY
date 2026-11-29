@@ -129,7 +129,9 @@ def completar_consulta(page, consulta):
     campo.click()
     expect(campo).to_have_attribute("autocorrect", "on")
     expect(campo).to_be_focused()
-    campo.fill(consulta)
+    campo.fill("")
+    expect(campo).to_have_value("")
+    campo.press_sequentially(consulta, delay=20)
     expect(campo).to_have_value(consulta)
     return campo
 
