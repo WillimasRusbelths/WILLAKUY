@@ -102,11 +102,20 @@ class _PlazasPageState extends State<PlazasPage> {
                 ),
               ),
               const SizedBox(height: 24),
-              Text(
-                contar(listado.total, 'plaza encontrada', 'plazas encontradas'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16,
+              // Nodo propio para que el total se anuncie al cambiar el filtro.
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: Text(
+                  contar(
+                    listado.total,
+                    'plaza encontrada',
+                    'plazas encontradas',
+                  ),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
