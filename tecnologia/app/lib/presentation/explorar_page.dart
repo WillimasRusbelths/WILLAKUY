@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../domain/catalogo_repository.dart';
 import 'publicacion_page.dart';
+import 'formato.dart';
 import 'theme.dart';
 import 'widgets/async_result.dart';
 
@@ -115,7 +116,11 @@ class _ExplorarPageState extends State<ExplorarPage> {
                   children: [
                     const SizedBox(height: 24),
                     Text(
-                      '${pagina.total} publicaciones encontradas',
+                      contar(
+                        pagina.total,
+                        'publicación encontrada',
+                        'publicaciones encontradas',
+                      ),
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 16,
@@ -328,7 +333,7 @@ class _ExplorarPageState extends State<ExplorarPage> {
             ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
-          Text('Publicado: ${p.fecha}'),
+          Text('Publicado: ${fechaLegible(p.fecha)}'),
           if (p.ugel != null) Text(p.ugel!),
           const SizedBox(height: 20),
           OutlinedButton(

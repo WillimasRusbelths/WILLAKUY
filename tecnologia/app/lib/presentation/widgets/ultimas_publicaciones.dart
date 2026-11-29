@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../domain/catalogo_repository.dart';
+import '../formato.dart';
 import 'async_result.dart';
 
 class UltimasPublicaciones extends StatefulWidget {
@@ -44,7 +45,7 @@ class _UltimasPublicacionesState extends State<UltimasPublicaciones> {
                     p.titulo,
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text('${p.tipo} · ${p.fecha}'),
+                  subtitle: Text('${p.tipo} · ${fechaLegible(p.fecha)}'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => widget.onAbrir(p.id),
                 ),

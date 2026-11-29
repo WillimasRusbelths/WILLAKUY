@@ -144,7 +144,7 @@ def navegador(page, salida, url):
     data = aplicar(page, "DEMO-CAT")
     assert [p["id"] for p in data["items"]] == ["pub-00"]
     assert data["tamano"] == 20
-    esperar_texto(page, "1 publicaciones encontradas")
+    esperar_texto(page, "1 publicación encontrada")
     page.screenshot(path=str(salida / "explorar.png"), full_page=True)
     page.get_by_role("button", name="Ver publicación", exact=True).click()
     esperar_texto(page, "Publicaciones relacionadas")
