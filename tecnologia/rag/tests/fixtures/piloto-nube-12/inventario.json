@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "sintetico": true,
+  "documentos": [
+    {
+      "documento_id": "pn12-cronograma",
+      "archivo": "cronograma.pdf",
+      "titulo": "CRONOGRAMA DEMO-2027-001",
+      "tipo": "cronograma",
+      "paginas": 2,
+      "sha256": "16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a",
+      "fuente_url": "https://github.com/WillimasRusbelths/WILLAKUY/blob/codex/elio-1-2-escaneos-20261126/tecnologia/rag/tests/fixtures/piloto-nube-12/cronograma.pdf",
+      "referencia_local": "cronograma.pdf",
+      "origen": "Creación sintética del equipo para evaluación; sin institución ni personas reales.",
+      "uso_permitido": "Pruebas internas y ensayo OCR/generación con proveedores del piloto; sin datos personales.",
+      "convocatoria_id": "CONV-DEMO-2027-A",
+      "corrige_documento_id": null
+    },
+    {
+      "documento_id": "pn12-resolucion",
+      "archivo": "resolucion.pdf",
+      "titulo": "RESOLUCIÓN DEMO-2027-014",
+      "tipo": "resolucion",
+      "paginas": 2,
+      "sha256": "987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1",
+      "fuente_url": "https://github.com/WillimasRusbelths/WILLAKUY/blob/codex/elio-1-2-escaneos-20261126/tecnologia/rag/tests/fixtures/piloto-nube-12/resolucion.pdf",
+      "referencia_local": "resolucion.pdf",
+      "origen": "Creación sintética del equipo para evaluación; sin institución ni personas reales.",
+      "uso_permitido": "Pruebas internas y ensayo OCR/generación con proveedores del piloto; sin datos personales.",
+      "convocatoria_id": "CONV-DEMO-2027-A",
+      "corrige_documento_id": null
+    },
+    {
+      "documento_id": "pn12-plazas",
+      "archivo": "plazas.pdf",
+      "titulo": "CUADRO DE PLAZAS DEMO-2027-003",
+      "tipo": "cuadro_plazas",
+      "paginas": 2,
+      "sha256": "bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250",
+      "fuente_url": "https://github.com/WillimasRusbelths/WILLAKUY/blob/codex/elio-1-2-escaneos-20261126/tecnologia/rag/tests/fixtures/piloto-nube-12/plazas.pdf",
+      "referencia_local": "plazas.pdf",
+      "origen": "Creación sintética del equipo para evaluación; sin institución ni personas reales.",
+      "uso_permitido": "Pruebas internas y ensayo OCR/generación con proveedores del piloto; sin datos personales.",
+      "convocatoria_id": "CONV-DEMO-2027-A",
+      "corrige_documento_id": null
+    },
+    {
+      "documento_id": "pn12-fe-erratas",
+      "archivo": "fe-erratas.pdf",
+      "titulo": "FE DE ERRATAS DEMO-2027-002",
+      "tipo": "fe_erratas",
+      "paginas": 1,
+      "sha256": "787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8",
+      "fuente_url": "https://github.com/WillimasRusbelths/WILLAKUY/blob/codex/elio-1-2-escaneos-20261126/tecnologia/rag/tests/fixtures/piloto-nube-12/fe-erratas.pdf",
+      "referencia_local": "fe-erratas.pdf",
+      "origen": "Creación sintética del equipo para evaluación; sin institución ni personas reales.",
+      "uso_permitido": "Pruebas internas y ensayo OCR/generación con proveedores del piloto; sin datos personales.",
+      "convocatoria_id": "CONV-DEMO-2027-A",
+      "corrige_documento_id": "pn12-cronograma"
+    }
+  ]
+}

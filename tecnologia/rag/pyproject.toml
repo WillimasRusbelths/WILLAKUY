@@ -9,6 +9,7 @@ description = "Recuperación documental con procedencia y embeddings multilingü
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "pypdf==6.10.0",
+  "httpx==0.28.1",
   "psycopg[binary]==3.3.6",
   "pgvector==0.4.1",
   "numpy==2.3.4",

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Salida normalizada del adaptador OCR de WILLAKUY",
+  "description": "Representación JSON de las páginas extraídas. La ingesta verifica la secuencia completa contra el PDF original.",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "pagina": { "type": "integer", "minimum": 1 },
+      "texto": { "type": "string" },
+      "requiere_revision": { "type": "boolean" }
+    },
+    "required": ["pagina", "texto", "requiere_revision"],
+    "if": {
+      "properties": {
+        "texto": { "pattern": "^\\s*$" }
+      }
+    },
+    "then": {
+      "properties": {
+        "texto": { "const": "" },
+        "requiere_revision": { "const": true }
+      }
+    }
+  }
+}

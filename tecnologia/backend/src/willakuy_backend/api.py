@@ -13,21 +13,31 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from willakuy_backend import plazas, rag, respuestas
+from willakuy_backend import catalogo_publicaciones, plazas, rag, respuestas
 from willakuy_backend.config import Settings
 from willakuy_backend.schemas import (
+    AnioCatalogo,
     BusquedaDocumental,
     Catalogos,
     Consulta,
+    ConsultaCatalogo,
+    DocumentoId,
     Error,
     ErrorGeneracion,
+    EtiquetaCatalogo,
+    FichaPublicacion,
     Limite,
     ListadoPlazas,
+    OpcionesPublicaciones,
     Pagina,
+    PaginaCatalogo,
+    PaginaPublicaciones,
     Plaza,
+    PublicacionId,
     RespuestaDocumental,
     Salud,
     SolicitudRespuesta,
+    VersionDocumento,
 )
 
 
@@ -199,6 +209,69 @@ def create_app(
         if plaza is None:
             raise HTTPException(404)
         return plaza
+
+    @app.get(
+        "/api/v1/publicaciones",
+        response_model=PaginaPublicaciones,
+        responses=validacion,
+        operation_id="listarPublicaciones",
+    )
+    def listar_publicaciones(
+        session: session_dep,
+        q: Annotated[ConsultaCatalogo | None, Query()] = None,
+        tipo: Annotated[EtiquetaCatalogo | None, Query()] = None,
+        anio: Annotated[AnioCatalogo | None, Query()] = None,
+        ugel: Annotated[EtiquetaCatalogo | None, Query()] = None,
+        pagina: Annotated[PaginaCatalogo, Query()] = 1,
+        _validacion=Depends(no_repetidos),
+    ):
+        return catalogo_publicaciones.listar(
+            session, settings.rag_corpus, q=q, tipo=tipo, anio=anio, ugel=ugel, pagina=pagina
+        )
+
+    @app.get(
+        "/api/v1/publicaciones/opciones",
+        response_model=OpcionesPublicaciones,
+        responses=validacion,
+        operation_id="consultarOpcionesPublicaciones",
+    )
+    def opciones_publicaciones(session: session_dep, _validacion=Depends(no_repetidos)):
+        return catalogo_publicaciones.opciones(session, settings.rag_corpus)
+
+    @app.get(
+        "/api/v1/publicaciones/desde-documento",
+        response_model=FichaPublicacion,
+        responses={**validacion, 404: {"model": Error}},
+        operation_id="encontrarPublicacionDesdeDocumento",
+    )
+    def publicacion_desde_documento(
+        session: session_dep,
+        documento_id: Annotated[DocumentoId, Query()],
+        version: Annotated[VersionDocumento, Query()],
+        _validacion=Depends(no_repetidos),
+    ):
+        ficha = catalogo_publicaciones.desde_documento(
+            session, settings.rag_corpus, documento_id, version
+        )
+        if ficha is None:
+            raise HTTPException(404)
+        return ficha
+
+    @app.get(
+        "/api/v1/publicaciones/{publicacion_id}",
+        response_model=FichaPublicacion,
+        responses={**validacion, 404: {"model": Error}},
+        operation_id="consultarPublicacion",
+    )
+    def detalle_publicacion(
+        session: session_dep,
+        publicacion_id: Annotated[PublicacionId, Path()],
+        _validacion=Depends(no_repetidos),
+    ):
+        ficha = catalogo_publicaciones.detalle(session, settings.rag_corpus, publicacion_id)
+        if ficha is None:
+            raise HTTPException(404)
+        return ficha
 
     @app.get(
         "/api/v1/documentos/disponibilidad",
