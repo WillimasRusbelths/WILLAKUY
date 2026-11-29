@@ -80,3 +80,28 @@ flutter --version
 flutter pub get --enforce-lockfile
 flutter build web --no-pub --release --no-web-resources-cdn \
     "--dart-define=API_BASE_URL=$API_BASE_URL"
+
+# Publicar exclusivamente los PDF sinteticos del piloto.
+python3 - <<'PY_CORPUS'
+import hashlib
+import json
+from pathlib import Path
+
+origen = Path("../rag/tests/fixtures/piloto-nube-12")
+destino = Path("build/web/fixtures/piloto-nube-12")
+nombres = ("cronograma.pdf", "resolucion.pdf", "plazas.pdf", "fe-erratas.pdf")
+inventario = json.loads((origen / "inventario.json").read_text(encoding="utf-8"))
+documentos = {d["archivo"]: d for d in inventario["documentos"]}
+verificados = {}
+
+for nombre in nombres:
+    datos = (origen / nombre).read_bytes()
+    if hashlib.sha256(datos).hexdigest() != documentos[nombre]["sha256"]:
+        raise SystemExit(f"Hash incorrecto: {nombre}")
+    verificados[nombre] = datos
+
+destino.mkdir(parents=True, exist_ok=True)
+for nombre, datos in verificados.items():
+    (destino / nombre).write_bytes(datos)
+    print(f"PDF sintetico preparado: {nombre}")
+PY_CORPUS
