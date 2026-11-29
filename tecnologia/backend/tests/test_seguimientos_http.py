@@ -109,3 +109,34 @@ def test_cors_admite_put_delete_y_authorization(contrato):
             )
             assert response.status_code == esperado
         assert response.headers.get("access-control-allow-credentials") is None
+
+
+@pytest.mark.parametrize(
+    "metodo,ruta", [("get", "/api/v1/avisos"), ("put", "/api/v1/avisos/1/lectura")]
+)
+def test_avisos_exigen_credencial(client, assert_schema, metodo, ruta):
+    response = client.request(metodo, ruta)
+    comprobar_error(response, 401, "CREDENCIAL_INVALIDA", assert_schema)
+
+
+@pytest.mark.parametrize(
+    "metodo,ruta",
+    [
+        ("get", "/api/v1/avisos?pagina=0"),
+        ("get", "/api/v1/avisos?pagina=1&pagina=2"),
+        ("put", "/api/v1/avisos/0/lectura"),
+        ("put", "/api/v1/avisos/uno/lectura"),
+        ("put", "/api/v1/avisos/1/lectura?x=1"),
+    ],
+)
+def test_avisos_rechazan_entrada_invalida(app, assert_schema, metodo, ruta):
+    from uuid import uuid4
+
+    from fastapi.testclient import TestClient
+    from willakuy_backend.api import instalacion_actual
+
+    # Sustituye solo la autenticación para comprobar la validación sin PostgreSQL.
+    app.dependency_overrides[instalacion_actual] = lambda: uuid4()
+    with TestClient(app, raise_server_exceptions=False) as cliente:
+        response = cliente.request(metodo, ruta)
+    comprobar_error(response, 422, "ENTRADA_INVALIDA", assert_schema)

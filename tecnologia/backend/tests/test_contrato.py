@@ -61,7 +61,7 @@ def test_contrato_versionado_y_ejemplos(contrato, assert_schema):
                 for ejemplo in valores:
                     assert_schema(ejemplo, nombre)
                     ejemplos += 1
-    assert ejemplos == 35
+    assert ejemplos == 39
 
 
 def test_openapi_generado(app, contrato):

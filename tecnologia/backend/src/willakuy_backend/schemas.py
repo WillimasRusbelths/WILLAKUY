@@ -222,3 +222,25 @@ class RespuestaDocumental(Modelo):
 
 class ErrorGeneracion(Error):
     fuentes: list[FuenteRespuesta] = Field(max_length=5)
+
+
+AvisoId = Annotated[int, BeforeValidator(entero_http), Field(ge=1, le=9223372036854775807)]
+
+
+class Aviso(Modelo):
+    id: AvisoId
+    motivo: Literal["nueva_version", "publicacion_relacionada"]
+    creado_en: datetime
+    leido_en: datetime | None
+    # Versión publicada en el evento; publicacion.version es la vigente al consultar.
+    version: VersionDocumento
+    relacionada_con: PublicacionId | None
+    publicacion: ResumenPublicacion
+
+
+class ListadoAvisos(Modelo):
+    items: list[Aviso] = Field(max_length=20)
+    pagina: PaginaCatalogo
+    tamano: Literal[20]
+    total: int = Field(ge=0)
+    pendientes: int = Field(ge=0)

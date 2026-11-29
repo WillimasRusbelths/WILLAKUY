@@ -3,8 +3,8 @@
 Propuesta de Juanjo para la tarea 3.1 del
 [piloto en la nube](../../openspec/changes/piloto-nube-documentos-escaneados/design.md).
 Coordina el transporte de la credencial con Williams (tarea 3.3). Las rutas
-están en el [OpenAPI de la API](openapi.yaml). Los avisos y su lectura quedan
-para la tarea 3.2.
+están en el [OpenAPI de la API](openapi.yaml). La sección de avisos corresponde
+a la tarea 3.2.
 
 ## Credencial de instalación
 
@@ -55,7 +55,42 @@ Si se descarta el proxy, hay que decidirlo juntos antes de la 3.3.
 - CORS admite `PUT`, `DELETE` y la cabecera `Authorization` para los orígenes
   configurados.
 
+## Avisos al publicar (tarea 3.2)
+
+Los eventos se registran con triggers de PostgreSQL (migración
+`0006_avisos_publicacion`), en la misma transacción que publica o vincula. Si la
+publicación falla, no queda ningún aviso. Ninguna ruta de publicación tiene que
+acordarse de avisar.
+
+| Hecho publicado | Clave del evento | Quién recibe el aviso |
+| --- | --- | --- |
+| Se activa una versión verificada de una ficha visible (`RecuperadorSql.publicar`) | `version:<ficha>:<hash>` | Quien sigue esa ficha con cualquier alcance, y quien sigue como `convocatoria` una ficha relacionada. |
+| Se vinculan dos fichas visibles (`catalogo_publicaciones.vincular`), o una ficha vinculada pasa a pública (`registrar_publicacion`) | `relacion:<origen>:<destino>` en cada sentido | Quien sigue el origen como `convocatoria`. El aviso apunta a la otra ficha. |
+
+- La clave es única por corpus. Reintentar la misma publicación o vinculación,
+  o reactivar una versión anterior, no crea otro evento.
+- Cada instalación recibe a lo sumo un aviso por evento (`evento_id`,
+  `instalacion_id`), aunque coincidan sus seguimientos de documento y convocatoria.
+- Los destinatarios se calculan al publicar. Una baja anterior impide los avisos
+  futuros y conserva el historial ya registrado.
+- Una ficha todavía privada no genera eventos. Si se vincula mientras es
+  privada, el aviso de esa relación se registra cuando pasa a pública. Retirarla
+  y volver a publicarla no repite el aviso.
+
+| Operación | Solicitud | Respuesta |
+| --- | --- | --- |
+| Historial y pendientes | `GET /api/v1/avisos?pagina=1` | 200 con `items`, `pagina`, `tamano` (20), `total` y `pendientes`, del más reciente al más antiguo. |
+| Marcar como leído | `PUT /api/v1/avisos/{aviso_id}/lectura` | 200 con el aviso. Repetirlo conserva la fecha de la primera lectura. |
+
+- Cada `Aviso` trae `motivo` (`nueva_version` o `publicacion_relacionada`),
+  `version` publicada en el evento, `relacionada_con` y el resumen vigente de
+  la ficha. La campana abre `/api/v1/publicaciones/{publicacion.id}`, que muestra
+  la versión actual.
+- Solo se listan avisos cuya ficha sigue visible. Un aviso ajeno, inexistente o
+  de una ficha retirada devuelve el mismo 404.
+
 ## Fuera de alcance
 
 No hay límite de registros por IP ni caducidad de credenciales. Para el piloto
-interno se acepta así. Debe revisarse antes de abrir la app al público.
+interno se acepta así. Debe revisarse antes de abrir la app al público. Tampoco
+hay push, correo ni Firebase: los avisos se leen dentro de la app, según el diseño.
