@@ -65,7 +65,7 @@ acordarse de avisar.
 | Hecho publicado | Clave del evento | Quién recibe el aviso |
 | --- | --- | --- |
 | Se activa una versión verificada de una ficha visible (`RecuperadorSql.publicar`) | `version:<ficha>:<hash>` | Quien sigue esa ficha con cualquier alcance, y quien sigue como `convocatoria` una ficha relacionada. |
-| Se vinculan dos fichas visibles (`catalogo_publicaciones.vincular`) | `relacion:<origen>:<destino>` en cada sentido | Quien sigue el origen como `convocatoria`. El aviso apunta a la otra ficha. |
+| Se vinculan dos fichas visibles (`catalogo_publicaciones.vincular`), o una ficha vinculada pasa a pública (`registrar_publicacion`) | `relacion:<origen>:<destino>` en cada sentido | Quien sigue el origen como `convocatoria`. El aviso apunta a la otra ficha. |
 
 - La clave es única por corpus. Reintentar la misma publicación o vinculación,
   o reactivar una versión anterior, no crea otro evento.
@@ -73,9 +73,9 @@ acordarse de avisar.
   `instalacion_id`), aunque coincidan sus seguimientos de documento y convocatoria.
 - Los destinatarios se calculan al publicar. Una baja anterior impide los avisos
   futuros y conserva el historial ya registrado.
-- Una ficha todavía privada no genera eventos. El operador primero la registra
-  como pública y luego la vincula, porque hacerla pública después no avisa de
-  relaciones anteriores.
+- Una ficha todavía privada no genera eventos. Si se vincula mientras es
+  privada, el aviso de esa relación se registra cuando pasa a pública. Retirarla
+  y volver a publicarla no repite el aviso.
 
 | Operación | Solicitud | Respuesta |
 | --- | --- | --- |

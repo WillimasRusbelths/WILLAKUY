@@ -845,3 +845,58 @@ def test_avisos_al_publicar_deduplicados_y_bloqueados_por_baja(engine, assert_sc
             {"corpus": corpus},
         ).all()
     assert len(claves) == len(set(claves)) == 6
+
+
+def test_aviso_de_relacion_al_hacer_publica_una_ficha_vinculada(engine, assert_schema):
+    corpus = "avisos-privada"
+    convocatoria, errata = (caracter * 64 for caracter in "45")
+
+    def registrar(session, publicacion, documento, tipo, publica):
+        catalogo_publicaciones.registrar_publicacion(
+            session,
+            corpus,
+            publicacion,
+            documento,
+            tipo=tipo,
+            fecha_publicacion=date(2026, 11, 29),
+            publica=publica,
+        )
+
+    with Session(engine) as session, session.begin():
+        sembrar_version_catalogo(session, "cronograma", convocatoria, corpus=corpus)
+        sembrar_version_catalogo(session, "fe-erratas", errata, corpus=corpus)
+        registrar(session, "pub-cronograma", "cronograma", "Convocatoria", True)
+        registrar(session, "pub-correccion", "fe-erratas", "Fe de erratas", False)
+
+    app = create_app(Settings(os.environ["WILLAKUY_TEST_DATABASE_URL"], rag_corpus=corpus))
+    with TestClient(app) as cliente:
+        registro = cliente.post("/api/v1/instalaciones", json={"transporte": "cabecera"})
+        seguidor = {"Authorization": "Bearer " + registro.json()["credencial"]}
+        ruta = "/api/v1/seguimientos/convocatoria/pub-cronograma"
+        assert cliente.put(ruta, headers=seguidor).status_code == 201
+
+        # Vincular una ficha todavía privada no avisa.
+        with Session(engine) as session, session.begin():
+            catalogo_publicaciones.vincular(session, corpus, "pub-cronograma", "pub-correccion")
+        assert cliente.get("/api/v1/avisos", headers=seguidor).json()["total"] == 0
+
+        # Hacerla pública registra la relación pendiente; repetir el registro no duplica.
+        for _ in range(2):
+            with Session(engine) as session, session.begin():
+                registrar(session, "pub-correccion", "fe-erratas", "Fe de erratas", True)
+        historial = cliente.get("/api/v1/avisos", headers=seguidor).json()
+        assert_schema(historial, "ListadoAvisos")
+        assert (historial["total"], historial["pendientes"]) == (1, 1)
+        (aviso,) = historial["items"]
+        assert (aviso["motivo"], aviso["relacionada_con"], aviso["publicacion"]["id"]) == (
+            "publicacion_relacionada",
+            "pub-cronograma",
+            "pub-correccion",
+        )
+        assert aviso["version"] == errata
+
+        # Retirarla y volver a publicarla no repite el aviso.
+        for publica in (False, True):
+            with Session(engine) as session, session.begin():
+                registrar(session, "pub-correccion", "fe-erratas", "Fe de erratas", publica)
+        assert cliente.get("/api/v1/avisos", headers=seguidor).json()["total"] == 1

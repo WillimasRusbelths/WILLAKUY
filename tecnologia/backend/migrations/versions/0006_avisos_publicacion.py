@@ -75,8 +75,9 @@ BEGIN
 END;
 $$;
 
--- Nueva relación: avisa a quien sigue cada lado como convocatoria sobre la otra ficha.
-CREATE FUNCTION aviso_por_relacion() RETURNS trigger
+-- Relación visible: avisa a quien sigue cada lado como convocatoria sobre la otra ficha.
+-- Si un lado aún no es visible no se registra nada; se reintenta al hacerlo público.
+CREATE FUNCTION aviso_registrar_relacion(p_corpus text, p_a text, p_b text) RETURNS void
 LANGUAGE plpgsql AS $$
 DECLARE
     v_origen text;
@@ -84,15 +85,14 @@ DECLARE
     v_version text;
     v_evento bigint;
 BEGIN
-    FOR v_origen, v_destino IN
-        VALUES (NEW.publicacion_a, NEW.publicacion_b), (NEW.publicacion_b, NEW.publicacion_a)
+    FOR v_origen, v_destino IN VALUES (p_a, p_b), (p_b, p_a)
     LOOP
-        v_version := aviso_version_visible(NEW.corpus, v_destino);
-        CONTINUE WHEN v_version IS NULL OR aviso_version_visible(NEW.corpus, v_origen) IS NULL;
+        v_version := aviso_version_visible(p_corpus, v_destino);
+        CONTINUE WHEN v_version IS NULL OR aviso_version_visible(p_corpus, v_origen) IS NULL;
         v_evento := NULL;
         INSERT INTO aviso_evento
             (corpus, clave, motivo, publicacion_id, version, relacionada_con)
-        VALUES (NEW.corpus, 'relacion:' || v_origen || ':' || v_destino,
+        VALUES (p_corpus, 'relacion:' || v_origen || ':' || v_destino,
                 'publicacion_relacionada', v_destino, v_version, v_origen)
         ON CONFLICT (corpus, clave) DO NOTHING
         RETURNING id INTO v_evento;
@@ -100,9 +100,35 @@ BEGIN
         INSERT INTO aviso (evento_id, instalacion_id)
         SELECT DISTINCT v_evento, s.instalacion_id
         FROM seguimiento AS s
-        WHERE s.corpus = NEW.corpus AND s.publicacion_id = v_origen
+        WHERE s.corpus = p_corpus AND s.publicacion_id = v_origen
           AND s.alcance = 'convocatoria'
         ON CONFLICT DO NOTHING;
+    END LOOP;
+END;
+$$;
+
+CREATE FUNCTION aviso_por_relacion() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    PERFORM aviso_registrar_relacion(NEW.corpus, NEW.publicacion_a, NEW.publicacion_b);
+    RETURN NULL;
+END;
+$$;
+
+-- Ficha que pasa a pública: registra las relaciones confirmadas mientras era privada.
+CREATE FUNCTION aviso_por_ficha_publicada() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_relacion record;
+BEGIN
+    FOR v_relacion IN
+        SELECT r.publicacion_a, r.publicacion_b FROM catalogo_relacion AS r
+        WHERE r.corpus = NEW.corpus AND NEW.id IN (r.publicacion_a, r.publicacion_b)
+        ORDER BY r.publicacion_a, r.publicacion_b
+    LOOP
+        PERFORM aviso_registrar_relacion(
+            NEW.corpus, v_relacion.publicacion_a, v_relacion.publicacion_b
+        );
     END LOOP;
     RETURN NULL;
 END;
@@ -121,6 +147,11 @@ EXECUTE FUNCTION aviso_por_version();
 CREATE TRIGGER tr_aviso_relacion
 AFTER INSERT ON catalogo_relacion
 FOR EACH ROW EXECUTE FUNCTION aviso_por_relacion();
+
+CREATE TRIGGER tr_aviso_ficha_publicada
+AFTER UPDATE OF publica ON catalogo_publicacion
+FOR EACH ROW WHEN (NEW.publica AND NOT OLD.publica)
+EXECUTE FUNCTION aviso_por_ficha_publicada();
 """
 
 
@@ -178,10 +209,13 @@ def upgrade():
 
 
 def downgrade():
+    op.execute("DROP TRIGGER tr_aviso_ficha_publicada ON catalogo_publicacion")
     op.execute("DROP TRIGGER tr_aviso_relacion ON catalogo_relacion")
     op.execute("DROP TRIGGER tr_aviso_version_insertada ON documento_sql_version")
     op.execute("DROP TRIGGER tr_aviso_version_activada ON documento_sql_version")
+    op.execute("DROP FUNCTION aviso_por_ficha_publicada()")
     op.execute("DROP FUNCTION aviso_por_relacion()")
+    op.execute("DROP FUNCTION aviso_registrar_relacion(text, text, text)")
     op.execute("DROP FUNCTION aviso_por_version()")
     op.execute("DROP FUNCTION aviso_version_visible(text, text)")
     op.drop_table("aviso")
