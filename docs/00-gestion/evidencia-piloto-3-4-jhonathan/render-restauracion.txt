@@ -1,0 +1,31 @@
+Restauracion SQL completada sin errores.
+SHA-256 del respaldo: A8091E82BE9F40A571AB35F7309B7184B3D1A171494931E03CB336514879819C
+Imagen utilizada: sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+                                                           version
+------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 (Debian 16.16-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit
+(1 row)
+
+         version_num
+-----------------------------
+ 0004_catalogo_publicaciones
+(1 row)
+
+ extname | extversion
+---------+------------
+ plpgsql | 1.0
+ vector  | 0.8.7
+(2 rows)
+
+       tablename
+-----------------------
+ alembic_version
+ catalogo_publicacion
+ catalogo_relacion
+ documento_sql_pagina
+ documento_sql_version
+ plaza
+ rag_corpus
+ rag_documento
+ rag_fragmento
+(9 rows)
