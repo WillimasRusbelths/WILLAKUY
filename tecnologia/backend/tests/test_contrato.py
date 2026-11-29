@@ -42,19 +42,26 @@ def test_contrato_versionado_y_ejemplos(contrato, assert_schema):
     validate(contrato)
     ejemplos = 0
     for operaciones in contrato["paths"].values():
-        for operacion in operaciones.values():
+        for metodo, operacion in operaciones.items():
+            if metodo == "parameters":
+                continue
             for respuesta in operacion["responses"].values():
+                if "$ref" in respuesta:
+                    ref = respuesta["$ref"].rsplit("/", 1)[-1]
+                    respuesta = contrato["components"]["responses"][ref]
+                if "content" not in respuesta:
+                    continue  # 204 sin cuerpo.
                 contenido = respuesta["content"]["application/json"]
                 nombre = contenido["schema"]["$ref"].rsplit("/", 1)[1]
                 valores = (
                     [contenido["example"]]
                     if "example" in contenido
-                    else [e["value"] for e in contenido["examples"].values()]
+                    else [e["value"] for e in contenido.get("examples", {}).values()]
                 )
                 for ejemplo in valores:
                     assert_schema(ejemplo, nombre)
                     ejemplos += 1
-    assert ejemplos == 27
+    assert ejemplos == 39
 
 
 def test_openapi_generado(app, contrato):
@@ -62,19 +69,22 @@ def test_openapi_generado(app, contrato):
     validate(generado)
     assert generado["paths"].keys() == contrato["paths"].keys()
     for path, operaciones in contrato["paths"].items():
-        metodo = "post" if "post" in operaciones else "get"
-        requerido = operaciones[metodo]
-        actual = generado["paths"][path][metodo]
-        assert actual["operationId"] == requerido["operationId"]
-        assert set(requerido["responses"]) <= set(actual["responses"])
-        assert {p["name"] for p in requerido.get("parameters", [])} == {
-            p["name"] for p in actual.get("parameters", [])
-        }
-        # Un error del runtime usa el modelo acordado y no el 422 por defecto.
-        if "422" in actual["responses"]:
-            assert actual["responses"]["422"]["content"]["application/json"]["schema"] == {
-                "$ref": "#/components/schemas/Error"
+        comunes = operaciones.get("parameters", [])
+        metodos = set(operaciones) - {"parameters"}
+        assert set(generado["paths"][path]) == metodos
+        for metodo in metodos:
+            requerido = operaciones[metodo]
+            actual = generado["paths"][path][metodo]
+            assert actual["operationId"] == requerido["operationId"]
+            assert set(requerido["responses"]) <= set(actual["responses"])
+            assert {p["name"] for p in comunes + requerido.get("parameters", [])} == {
+                p["name"] for p in actual.get("parameters", [])
             }
+            # Un error del runtime usa el modelo acordado y no el 422 por defecto.
+            if "422" in actual["responses"]:
+                assert actual["responses"]["422"]["content"]["application/json"]["schema"] == {
+                    "$ref": "#/components/schemas/Error"
+                }
 
 
 @pytest.mark.parametrize(
@@ -221,7 +231,7 @@ def test_inyeccion_cargador_real(monkeypatch):
     proveedor = cargar_proveedor("willakuy_rag.retrieval:crear")
     assert proveedor.retriever is doble
     assert proveedor.error_no_disponible is RagUnavailableError
-    assert set(nombres) == {"willakuy_rag.retrieval"}
+    assert set(nombres) == {"willakuy_rag.utils", "willakuy_rag.retrieval"}
 
 
 def test_404_uniforme(client, assert_schema):

@@ -1,0 +1,8 @@
+
+Algorithm : SHA256
+Hash      : BC68D3A5696B405183EC56024590BC33A8AF5FC4DA69E1C29A69A9A1B9BE62E2
+Path      : C:\Users\Jhonatan\Documents\Servicio social\WILLAKUY\tecnologia\infra\tests\test_restauracion_piloto.py
+
+Algorithm : SHA256
+Hash      : 9E3F928F42B4A37E91701E11A8B7ADB874F2D5EF295B2BE8928465B215DB1817
+Path      : C:\Users\Jhonatan\Documents\Servicio social\WILLAKUY\tecnologia\infra\probar_restauracion_piloto.ps1

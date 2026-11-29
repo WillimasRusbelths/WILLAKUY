@@ -1,8 +1,10 @@
+import asyncio
 import csv
 import os
 import subprocess
 import sys
 from datetime import UTC, date, datetime
+from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -11,7 +13,7 @@ from sqlalchemy import create_engine, func, inspect, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from willakuy_backend import plazas
+from willakuy_backend import catalogo_publicaciones, plazas
 from willakuy_backend.api import create_app
 from willakuy_backend.config import Settings
 from willakuy_backend.db import PlazaRegistro
@@ -64,8 +66,19 @@ def engine():
             "rag_corpus",
             "rag_documento",
             "rag_fragmento",
+            "documento_sql_version",
+            "documento_sql_pagina",
+            "catalogo_publicacion",
+            "catalogo_relacion",
+            "instalacion",
+            "seguimiento",
+            "aviso_evento",
+            "aviso",
         }
-        assert conn.scalar(text("SELECT version_num FROM alembic_version")) == "0002_corpus_rag"
+        assert (
+            conn.scalar(text("SELECT version_num FROM alembic_version"))
+            == "0006_avisos_publicacion"
+        )
     comprobacion = subprocess.run(
         [sys.executable, "-m", "alembic", "check"],
         cwd=BACKEND,
@@ -117,12 +130,298 @@ def test_migracion_y_salud(pgclient, assert_schema):
     assert_schema(response.json(), "Salud")
 
 
+def test_perfil_documental_sql_desde_api(db, monkeypatch, assert_schema):
+    from pypdf import PdfWriter
+    from willakuy_rag.recuperacion_sql import RecuperadorSql
+    from willakuy_rag.utils import PdfIngestionError
+
+    url = os.environ["WILLAKUY_TEST_DATABASE_URL"]
+    monkeypatch.setenv("DATABASE_URL", url)
+    monkeypatch.setenv("RAG_CORPUS", "piloto-sql-test")
+    monkeypatch.delenv("RAG_MODEL_MANIFEST", raising=False)
+    recuperador = RecuperadorSql(url, "piloto-sql-test")
+    fuente = "https://example.org/convocatoria-sintetica.pdf"
+    datos = {
+        "documento_id": "escaner-demo-sql",
+        "titulo": "Convocatoria sintética de prueba",
+        "numero": "N.º DEMO-18",
+        "fuente_url": fuente,
+    }
+
+    def pdf(ancho):
+        escritor = PdfWriter()
+        escritor.add_blank_page(width=ancho, height=72)
+        escritor.add_blank_page(width=ancho, height=72)
+        archivo = BytesIO()
+        escritor.write(archivo)
+        return archivo.getvalue()
+
+    async def incorporar():
+        await recuperador.preparar()
+        assert await recuperador.buscar("requisitos") == []
+        llamadas = []
+        inicio_ocr, terminar_ocr = asyncio.Event(), asyncio.Event()
+
+        async def ocr(original):
+            llamadas.append(original)
+            inicio_ocr.set()
+            await terminar_ocr.wait()
+            return [
+                {"pagina": 1, "texto": "Requisitos de postulación", "requiere_revision": False},
+                {"pagina": 2, "texto": "Plazo de recepción pendiente", "requiere_revision": True},
+            ]
+
+        original = pdf(72)
+        primera = asyncio.create_task(
+            recuperador.incorporar(original, **datos, extraer_paginas=ocr)
+        )
+        await asyncio.wait_for(inicio_ocr.wait(), 5)
+        repetida = await recuperador.incorporar(original, **datos, extraer_paginas=ocr)
+        assert repetida["estado"] == "pendiente_ocr" and repetida["reutilizada"]
+        terminar_ocr.set()
+        version = await primera
+        assert version["estado"] == "extraida" and not version["reutilizada"]
+        repetida = await recuperador.incorporar(original, **datos, extraer_paginas=ocr)
+        assert repetida["estado"] == "extraida" and repetida["reutilizada"]
+        assert llamadas == [original]
+        assert await recuperador.buscar("requisitos") == []
+        await recuperador.publicar(datos["documento_id"], version["version"], [1])
+        assert await recuperador.buscar("recepción") == []
+
+        async def ocr_incompleto(_):
+            return [{"pagina": 1, "texto": "Datos nuevos", "requiere_revision": False}]
+
+        actualizado = pdf(73)
+        fallida = await recuperador.incorporar(actualizado, **datos, extraer_paginas=ocr_incompleto)
+        assert fallida["estado"] == "respuesta_invalida"
+        anterior = (await recuperador.buscar("DEMO-18"))[0]
+        assert anterior["version"] == version["version"]
+        assert anterior["pagina"] == 1 and anterior["fuente_url"] == fuente
+
+        corregida = await recuperador.incorporar(
+            actualizado, **datos, extraer_paginas=ocr, reintentar=True
+        )
+        assert corregida["estado"] == "extraida"
+        with pytest.raises(PdfIngestionError, match="no existe"):
+            await recuperador.publicar(datos["documento_id"], corregida["version"], [1, 3])
+        assert (await recuperador.buscar("DEMO-18"))[0]["version"] == version["version"]
+        await recuperador.publicar(datos["documento_id"], corregida["version"], [2])
+        assert await recuperador.buscar("requisitos") == []
+        por_texto = await recuperador.buscar("recepción")
+        assert [(pasaje["pagina"], pasaje["version"]) for pasaje in por_texto] == [
+            (2, corregida["version"])
+        ]
+        assert await RecuperadorSql(url, "otro-corpus").buscar("DEMO-18") == []
+        return corregida["version"]
+
+    version_publicada = asyncio.run(incorporar())
+    cargar(db)
+    app = create_app(Settings(url, rag_factory="willakuy_rag.recuperacion_sql:crear_retriever"))
+    app.dependency_overrides[plazas.hoy_lima] = lambda: date(2030, 1, 15)
+    with TestClient(app) as cliente:
+
+        async def preparar():
+            await app.state.documental.tarea
+
+        cliente.portal.call(preparar)
+        rutas = "/api/v1/documentos"
+        assert cliente.get(f"{rutas}/disponibilidad").json() == {"estado": "disponible"}
+        respuesta = cliente.get(f"{rutas}/buscar", params={"q": "DEMO-18"})
+        assert respuesta.status_code == 200
+        assert_schema(respuesta.json(), "BusquedaDocumental")
+        (resultado,) = respuesta.json()["resultados"]
+        assert (resultado["pagina"], resultado["version"], resultado["fuente_url"]) == (
+            2,
+            version_publicada,
+            fuente,
+        )
+        degradada = cliente.post(f"{rutas}/responder", json={"consulta": "DEMO-18"})
+        assert degradada.status_code == 503
+        assert degradada.json()["fuentes"][0]["version"] == version_publicada
+        assert cliente.get("/api/v1/plazas").json()["total"] > 0
+
+
+def sembrar_version_catalogo(
+    session, documento, version, *, corpus="catalogo-demo", activo=True, revisada=True, numero=None
+):
+    datos = {
+        "corpus": corpus,
+        "documento": documento,
+        "version": version,
+        "titulo": f"Documento sintético {documento}",
+        "fuente": f"https://example.org/{documento}-{version[:2]}.pdf",
+        "activo": activo,
+        "revisada": revisada,
+        "numero": numero,
+    }
+    session.execute(
+        text("""
+        INSERT INTO documento_sql_version
+            (corpus, documento_id, version, titulo, fuente_url, numero_normalizado,
+             paginas, estado, activo)
+        VALUES (:corpus, :documento, :version, :titulo, :fuente, :numero,
+                1, 'extraida', :activo)
+        """),
+        datos,
+    )
+    session.execute(
+        text("""
+        INSERT INTO documento_sql_pagina
+            (corpus, documento_id, version, pagina, texto, requiere_revision, revisada)
+        VALUES (:corpus, :documento, :version, 1,
+                'Contenido sintético para comprobar adjudicación', false, :revisada)
+        """),
+        datos,
+    )
+
+
+def test_catalogo_filtros_y_paginacion(engine):
+    with Session(engine) as session, session.begin():
+        corpus = "catalogo-listado"
+        with pytest.raises(IntegrityError), session.begin_nested():
+            catalogo_publicaciones.registrar_publicacion(
+                session,
+                corpus,
+                "opciones",
+                "doc-reservado",
+                tipo="Convocatoria",
+                fecha_publicacion=date(2026, 11, 26),
+            )
+        for orden in range(21):
+            documento = f"documento-{orden:02}"
+            sembrar_version_catalogo(
+                session, documento, f"{orden:064x}", corpus=corpus, numero=f"demo{orden:02}"
+            )
+            catalogo_publicaciones.registrar_publicacion(
+                session,
+                corpus,
+                f"pub-{orden:02}",
+                documento,
+                tipo="Convocatoria",
+                fecha_publicacion=date(2026, 11, 26),
+                ugel="Huamanga" if orden == 0 else None,
+                publica=True,
+            )
+
+        catalogo = catalogo_publicaciones
+        consulta = catalogo.listar(session, corpus, q="adjudicación")
+        assert (consulta["pagina"], consulta["tamano"], consulta["total"]) == (1, 20, 21)
+        assert [fila["id"] for fila in consulta["items"]] == [f"pub-{i:02}" for i in range(20)]
+        assert [fila["id"] for fila in catalogo.listar(session, corpus, pagina=2)["items"]] == [
+            "pub-20"
+        ]
+        assert catalogo.listar(session, corpus, pagina=3) == {
+            "items": [],
+            "pagina": 3,
+            "tamano": 20,
+            "total": 21,
+        }
+        filtrada = catalogo.listar(
+            session,
+            corpus,
+            q="N.º DEMO-00",
+            tipo="Convocatoria",
+            anio=2026,
+            ugel="Huamanga",
+        )
+        assert [fila["id"] for fila in filtrada["items"]] == ["pub-00"]
+        assert catalogo.listar(session, corpus, anio=2025)["total"] == 0
+        assert catalogo.opciones(session, corpus) == {
+            "tipos": ["Convocatoria"],
+            "anios": [2026],
+            "ugels": ["Huamanga"],
+        }
+        assert catalogo.opciones(session, "otro-corpus") == {"tipos": [], "anios": [], "ugels": []}
+
+
+def test_catalogo_relaciones_visibles_y_resolucion_de_cita_historica(engine, assert_schema):
+    with Session(engine) as session, session.begin():
+        catalogo = catalogo_publicaciones
+        corpus = "catalogo-demo"
+        previa, actual, pendiente, errata, privada = (caracter * 64 for caracter in "abcde")
+        sembrar_version_catalogo(session, "cronograma", previa, activo=False)
+        sembrar_version_catalogo(session, "cronograma", actual)
+        sembrar_version_catalogo(session, "cronograma", pendiente, activo=False, revisada=False)
+        sembrar_version_catalogo(session, "fe-erratas", errata)
+        sembrar_version_catalogo(session, "borrador", privada)
+
+        for publicacion, documento, tipo, visible in (
+            ("pub-cronograma", "cronograma", "Convocatoria", True),
+            ("pub-correccion", "fe-erratas", "Fe de erratas", True),
+            ("pub-borrador", "borrador", "Borrador", False),
+        ):
+            catalogo.registrar_publicacion(
+                session,
+                corpus,
+                publicacion,
+                documento,
+                tipo=tipo,
+                fecha_publicacion=date(2026, 11, 26),
+                publica=visible,
+            )
+        catalogo.vincular(session, corpus, "pub-cronograma", "pub-correccion")
+        catalogo.vincular(session, corpus, "pub-correccion", "pub-cronograma")
+        catalogo.vincular(session, corpus, "pub-cronograma", "pub-borrador")
+
+        ficha = catalogo.desde_documento(session, corpus, "cronograma", previa)
+        assert ficha == catalogo.detalle(session, corpus, "pub-cronograma")
+        assert ficha["version"] == actual
+        assert ficha["fuente_url"] == "https://example.org/cronograma-bb.pdf"
+        assert [relacion["id"] for relacion in ficha["relacionadas"]] == ["pub-correccion"]
+        assert ficha["relacionadas"][0]["fuente_url"] == "https://example.org/fe-erratas-dd.pdf"
+        assert catalogo.detalle(session, corpus, "pub-correccion")["relacionadas"][0]["id"] == (
+            "pub-cronograma"
+        )
+        assert catalogo.desde_documento(session, corpus, "cronograma", pendiente) is None
+        assert catalogo.desde_documento(session, corpus, "cronograma", errata) is None
+        assert catalogo.desde_documento(session, corpus, "borrador", privada) is None
+        assert catalogo.detalle(session, "otro-corpus", "pub-cronograma") is None
+
+    app = create_app(Settings(os.environ["WILLAKUY_TEST_DATABASE_URL"], rag_corpus=corpus))
+    with TestClient(app) as cliente:
+        raiz = "/api/v1/publicaciones"
+        opciones = cliente.get(f"{raiz}/opciones")
+        assert opciones.status_code == 200
+        assert_schema(opciones.json(), "OpcionesPublicaciones")
+        assert opciones.json() == {
+            "tipos": ["Convocatoria", "Fe de erratas"],
+            "anios": [2026],
+            "ugels": [],
+        }
+        listado = cliente.get(raiz, params={"tipo": "Convocatoria", "anio": 2026, "pagina": 1})
+        assert listado.status_code == 200
+        assert_schema(listado.json(), "PaginaPublicaciones")
+        assert [item["id"] for item in listado.json()["items"]] == ["pub-cronograma"]
+        vacio = cliente.get(raiz, params={"pagina": 3})
+        assert vacio.json() == {"items": [], "pagina": 3, "tamano": 20, "total": 2}
+
+        detalle = cliente.get(f"{raiz}/pub-cronograma")
+        historica = cliente.get(
+            f"{raiz}/desde-documento", params={"documento_id": "cronograma", "version": previa}
+        )
+        assert detalle.status_code == historica.status_code == 200
+        assert_schema(historica.json(), "FichaPublicacion")
+        assert detalle.json() == historica.json()
+        assert historica.json()["version"] == actual
+        assert historica.json()["relacionadas"][0]["id"] == "pub-correccion"
+        for respuesta in (
+            cliente.get(f"{raiz}/pub-borrador"),
+            cliente.get(
+                f"{raiz}/desde-documento",
+                params={"documento_id": "cronograma", "version": pendiente},
+            ),
+        ):
+            assert respuesta.status_code == 404
+            assert respuesta.json()["codigo"] == "NO_ENCONTRADO"
+            assert respuesta.json()["id_solicitud"] == respuesta.headers["X-Request-ID"]
+
+
 def test_compatibilidad_del_esquema_restaurado(engine):
     with engine.connect() as conn:
         vector = conn.scalar(text("SELECT extversion FROM pg_extension WHERE extname = 'vector'"))
         assert vector
         reporte = verificar_esquema_restaurado(conn, pgvector_esperado=vector)
-    assert reporte == {"alembic": ["0002_corpus_rag"], "pgvector": vector}
+    assert reporte == {"alembic": ["0006_avisos_publicacion"], "pgvector": vector}
 
 
 def test_compatibilidad_rechaza_pgvector_distinto(engine):
@@ -293,3 +592,256 @@ def test_hoy_usa_lima(monkeypatch):
 
     monkeypatch.setattr(plazas, "datetime", Reloj)
     assert plazas.hoy_lima() == date(2030, 1, 15)
+
+
+def test_seguimientos_aislados_por_instalacion_e_idempotentes(engine, assert_schema):
+    corpus = "seguimiento-demo"
+    convocatoria, errata, privada = (caracter * 64 for caracter in "123")
+    with Session(engine) as session, session.begin():
+        sembrar_version_catalogo(session, "cronograma", convocatoria, corpus=corpus)
+        sembrar_version_catalogo(session, "fe-erratas", errata, corpus=corpus)
+        sembrar_version_catalogo(session, "borrador", privada, corpus=corpus)
+        for publicacion, documento, tipo, visible in (
+            ("pub-cronograma", "cronograma", "Convocatoria", True),
+            ("pub-correccion", "fe-erratas", "Fe de erratas", True),
+            ("pub-borrador", "borrador", "Borrador", False),
+        ):
+            catalogo_publicaciones.registrar_publicacion(
+                session,
+                corpus,
+                publicacion,
+                documento,
+                tipo=tipo,
+                fecha_publicacion=date(2026, 11, 26),
+                publica=visible,
+            )
+
+    app = create_app(Settings(os.environ["WILLAKUY_TEST_DATABASE_URL"], rag_corpus=corpus))
+    with TestClient(app) as cliente:
+        registro = cliente.post("/api/v1/instalaciones", json={"transporte": "cabecera"})
+        assert registro.status_code == 201
+        assert registro.headers["Cache-Control"] == "no-store"
+        assert "set-cookie" not in registro.headers
+        assert_schema(registro.json(), "Instalacion")
+        primera = {"Authorization": "Bearer " + registro.json()["credencial"]}
+
+        web = cliente.post("/api/v1/instalaciones", json={"transporte": "cookie"})
+        assert web.status_code == 201
+        assert web.json() == {"transporte": "cookie"}
+        cookie = web.headers["set-cookie"]
+        for atributo in ("HttpOnly", "Secure", "SameSite=strict", "Path=/api/v1"):
+            assert atributo.lower() in cookie.lower()
+        credencial_web = web.cookies["willakuy_instalacion"]
+        # El TestClient usa http://testserver y no reenvía cookies Secure: se envía explícita.
+        segunda = {"Cookie": f"willakuy_instalacion={credencial_web}"}
+
+        with engine.connect() as conn:
+            hashes = conn.scalars(text("SELECT credencial_hash FROM instalacion")).all()
+        assert len(hashes) == 2
+        assert all(len(valor) == 32 for valor in hashes)
+        assert registro.json()["credencial"].encode() not in hashes
+
+        ruta = "/api/v1/seguimientos/documento/pub-cronograma"
+        alta = cliente.put(ruta, headers=primera)
+        repetida = cliente.put(ruta, headers=primera)
+        assert (alta.status_code, repetida.status_code) == (201, 200)
+        assert_schema(alta.json(), "Seguimiento")
+        assert alta.json() == repetida.json()
+        assert alta.json()["publicacion"]["id"] == "pub-cronograma"
+        assert (
+            cliente.put(
+                "/api/v1/seguimientos/convocatoria/pub-cronograma", headers=primera
+            ).status_code
+            == 201
+        )
+        assert (
+            cliente.put(
+                "/api/v1/seguimientos/documento/pub-correccion", headers=segunda
+            ).status_code
+            == 201
+        )
+
+        with engine.connect() as conn:
+            filas = conn.scalar(
+                text("""
+                SELECT count(*) FROM seguimiento
+                WHERE corpus = :corpus AND publicacion_id = 'pub-cronograma'
+                  AND alcance = 'documento'
+                """),
+                {"corpus": corpus},
+            )
+        assert filas == 1
+
+        propios = cliente.get("/api/v1/seguimientos", headers=primera)
+        ajenos = cliente.get("/api/v1/seguimientos", headers=segunda)
+        assert propios.status_code == ajenos.status_code == 200
+        assert_schema(propios.json(), "ListadoSeguimientos")
+        assert sorted(
+            (item["alcance"], item["publicacion"]["id"]) for item in propios.json()["items"]
+        ) == [("convocatoria", "pub-cronograma"), ("documento", "pub-cronograma")]
+        assert [
+            (item["alcance"], item["publicacion"]["id"]) for item in ajenos.json()["items"]
+        ] == [("documento", "pub-correccion")]
+
+        # La baja de otra instalación no toca los seguimientos de la primera.
+        assert cliente.delete(ruta, headers=segunda).status_code == 204
+        assert len(cliente.get("/api/v1/seguimientos", headers=primera).json()["items"]) == 2
+
+        for _ in range(2):
+            baja = cliente.delete(ruta, headers=primera)
+            assert baja.status_code == 204
+            assert baja.content == b""
+        assert [
+            item["alcance"]
+            for item in cliente.get("/api/v1/seguimientos", headers=primera).json()["items"]
+        ] == ["convocatoria"]
+
+        for privada_o_inexistente in ("pub-borrador", "pub-inexistente"):
+            respuesta = cliente.put(
+                f"/api/v1/seguimientos/documento/{privada_o_inexistente}", headers=primera
+            )
+            assert respuesta.status_code == 404
+            assert respuesta.json()["codigo"] == "NO_ENCONTRADO"
+        assert (
+            cliente.put("/api/v1/seguimientos/fecha/pub-cronograma", headers=primera).status_code
+            == 422
+        )
+        desconocida = {"Authorization": "Bearer " + "B" * 43}
+        assert cliente.get("/api/v1/seguimientos", headers=desconocida).status_code == 401
+
+
+def test_avisos_al_publicar_deduplicados_y_bloqueados_por_baja(engine, assert_schema):
+    from pypdf import PdfWriter
+    from willakuy_rag.recuperacion_sql import RecuperadorSql
+
+    url = os.environ["WILLAKUY_TEST_DATABASE_URL"]
+    corpus = "avisos-demo"
+    recuperador = RecuperadorSql(url, corpus)
+
+    def pdf(ancho):
+        escritor = PdfWriter()
+        escritor.add_blank_page(width=ancho, height=72)
+        archivo = BytesIO()
+        escritor.write(archivo)
+        return archivo.getvalue()
+
+    async def ocr(_):
+        return [{"pagina": 1, "texto": "Texto sintético de prueba", "requiere_revision": False}]
+
+    def publicar(documento, ancho, *, repetir=False):
+        """Incorpora y publica una versión con la operación real del perfil SQL."""
+
+        async def operar():
+            version = await recuperador.incorporar(
+                pdf(ancho),
+                documento_id=documento,
+                titulo=f"Documento sintético {documento}",
+                numero=None,
+                fuente_url=f"https://example.org/{documento}-{ancho}.pdf",
+                extraer_paginas=ocr,
+            )
+            for _ in range(2 if repetir else 1):
+                await recuperador.publicar(documento, version["version"], [1])
+            return version["version"]
+
+        return asyncio.run(operar())
+
+    publicar("cronograma", 80)
+    publicar("fe-erratas", 80)
+    with Session(engine) as session, session.begin():
+        for publicacion, documento, tipo in (
+            ("pub-cronograma", "cronograma", "Convocatoria"),
+            ("pub-correccion", "fe-erratas", "Fe de erratas"),
+        ):
+            catalogo_publicaciones.registrar_publicacion(
+                session,
+                corpus,
+                publicacion,
+                documento,
+                tipo=tipo,
+                fecha_publicacion=date(2026, 11, 26),
+                publica=True,
+            )
+
+    app = create_app(Settings(url, rag_corpus=corpus))
+    with TestClient(app) as cliente:
+
+        def instalar():
+            registro = cliente.post("/api/v1/instalaciones", json={"transporte": "cabecera"})
+            return {"Authorization": "Bearer " + registro.json()["credencial"]}
+
+        def avisos(cabeceras):
+            respuesta = cliente.get("/api/v1/avisos", headers=cabeceras)
+            assert respuesta.status_code == 200
+            assert_schema(respuesta.json(), "ListadoAvisos")
+            return respuesta.json()
+
+        ambos, baja, documento = instalar(), instalar(), instalar()
+        raiz = "/api/v1/seguimientos"
+        for alcance in ("documento", "convocatoria"):
+            assert cliente.put(f"{raiz}/{alcance}/pub-cronograma", headers=ambos).status_code == 201
+        assert cliente.put(f"{raiz}/documento/pub-cronograma", headers=baja).status_code == 201
+        assert cliente.delete(f"{raiz}/documento/pub-cronograma", headers=baja).status_code == 204
+        assert cliente.put(f"{raiz}/documento/pub-correccion", headers=documento).status_code == 201
+
+        # Vincular la fe de erratas, y reintentarlo, avisa una vez a quien sigue la convocatoria.
+        for _ in range(2):
+            with Session(engine) as session, session.begin():
+                catalogo_publicaciones.vincular(session, corpus, "pub-cronograma", "pub-correccion")
+        (relacionada,) = avisos(ambos)["items"]
+        assert relacionada["motivo"] == "publicacion_relacionada"
+        assert relacionada["publicacion"]["id"] == "pub-correccion"
+        assert relacionada["relacionada_con"] == "pub-cronograma"
+        assert avisos(documento)["total"] == avisos(baja)["total"] == 0
+
+        # Nueva versión de la fe de erratas: su seguidor y el de la convocatoria relacionada.
+        errata_v2 = publicar("fe-erratas", 81, repetir=True)
+        assert [a["version"] for a in avisos(documento)["items"]] == [errata_v2]
+        assert avisos(ambos)["total"] == 2
+
+        # Seguir documento y convocatoria de la misma ficha y reintentar: un único aviso.
+        cronograma_v2 = publicar("cronograma", 81, repetir=True)
+        historial = avisos(ambos)
+        assert (historial["total"], historial["pendientes"]) == (3, 3)
+        ultimo = historial["items"][0]
+        assert (ultimo["motivo"], ultimo["version"]) == ("nueva_version", cronograma_v2)
+        assert ultimo["publicacion"] == {
+            **ultimo["publicacion"],
+            "id": "pub-cronograma",
+            "version": cronograma_v2,
+        }
+        assert ultimo["leido_en"] is None
+        assert avisos(baja)["total"] == 0
+        assert avisos(documento)["total"] == 1
+
+        # La lectura es idempotente, propia y se refleja en la siguiente consulta.
+        lectura = f"/api/v1/avisos/{ultimo['id']}/lectura"
+        assert cliente.put(lectura, headers=documento).status_code == 404
+        primera = cliente.put(lectura, headers=ambos)
+        repetida = cliente.put(lectura, headers=ambos)
+        assert primera.status_code == repetida.status_code == 200
+        assert_schema(primera.json(), "Aviso")
+        assert primera.json()["leido_en"] is not None
+        assert primera.json() == repetida.json()
+        assert avisos(ambos)["pendientes"] == 2
+        assert cliente.put("/api/v1/avisos/999999/lectura", headers=ambos).status_code == 404
+
+        # Retirar todos los seguimientos aplicables impide avisos futuros y conserva el historial.
+        for alcance in ("documento", "convocatoria"):
+            assert (
+                cliente.delete(f"{raiz}/{alcance}/pub-cronograma", headers=ambos).status_code == 204
+            )
+        publicar("cronograma", 82)
+        publicar("fe-erratas", 82)
+        assert [a["id"] for a in avisos(ambos)["items"]] == [a["id"] for a in historial["items"]]
+        assert avisos(documento)["total"] == 2
+        assert (
+            cliente.get("/api/v1/avisos", params={"pagina": 2}, headers=ambos).json()["items"] == []
+        )
+
+    with engine.connect() as conn:
+        claves = conn.scalars(
+            text("SELECT clave FROM aviso_evento WHERE corpus = :corpus ORDER BY id"),
+            {"corpus": corpus},
+        ).all()
+    assert len(claves) == len(set(claves)) == 6

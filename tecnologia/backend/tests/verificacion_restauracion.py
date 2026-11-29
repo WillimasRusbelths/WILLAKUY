@@ -14,7 +14,20 @@ from willakuy_backend.api import create_app
 from willakuy_backend.config import Settings
 
 _ALEMBIC = Path(__file__).resolve().parents[1] / "alembic.ini"
-_TABLAS = {"plaza", "rag_corpus", "rag_documento", "rag_fragmento"}
+_TABLAS = {
+    "plaza",
+    "rag_corpus",
+    "rag_documento",
+    "rag_fragmento",
+    "documento_sql_version",
+    "documento_sql_pagina",
+    "catalogo_publicacion",
+    "catalogo_relacion",
+    "instalacion",
+    "seguimiento",
+    "aviso_evento",
+    "aviso",
+}
 _PGVECTOR = text("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
 
 

@@ -1,0 +1,4 @@
+?? docs/00-gestion/prueba-respaldo-piloto-3-4.md
+?? tecnologia/infra/probar_restauracion_piloto.ps1
+?? tecnologia/infra/tests/test_restauracion_piloto.py
+?? "utput =========== PROPOSAL ==========="

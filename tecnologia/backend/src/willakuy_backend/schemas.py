@@ -1,5 +1,5 @@
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
@@ -17,6 +17,13 @@ def entero_http(value: object) -> int:
 Pagina = Annotated[int, BeforeValidator(entero_http), Field(ge=1)]
 Limite = Annotated[int, BeforeValidator(entero_http), Field(ge=1, le=5)]
 Consulta = Annotated[str, Field(min_length=1, max_length=500, pattern=r"\S")]
+ConsultaCatalogo = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
+EtiquetaCatalogo = Annotated[str, Field(min_length=1, max_length=100, pattern=r"\S")]
+AnioCatalogo = Annotated[int, BeforeValidator(entero_http), Field(ge=1900, le=9999)]
+PaginaCatalogo = Annotated[int, BeforeValidator(entero_http), Field(ge=1, le=2147483647)]
+PublicacionId = Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]{1,80}$")]
+DocumentoId = Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
+VersionDocumento = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 
 
 def validar_fuente(value: str) -> str:
@@ -82,6 +89,58 @@ class ListadoPlazas(Modelo):
     pagina: int = Field(ge=1)
     tamano: Literal[20] = 20
     plazas: list[Plaza] = Field(max_length=20)
+
+
+class ResumenPublicacion(Modelo):
+    id: PublicacionId
+    titulo: str = Field(min_length=1, pattern=r"\S")
+    tipo: EtiquetaCatalogo
+    fecha_publicacion: date
+    ugel: EtiquetaCatalogo | None
+    fuente_url: str = Field(json_schema_extra={"format": "uri"})
+    version: VersionDocumento
+
+    _fuente = field_validator("fuente_url")(validar_fuente)
+
+
+class FichaPublicacion(ResumenPublicacion):
+    relacionadas: list[ResumenPublicacion]
+
+
+class PaginaPublicaciones(Modelo):
+    items: list[ResumenPublicacion] = Field(max_length=20)
+    pagina: PaginaCatalogo
+    tamano: Literal[20]
+    total: int = Field(ge=0)
+
+
+class OpcionesPublicaciones(Modelo):
+    tipos: list[EtiquetaCatalogo]
+    anios: list[AnioCatalogo]
+    ugels: list[EtiquetaCatalogo]
+
+
+AlcanceSeguimiento = Literal["documento", "convocatoria"]
+
+
+class SolicitudInstalacion(Modelo):
+    transporte: Literal["cabecera", "cookie"]
+
+
+class Instalacion(Modelo):
+    transporte: Literal["cabecera", "cookie"]
+    # Solo con transporte "cabecera"; en "cookie" viaja como cookie HttpOnly.
+    credencial: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{43}$")] | None = None
+
+
+class Seguimiento(Modelo):
+    alcance: AlcanceSeguimiento
+    creado_en: datetime
+    publicacion: ResumenPublicacion
+
+
+class ListadoSeguimientos(Modelo):
+    items: list[Seguimiento]
 
 
 class Fragmento(Modelo):
@@ -163,3 +222,25 @@ class RespuestaDocumental(Modelo):
 
 class ErrorGeneracion(Error):
     fuentes: list[FuenteRespuesta] = Field(max_length=5)
+
+
+AvisoId = Annotated[int, BeforeValidator(entero_http), Field(ge=1, le=9223372036854775807)]
+
+
+class Aviso(Modelo):
+    id: AvisoId
+    motivo: Literal["nueva_version", "publicacion_relacionada"]
+    creado_en: datetime
+    leido_en: datetime | None
+    # Versión publicada en el evento; publicacion.version es la vigente al consultar.
+    version: VersionDocumento
+    relacionada_con: PublicacionId | None
+    publicacion: ResumenPublicacion
+
+
+class ListadoAvisos(Modelo):
+    items: list[Aviso] = Field(max_length=20)
+    pagina: PaginaCatalogo
+    tamano: Literal[20]
+    total: int = Field(ge=0)
+    pendientes: int = Field(ge=0)
