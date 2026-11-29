@@ -52,6 +52,29 @@ void main() {
     expect(find.text('Abrir fuente'), findsOneWidget);
   });
 
+  testWidgets('cada dato del detalle tiene su propia etiqueta accesible', (
+    t,
+  ) async {
+    final semantica = t.ensureSemantics();
+    await t.pumpWidget(WillakuyApp(repository: FakeRepository()));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Plazas').first);
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Ver detalle'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ver detalle'));
+    await t.pumpAndSettle();
+    for (final etiqueta in [
+      'Código: DEMO-001',
+      'UGEL: UGEL-DEMO-A',
+      'Estado: VIGENTE',
+      'Cierre: 1 feb 2030',
+    ]) {
+      expect(find.bySemanticsLabel(etiqueta), findsOneWidget);
+    }
+    semantica.dispose();
+  });
+
   testWidgets('un estado no vigente se distingue sin depender del color', (
     t,
   ) async {

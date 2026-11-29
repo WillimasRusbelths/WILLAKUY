@@ -484,8 +484,17 @@ class _Fila extends StatelessWidget {
   final String valor;
   final bool ultima;
 
+  // Cada fila es un nodo propio con "Etiqueta: valor"; sin esto Flutter Web
+  // fusiona las filas en un solo texto y el lector de pantalla las lee juntas.
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: '$etiqueta: $valor',
+    excludeSemantics: true,
+    child: _contenido(),
+  );
+
+  Widget _contenido() => Container(
     padding: const EdgeInsets.symmetric(vertical: 14),
     decoration: BoxDecoration(
       border: ultima
