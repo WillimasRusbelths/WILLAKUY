@@ -1,0 +1,45 @@
+{
+  "aprobado": true,
+  "tipo": "restauracion_local_sql_con_extraccion_controlada_solo_test",
+  "python": "3.12.6",
+  "alembic": "0006_avisos_publicacion",
+  "postgresql": "16.12 (Debian 16.12-1.pgdg12+1)",
+  "pgvector": "0.8.1",
+  "dump_sha256": "b58b0654a828aea469f96ea8567fc0d19993ef51da2995fb51060f5e851409c7",
+  "tablas": {
+    "public.alembic_version": 1,
+    "public.aviso": 1,
+    "public.aviso_evento": 1,
+    "public.catalogo_publicacion": 1,
+    "public.catalogo_relacion": 0,
+    "public.documento_sql_pagina": 2,
+    "public.documento_sql_version": 2,
+    "public.instalacion": 2,
+    "public.plaza": 1,
+    "public.rag_corpus": 0,
+    "public.rag_documento": 0,
+    "public.rag_fragmento": 0,
+    "public.seguimiento": 2
+  },
+  "checks": [
+    "busqueda_pagina_version_fuente",
+    "plaza_restaurada",
+    "credenciales_y_seguimientos",
+    "lectura_persistente",
+    "aislamiento",
+    "triggers_y_secuencias",
+    "aviso_deduplicado",
+    "baja_persistente",
+    "origen_conservado",
+    "hash_incorrecto_rechazado",
+    "destino_ocupado_rechazado",
+    "archivo_invalido_rechazado"
+  ],
+  "pendiente": [
+    "respaldo_remoto_Render",
+    "restauracion_de_originales_PDF",
+    "OCR_real",
+    "recorrido_HTTP_y_cliente",
+    "recuperacion_demo"
+  ]
+}
