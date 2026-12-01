@@ -62,6 +62,8 @@ class _AdminBrandAccessState extends State<AdminBrandAccess> {
       ),
     },
     child: Semantics(
+      identifier: 'willakuy-admin-logo',
+      container: true,
       button: true,
       label: 'WILLAKUY. Acceso del personal con Enter.',
       customSemanticsActions: {

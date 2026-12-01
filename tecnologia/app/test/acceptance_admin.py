@@ -4,7 +4,6 @@ import argparse
 import json
 import mimetypes
 import os
-import re
 import subprocess
 import sys
 import time
@@ -55,10 +54,11 @@ def main():
     from playwright.sync_api import expect, sync_playwright
     from sqlalchemy import text
     from sqlalchemy.orm import Session
-    from tecnologia.infra.testing import temporary_databases
     from willakuy_backend.admin import identidad, sesiones
     from willakuy_backend.api import create_app
     from willakuy_backend.config import Settings
+
+    from tecnologia.infra.testing import temporary_databases
 
     root = Path(__file__).resolve().parents[3]
     web = root / "tecnologia/app/build/web"
@@ -190,7 +190,7 @@ def main():
                 try:
                     page.goto(ORIGIN)
                     semantics()
-                    logo = page.get_by_role("button", name=re.compile(r"^WILLAKUY"))
+                    logo = page.locator('[flt-semantics-identifier="willakuy-admin-logo"]')
                     logo.click()
                     expect(page.get_by_text("Acceso administrativo", exact=True)).to_have_count(0)
                     logo.hover()

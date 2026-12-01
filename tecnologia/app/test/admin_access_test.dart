@@ -70,6 +70,36 @@ Widget googleTestButton({
 );
 
 void main() {
+  testWidgets('logo mantiene su nodo accesible separado de Consultar', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(1440, 1000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.resetPhysicalSize);
+    addTearDown(t.view.resetDevicePixelRatio);
+    final handle = t.ensureSemantics();
+    try {
+      await t.pumpWidget(
+        WillakuyApp(
+          repository: FakeRepository(),
+          administracion: FakeAdmin(),
+          googleClientId: googleId,
+          googleButton: googleTestButton,
+        ),
+      );
+      await t.pumpAndSettle();
+      final logo = find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.identifier == 'willakuy-admin-logo',
+      );
+      expect(logo, findsOneWidget);
+      expect(
+        t.getSemantics(logo).getSemanticsData().label,
+        'WILLAKUY. Acceso del personal con Enter.',
+      );
+    } finally {
+      handle.dispose();
+    }
+  });
   testWidgets('logo espera exactamente dos segundos y abre una sola vez', (
     t,
   ) async {
