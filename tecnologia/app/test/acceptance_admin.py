@@ -222,7 +222,7 @@ def main():
                     page.evaluate("window.__testAccount = 'visitante'")
                     page.get_by_role("button", name="Continuar con Google", exact=True).click()
                     expect(
-                        page.get_by_text("Tu cuenta no tiene acceso administrativo.", exact=False)
+                        page.get_by_text("Tu cuenta no tiene acceso administrativo.", exact=False).last
                     ).to_be_visible()
                     page.screenshot(path=str(output / "web-denegado.png"))
                     case("Google válido sin permiso devuelve 403")
@@ -259,7 +259,7 @@ def main():
                         "document.querySelector('flt-semantics-placeholder') !== null"
                     )
                     page.evaluate("document.querySelector('flt-semantics-placeholder').click()")
-                    expect(page.get_by_text("Tu sesión ha vencido.", exact=False)).to_be_visible(
+                    expect(page.get_by_text("Tu sesión ha vencido.", exact=False).last).to_be_visible(
                         timeout=30000
                     )
                     expect(page.get_by_text(MAIL, exact=True)).to_have_count(0)
@@ -272,7 +272,7 @@ def main():
                     outage["logout"] = True
                     page.get_by_role("button", name="Cerrar sesión", exact=True).click()
                     expect(
-                        page.get_by_text("No pudimos confirmar el cierre de sesión.", exact=False)
+                        page.get_by_text("No pudimos confirmar el cierre de sesión.", exact=False).last
                     ).to_be_visible()
                     outage["logout"] = False
                     page.get_by_role("button", name="Cerrar sesión", exact=True).click()
