@@ -192,7 +192,7 @@ class _ExplorarPageState extends State<ExplorarPage> {
         TextField(
           controller: _texto,
           textInputAction: TextInputAction.search,
-          maxLength: 500,
+          maxLength: 200,
           decoration: const InputDecoration(
             labelText: 'Buscar publicaciones',
             hintText: 'Título, número o palabra clave',

@@ -135,7 +135,8 @@ class _EvidenceIllustration extends StatelessWidget {
 }
 
 class RecentPublications extends StatelessWidget {
-  const RecentPublications({super.key, this.onPlazas});
+  const RecentPublications({super.key, this.onPlazas, this.listado});
+  final Widget? listado;
   final VoidCallback? onPlazas;
 
   @override
@@ -151,44 +152,50 @@ class RecentPublications extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 20),
-      Container(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: WillakuyColors.pale,
-                borderRadius: BorderRadius.circular(10),
+      if (listado != null)
+        listado!
+      else
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: WillakuyColors.pale,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.description_outlined,
+                  color: WillakuyColors.navy,
+                ),
               ),
-              child: const Icon(
-                Icons.description_outlined,
-                color: WillakuyColors.navy,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Aún no hay publicaciones para mostrar.',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Aún no hay publicaciones para mostrar.',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Puedes realizar una consulta o revisar las plazas disponibles.',
-                    style: TextStyle(color: WillakuyColors.muted, height: 1.5),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Puedes realizar una consulta o revisar las plazas disponibles.',
+                      style: TextStyle(
+                        color: WillakuyColors.muted,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       const Divider(height: 32),
       Wrap(
         spacing: 16,

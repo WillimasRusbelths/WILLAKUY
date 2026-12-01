@@ -1,15 +1,15 @@
 class AppConfig {
   AppConfig(String value, {bool requireHttps = false})
-    : apiBaseUrl = _parse(value, requireHttps: requireHttps);
+    : apiBaseUrl = _parse(value, requireHttps);
 
   final Uri apiBaseUrl;
 
-  static Uri _parse(String value, {required bool requireHttps}) {
+  static Uri _parse(String value, bool requireHttps) {
     final uri = Uri.tryParse(value.trim());
     if (uri == null ||
         !uri.hasAuthority ||
-        uri.host.isEmpty ||
         (requireHttps && uri.scheme != 'https') ||
+        uri.host.isEmpty ||
         !{'http', 'https'}.contains(uri.scheme) ||
         uri.userInfo.isNotEmpty ||
         uri.hasQuery ||
