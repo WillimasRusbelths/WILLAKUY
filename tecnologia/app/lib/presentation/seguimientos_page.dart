@@ -150,7 +150,7 @@ class SeguimientosPage extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Text(
-                      '${p.pendientes} pendientes · ${p.total} avisos',
+                      '${p.pendientes} ${p.pendientes == 1 ? 'pendiente' : 'pendientes'} · ${p.total} ${p.total == 1 ? 'aviso' : 'avisos'}',
                     ),
                   ),
                   for (final a in p.items)

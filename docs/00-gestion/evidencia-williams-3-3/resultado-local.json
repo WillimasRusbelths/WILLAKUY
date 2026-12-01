@@ -1,0 +1,15 @@
+{
+  "backend_commit": "7295be0d5002d71b81c2781862797589783fe307",
+  "datos": "sintéticos; extracción OCR controlada en test",
+  "cierra_piloto": false,
+  "http_flutter_postgres_real": true,
+  "navegador": {
+    "cookie_http_only_secure_strict": true,
+    "doble_alcance_un_aviso": true,
+    "lectura_persistente": true,
+    "fuente_v4": true,
+    "sesiones_aisladas": true,
+    "recuperacion_offline": true
+  },
+  "base_temporal_eliminada": true
+}

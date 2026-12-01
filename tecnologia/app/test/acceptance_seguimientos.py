@@ -158,11 +158,19 @@ def proceso(args, env, log):
                 child.wait(timeout=5)
 
 
+def texto(page, valor):
+    # Flutter combina textos contiguos en el nombre accesible de un grupo.
+    # Buscar el fragmento conserva la comprobación sin depender de su separación DOM.
+    return page.get_by_label(re.compile(re.escape(valor))).first
+
+
 def navegador(output):
     from playwright.sync_api import expect, sync_playwright
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(
+            headless=True, executable_path=os.environ.get("WILLAKUY_TEST_CHROMIUM")
+        )
         try:
             context = browser.new_context(viewport={"width": 1440, "height": 1000})
             page = context.new_page()
@@ -188,31 +196,47 @@ def navegador(output):
                 assert r.status == 200
             page.get_by_role("button", name="Atrás", exact=True).click()
             page.get_by_role("button", name="Seguimientos", exact=True).click()
-            expect(page.get_by_text("Mis seguimientos", exact=True)).to_be_visible()
+            expect(texto(page, "Mis seguimientos")).to_be_visible()
             page.get_by_role("button", name=re.compile("Avisos ·")).click()
-            expect(page.get_by_text("1 pendientes · 1 avisos", exact=True)).to_be_visible()
+            expect(texto(page, "1 pendiente · 1 aviso")).to_be_visible()
+            context.set_offline(True)
+            page.get_by_role("button", name="Actualizar", exact=True).click()
+            expect(
+                texto(page, "No se pudo conectar. Revisa tu conexión y reintenta.")
+            ).to_be_visible()
+            expect(texto(page, "1 pendiente · 1 aviso")).to_be_visible()
+            page.screenshot(path=str(output / "sin-conexion.png"))
+            context.set_offline(False)
+            page.get_by_role("button", name="Reintentar", exact=True).click()
+            expect(
+                texto(page, "No se pudo conectar. Revisa tu conexión y reintenta.")
+            ).to_have_count(0)
             page.get_by_role("button", name="Marcar como leído", exact=True).click()
-            expect(page.get_by_text("Nueva versión · Leído", exact=True)).to_be_visible()
+            expect(texto(page, "Nueva versión · Leído")).to_be_visible()
             page.screenshot(path=str(output / "aviso-leido.png"))
             page.reload()
             page.locator("flt-semantics-placeholder").evaluate("el => el.click()")
             page.get_by_role("button", name=re.compile("Avisos · 0 pendientes")).click()
-            expect(page.get_by_text("Nueva versión · Leído", exact=True)).to_be_visible()
+            expect(texto(page, "Nueva versión · Leído")).to_be_visible()
             page.get_by_role("button", name="Ver publicación", exact=True).click()
-            expect(page.get_by_text("Publicaciones relacionadas", exact=True)).to_be_visible()
-            with page.expect_popup() as popup:
+            expect(texto(page, "Publicaciones relacionadas")).to_be_visible()
+            fuente = f"{WEB}/__test__/v4.pdf"
+            with context.expect_event("request", predicate=lambda request: request.url == fuente):
                 page.get_by_role(
                     "button", name="Abrir fuente de la publicación", exact=True
                 ).click()
-            assert popup.value.url.startswith(f"{WEB}/__test__/v4.pdf")
-            popup.value.close()
+            original = context.request.get(fuente)
+            assert original.status == 200 and "application/pdf" in original.headers["content-type"]
+            for ventana in context.pages:
+                if ventana != page:
+                    ventana.close()
             # Una segunda sesión web recibe únicamente sus propios datos.
             otro = browser.new_context()
             otra_page = otro.new_page()
             otra_page.goto(WEB)
             otra_page.locator("flt-semantics-placeholder").evaluate("el => el.click()")
             otra_page.get_by_role("button", name="Seguimientos", exact=True).click()
-            expect(otra_page.get_by_text(re.compile("Todavía no sigues"))).to_be_visible()
+            expect(texto(otra_page, "Todavía no sigues")).to_be_visible()
             otro.close()
             return {
                 "cookie_http_only_secure_strict": True,
@@ -220,7 +244,15 @@ def navegador(output):
                 "lectura_persistente": True,
                 "fuente_v4": True,
                 "sesiones_aisladas": True,
+                "recuperacion_offline": True,
             }
+        except Exception:
+            if "page" in locals():
+                page.screenshot(path=str(output / "fallo.png"))
+                (output / "fallo-accesibilidad.txt").write_text(
+                    page.locator("body").aria_snapshot()
+                )
+            raise
         finally:
             browser.close()
 

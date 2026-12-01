@@ -205,6 +205,18 @@ void main() {
       expect(a.publicacion.version, 'a' * 64);
     },
   );
+  test('IDs bigint no se restringen al rango de una página', () async {
+    const id = 2147483648;
+    final r = repo(
+      MockClient((req) async {
+        expect(req.url.path, '/api/v1/avisos/$id/lectura');
+        return jsonResponse(avisoJson(leido: true, id: id));
+      }),
+      store: Memoria()..token = 'z' * 43,
+    );
+    expect((await r.leer(id)).id, id);
+  });
+
   test('página vacía fuera del rango conserva total y pendientes', () async {
     final r = repo(
       MockClient((req) async {

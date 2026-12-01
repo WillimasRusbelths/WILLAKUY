@@ -130,7 +130,9 @@ def completar_consulta(page, consulta):
     expect(campo).to_have_attribute("autocorrect", "on")
     expect(campo).to_be_focused()
     campo.press("ControlOrMeta+A")
-    page.keyboard.insert_text(consulta)
+    # Eventos de teclado reales mantienen sincronizados el editor semántico y
+    # TextEditingController después de un envío que vacía el compositor.
+    campo.press_sequentially(consulta, delay=5)
     expect(campo).to_have_value(consulta)
     return campo
 

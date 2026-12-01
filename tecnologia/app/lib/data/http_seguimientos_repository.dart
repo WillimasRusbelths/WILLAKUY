@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart';
 import '../core/app_config.dart';
 import '../domain/catalogo_repository.dart';
 import '../domain/consulta_repository.dart';
@@ -207,6 +208,15 @@ class HttpSeguimientosRepository implements SeguimientosRepository {
     );
   }
 
+  static int _avisoId(Object? value) {
+    // La API usa bigint. En web se rechaza cualquier ID que JSON no puede
+    // representar exactamente, evitando marcar otro aviso por redondeo.
+    if (value is! int || value < 1 || (kIsWeb && value > 9007199254740991)) {
+      throw const FormatException();
+    }
+    return value;
+  }
+
   static Aviso _aviso(Object? v) {
     final m = _obj(v);
     if (!{'nueva_version', 'publicacion_relacionada'}.contains(m['motivo']) ||
@@ -218,7 +228,7 @@ class HttpSeguimientosRepository implements SeguimientosRepository {
       throw const FormatException();
     }
     return Aviso(
-      id: _numero(m['id'], min: 1),
+      id: _avisoId(m['id']),
       motivo: m['motivo'],
       version: m['version'],
       publicacion: _publicacion(m['publicacion']),
@@ -287,7 +297,7 @@ class HttpSeguimientosRepository implements SeguimientosRepository {
   });
   @override
   Future<Aviso> leer(int id) => _seguro(() async {
-    _numero(id, min: 1);
+    _avisoId(id);
     final a = _aviso(
       _map(await _autorizada('PUT', ['avisos', '$id', 'lectura'], {200})),
     );

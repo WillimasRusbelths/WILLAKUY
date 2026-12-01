@@ -28,7 +28,7 @@ checklist compartido de Elio.
 
 Flutter 3.35.7 y Dart 3.9.2; SDK oficial con SHA-256 verificado. Pub mantiene el lockfile.
 
-- 136 pruebas de widgets, controlador y transporte aprobadas; 25 nuevas y una comprobación HTTPS heredada de #68.
+- 137 pruebas de widgets, controlador y transporte aprobadas; 26 nuevas y una comprobación HTTPS heredada de #68.
 - Análisis Flutter sin incidencias y compilación web release aprobada.
 - Ensayo HTTP adicional aprobado desde Flutter con la API real indicada,
   PostgreSQL 16.12 y pgvector 0.8.1 reales, migrados hasta 0006. Comprueba dos
@@ -46,9 +46,18 @@ Chromium, cookie real, doble seguimiento, lectura persistente, ficha, URL del PD
 vigente y aislamiento entre sesiones web. El workflow
 `.github/workflows/williams-seguimientos.yml` ejecuta esa aceptación y compila Android.
 
-Las restricciones de sockets del entorno local impiden arrancar Chromium y
-completar Gradle. Los resultados de esos recorridos se registran en el PR al
-finalizar Actions; no se declaran aprobados por disponer del código.
+El recorrido completo también aprobó localmente con Chromium Headless Shell
+151.0.7922.34: cookie HttpOnly/Secure/Strict real, ambos alcances, un aviso, lectura
+persistente tras recargar, acceso a ficha y solicitud de la URL exacta del PDF,
+sesiones aisladas y desconexión/recuperación mediante el modo offline del navegador.
+La base temporal volvió a eliminarse. No se acredita representación del PDF en Android.
+
+La compilación Android debug aprobó en GitHub Actions sobre `437a7166b67bb4f6dc793b33fa71f6ab9501b0eb`,
+[run 46662050757](https://github.com/WillimasRusbelths/WILLAKUY/actions/runs/46662050757).
+Ese primer run confirmó cookie y seguimiento web, pero el runner de navegador se
+interrumpió al buscar un título que Flutter agrupa con la descripción en el nombre
+accesible. Se corrigió el selector; el recorrido corregido completo aprobó en el
+ensayo local anterior. Los resultados de la revisión final se enlazan en el PR.
 
 ## Publicación y teléfono
 
@@ -71,3 +80,10 @@ finalizar Actions; no se declaran aprobados por disponer del código.
 físico anterior. El cierre formal de 3.3 depende de la aceptación del cliente y del
 entorno publicado. Elio consolida `tasks.md` tras contrastar la entrega. No se
 atribuye revisión humana, cierre institucional ni despliegue de este cambio en Render.
+
+Dispositivo confirmado por Williams para la aceptación física: MTN NX3, Android 16.
+
+La regresión heredada detectó una desincronización al inyectar texto en el editor
+semántico tras vaciar el compositor. El helper `completar_consulta` de aceptación
+usa ahora eventos de teclado reales, conserva la comprobación del texto y mantiene
+las comprobaciones de solicitud, fallo y reintento. El recorrido no omite escenarios.
