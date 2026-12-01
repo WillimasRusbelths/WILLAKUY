@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../domain/catalogo_repository.dart';
 import '../domain/respuesta_documental.dart';
 import 'theme.dart';
+import 'widgets/seguir_publicacion.dart';
 import 'widgets/async_result.dart';
 import 'widgets/source_link.dart';
 
@@ -41,47 +42,52 @@ class _PublicacionPageState extends State<PublicacionPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Publicación')),
-    body: ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1000),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (widget.cita case final cita?)
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    margin: const EdgeInsets.only(bottom: 24),
-                    decoration: BoxDecoration(
-                      color: WillakuyColors.pale,
-                      borderRadius: BorderRadius.circular(16),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1000),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (widget.cita case final cita?)
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      margin: const EdgeInsets.only(bottom: 24),
+                      decoration: BoxDecoration(
+                        color: WillakuyColors.pale,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Fuente de la consulta · Página ${cita.pagina}',
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 8),
+                          SelectableText(cita.texto),
+                          const SizedBox(height: 8),
+                          SourceLink(
+                            uri: cita.fuente,
+                            label: 'Abrir PDF citado',
+                          ),
+                        ],
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Fuente de la consulta · Página ${cita.pagina}',
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        SelectableText(cita.texto),
-                        const SizedBox(height: 8),
-                        SourceLink(uri: cita.fuente, label: 'Abrir PDF citado'),
-                      ],
-                    ),
+                  AsyncResult<Publicacion>(
+                    future: _future,
+                    onRetry: () => setState(_cargar),
+                    builder: (p) => _ficha(context, p),
                   ),
-                AsyncResult<Publicacion>(
-                  future: _future,
-                  onRetry: () => setState(_cargar),
-                  builder: (p) => _ficha(context, p),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 
@@ -123,6 +129,7 @@ class _PublicacionPageState extends State<PublicacionPage> {
         label: 'Abrir fuente de la publicación',
         outlined: true,
       ),
+      SeguirPublicacion(publicacion: p),
       const SizedBox(height: 32),
       const Divider(),
       const SizedBox(height: 20),

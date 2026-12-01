@@ -1,0 +1,97 @@
+name: Williams - Seguimientos y Android
+
+on:
+  pull_request:
+    paths:
+      - 'tecnologia/app/**'
+      - '.github/workflows/williams-seguimientos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: williams-33-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  seguimiento_real:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16@sha256:33198da2828a14c30348d2ccb4750833d5ed9a44c88d840a0e523d7417120337
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local-ci-example
+          POSTGRES_DB: willakuy_ci_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d willakuy_ci_test"
+          --health-interval 3s --health-timeout 3s --health-retries 30
+    env:
+      WILLAKUY_TEST_ADMIN_URL: postgresql+psycopg://postgres:local-ci-example@127.0.0.1:5432/willakuy_ci_test
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Backend de Juanjo fijado para la aceptación 3.3
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7295be0d5002d71b81c2781862797589783fe307
+          path: .integration/seguimientos-backend
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: 0.12.23
+      - run: uv sync --project .integration/seguimientos-backend --locked --all-packages --group acceptance
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: 3.35.7
+          channel: stable
+          cache: true
+      - name: Flutter y regresión
+        working-directory: tecnologia/app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub --reporter expanded
+          flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BASE_URL=http://127.0.0.1:8000
+      - run: uv run --project .integration/seguimientos-backend --no-sync playwright install --with-deps chromium
+      - name: HTTP Flutter y navegador con PostgreSQL y API reales
+        run: >-
+          uv run --project .integration/seguimientos-backend --no-sync python
+          tecnologia/app/test/acceptance_seguimientos.py
+          --backend .integration/seguimientos-backend
+          --output .artifacts/williams-3-3
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: evidencia-williams-3-3
+          path: .artifacts/williams-3-3/
+          if-no-files-found: ignore
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: 3.35.7
+          channel: stable
+          cache: true
+      - name: Comprobar compilación Android del cliente
+        working-directory: tecnologia/app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build apk --debug --no-pub --dart-define=API_BASE_URL=https://willakuy-api.onrender.com

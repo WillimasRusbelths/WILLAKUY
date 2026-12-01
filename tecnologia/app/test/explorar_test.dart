@@ -62,7 +62,10 @@ void main() {
         await t.tap(find.byType(BackButton).last);
         await t.pumpAndSettle();
         expect(find.text('Explora las publicaciones.'), findsOneWidget);
-        expect(repo.filtros.length, 1);
+        expect(
+          repo.filtros.length,
+          2,
+        ); // Portada y Explorar cargan sus listados una vez.
         expect(
           t.widget<TextField>(find.byType(TextField).last).controller!.text,
           'borrador conservado',
@@ -130,7 +133,7 @@ void main() {
     await t.enterText(find.byType(TextField).last, 'borrador');
     await t.testTextInput.receiveAction(TextInputAction.search);
     await t.pump();
-    expect(repo.filtros.length, 2);
+    expect(repo.filtros.length, 3); // Una solicitud nueva; Enter no la duplica.
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     pending.complete(
       const PaginaPublicaciones(items: [], pagina: 1, total: 0, tamano: 20),
@@ -167,7 +170,10 @@ void main() {
       t.widget<TextField>(find.byType(TextField).last).controller!.text,
       'borrador',
     );
-    expect(repo.filtros.length, 1);
+    expect(
+      repo.filtros.length,
+      2,
+    ); // Portada y Explorar cargan sus listados una vez.
   });
   testWidgets('catálogo pendiente no presenta publicaciones ficticias', (
     t,
@@ -248,3 +254,4 @@ void main() {
     },
   );
 }
+

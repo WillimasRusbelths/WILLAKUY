@@ -30,9 +30,11 @@ class DocumentosPage extends StatefulWidget {
     this.respuestaInicial = false,
     this.onPlazas,
     this.onPublicacion,
+    this.recientes,
     this.controller,
   });
   final DocumentosController? controller;
+  final Widget? recientes;
   final bool usarPortada;
   final bool respuestaInicial;
   final VoidCallback? onPlazas;
@@ -185,7 +187,10 @@ class _DocumentosPageState extends State<DocumentosPage> {
                 children: [
                   if (portada) ...[
                     HomeIntro(composer: _formulario()),
-                    RecentPublications(onPlazas: widget.onPlazas),
+                    RecentPublications(
+                      onPlazas: widget.onPlazas,
+                      listado: widget.recientes,
+                    ),
                   ] else ...[
                     Text(
                       'Consulta los documentos',
@@ -243,7 +248,10 @@ class _DocumentosPageState extends State<DocumentosPage> {
                       ],
                     ),
                   ),
-                  RecentPublications(onPlazas: widget.onPlazas),
+                  RecentPublications(
+                    onPlazas: widget.onPlazas,
+                    listado: widget.recientes,
+                  ),
                 ],
               ),
             ),
