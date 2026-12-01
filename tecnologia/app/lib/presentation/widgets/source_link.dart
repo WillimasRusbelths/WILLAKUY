@@ -52,7 +52,8 @@ class SourceLink extends StatelessWidget {
           icon: const Icon(Icons.open_in_new, size: 18),
           label: Text(label),
         ),
-      if (showUrl)
+      if (showUrl) ...[
+        const SizedBox(height: 6),
         Semantics(
           label: uri.toString(),
           excludeSemantics: true,
@@ -61,6 +62,7 @@ class SourceLink extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
+      ],
     ],
   );
 }

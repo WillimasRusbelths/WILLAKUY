@@ -148,8 +148,10 @@ def browser_checks(page, web_url, api_url, *, with_model, screenshot):
     page.get_by_role("button", name="Plazas", exact=True).click()
     expect(page.get_by_role("button", name="Ver detalle").first).to_be_visible(timeout=30000)
     page.get_by_role("button", name="Ver detalle").first.click()
-    expect(page.get_by_label("Código: DEMO-001", exact=False).first).to_be_visible()
-    expect(page.get_by_label("Estado: VIGENTE", exact=False).first).to_be_visible()
+    expect(page.get_by_role("heading", name="Detalle de la plaza", exact=True)).to_be_visible()
+    for dato in ("Código: DEMO-001", "Estado: VIGENTE"):
+        visible = page.get_by_text(dato, exact=False).or_(page.get_by_label(dato, exact=False))
+        expect(visible.first).to_be_visible()
     source_requests = []
     page.context.on("request", lambda request: source_requests.append(request.url))
     with page.context.expect_page() as opened:
@@ -162,7 +164,10 @@ def browser_checks(page, web_url, api_url, *, with_model, screenshot):
     # El dropdown material se presenta como botón en la capa semántica.
     page.get_by_role("button", name=re.compile("Todas las UGEL")).click()
     page.get_by_label("UGEL-DEMO-A", exact=True).last.click()
-    expect(page.get_by_label("1 plazas encontradas", exact=False).first).to_be_visible()
+    total = page.get_by_text("1 plaza encontrada", exact=False).or_(
+        page.get_by_label("1 plaza encontrada", exact=False)
+    )
+    expect(total.first).to_be_visible()
     assert any("ugel=UGEL-DEMO-A" in response.url for response in responses)
     seleccionar_busqueda_documental(page)
     query = "Qué formulario se requiere para postular?"

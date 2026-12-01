@@ -44,6 +44,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.filtros.last, ('UGEL-DEMO-A', 1));
     await tester.ensureVisible(find.text('Ver detalle').first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Ver detalle').first);
     await tester.pumpAndSettle();
     expect(repo.ids, ['demo-001']);

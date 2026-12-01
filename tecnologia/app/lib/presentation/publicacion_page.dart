@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../domain/catalogo_repository.dart';
 import '../domain/respuesta_documental.dart';
+import 'formato.dart';
 import 'theme.dart';
 import 'widgets/async_result.dart';
 import 'widgets/source_link.dart';
@@ -107,7 +108,7 @@ class _PublicacionPageState extends State<PublicacionPage> {
         spacing: 24,
         runSpacing: 12,
         children: [
-          Text('Publicado: ${p.fecha}'),
+          Text('Publicado: ${fechaLegible(p.fecha)}'),
           if (p.ugel != null) Text(p.ugel!),
         ],
       ),
@@ -142,7 +143,7 @@ class _PublicacionPageState extends State<PublicacionPage> {
               contentPadding: const EdgeInsets.all(16),
               leading: const Icon(Icons.description_outlined),
               title: Text(item.titulo),
-              subtitle: Text('${item.tipo} · ${item.fecha}'),
+              subtitle: Text('${item.tipo} · ${fechaLegible(item.fecha)}'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
