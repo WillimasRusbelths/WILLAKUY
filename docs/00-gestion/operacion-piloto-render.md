@@ -178,4 +178,33 @@ originales de puertos, perfil ausente, bloqueo, reinicio y fallo de migracion.
 
 Esta guia agrega el resultado publico posterior y conserva la distincion
 entre pruebas locales, despliegue y aceptacion funcional.
+
+## 10. Candidato con seguimientos y avisos
+
+El candidato `codex/juanjo-avisos-render` combina el entorno publicado de
+Render con los PR #74 y #75. En PostgreSQL 16 se verificaron 92 pruebas de
+contrato e integración, incluida la deduplicación de avisos. Un ensayo
+adicional actualizó de `0004_catalogo_publicaciones` a
+`0006_avisos_publicacion`, conservó una ficha previa y comprobó la cookie
+con la fábrica de FastAPI del piloto. Falta verificar el candidato en Render.
+
+1. En `willakuy-api`, desplegar la rama candidata sobre la base gratuita
+   existente. Conservar el perfil SQL y las variables privadas. Confirmar
+   que el arranque completó las migraciones y que `GET /api/v1/salud` devuelve
+   200. Sin credencial, `GET /api/v1/avisos` debe devolver 401.
+2. En `willakuy-web`, añadir una regla **Rewrite** de `/api/*` a
+   `https://willakuy-api.onrender.com/api/*` antes de una eventual regla
+   general. Confirmar que `GET https://willakuy-web.onrender.com/api/v1/salud`
+   devuelve 200 JSON en ese mismo origen. Configurar
+   `API_BASE_URL=https://willakuy-web.onrender.com` y recompilar Flutter.
+   [Configuración de reescrituras en Render](https://render.com/docs/redirects-rewrites)
+3. Desde el origen web y usando datos sintéticos, comprobar
+   `POST /api/v1/instalaciones` con `{"transporte":"cookie"}`. El navegador
+   debe recibir la cookie `HttpOnly`, `Secure` y `SameSite=Strict`. En la
+   misma sesión, `GET /api/v1/avisos` debe cambiar de 401 a 200. Registrar
+   estados HTTP y atributos de la cookie sin guardar su valor.
+4. Cuando esté disponible la campana de Flutter (3.3), verificar dos
+   instalaciones aisladas y un solo aviso al volver a abrir la app después
+   de publicar dos veces la misma versión sintética. Registrar el commit
+   publicado, la versión del esquema y el resultado con Elio.
 No modifica el checklist compartido ni acredita aprobacion del PR.
