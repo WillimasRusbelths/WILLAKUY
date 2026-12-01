@@ -27,6 +27,29 @@ operativo el servicio estructurado de plazas sin E5. Se comprobó que la API
 devuelve la página de la errata como fuente de respaldo en un 503 de generación
 y que una consulta sin coincidencias devuelve el estado `sin_evidencia`.
 
+## Contraste con la matriz de Elio
+
+Se ejecutaron los 18 casos de [la matriz PN12](../../tecnologia/rag/tests/evaluation/piloto_nube_12/matriz.md)
+contra la API y PostgreSQL, en las fases base y corrección. En las 15 consultas
+con evidencia se recuperaron todos los pasajes esperados entre los cinco
+fragmentos de la respuesta, con página, hash y URL exactos. Para comparar tablas
+se sustituyeron los separadores del oráculo por espacios, conservando el orden
+de las celdas. El oráculo se usó solo en las comprobaciones.
+
+En los tres casos de abstención se comprobó que la API sin generador no emite
+afirmaciones. Cuando hay distractores, conserva los fragmentos en el 503
+recuperable. La respuesta y abstención de Groq con esos fragmentos se verificarán
+en el ensayo de proveedor.
+
+## Comprobación pública en Render
+
+El 1 de diciembre de 2026, salud y disponibilidad documental devolvieron
+`200` en el origen de la API. Las búsquedas por `DEMO-2027-014` y
+`DEMO-2027-002` devolvieron `200` con cero documentos y la ficha
+`pn12-cronograma` devolvió `404`. La ruta de avisos en la API y el
+proxy de salud en el origen web devolvieron `404`. Estas respuestas
+no permiten validar el candidato con el lote PN12 desde la web pública.
+
 ## Reproducción y alcance
 
 Con PostgreSQL 16 y pgvector local de pruebas, configurar

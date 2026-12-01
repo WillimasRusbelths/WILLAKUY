@@ -23,6 +23,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 TESTS_RAG = BACKEND.parent / "rag/tests"
 PDFS = TESTS_RAG / "fixtures/piloto-nube-12"
 OCR = TESTS_RAG / "evaluation/piloto_nube_12/ocr_henry/extraccion.json"
+CASOS = OCR.parents[1] / "casos.json"
 CORPUS = "pn12-ocr-revisado"
 RUTA_BUSQUEDA = "/api/v1/documentos/buscar"
 
@@ -105,8 +106,45 @@ def evidencia(cliente, pregunta, documento, pagina, pasaje):
     pytest.fail(f"No se recuperó {esperado[0]} p. {pagina} para {pregunta!r}")
 
 
+def comprobar_matriz(cliente, documentos, fase, subtests):
+    casos = cargar_json(CASOS)["casos"]
+    for caso in casos:
+        if caso["fase"] != fase:
+            continue
+        with subtests.test(caso=caso["id"], fase=fase):
+            if caso["debe_abstenerse"]:
+                respuesta = cliente.post(
+                    "/api/v1/documentos/responder", json={"consulta": caso["consulta"]}
+                )
+                cuerpo = respuesta.json()
+                # Sin Groq, un distractor puede dar 503 con fuentes. La abstención del
+                # generador con esos distractores se verifica en el ensayo de proveedor.
+                if respuesta.status_code == 503:
+                    assert cuerpo["fuentes"] and "afirmaciones" not in cuerpo
+                else:
+                    assert respuesta.status_code == 200
+                    assert cuerpo["estado"] == "sin_evidencia" and cuerpo["afirmaciones"] == []
+                continue
+            resultados = buscar(cliente, caso["consulta"])
+            for evidencia_esperada in caso["evidencias"]:
+                doc_id = evidencia_esperada["documento_id"]
+                documento = documentos[doc_id]
+                pagina = evidencia_esperada["pagina"]
+                pasaje = evidencia_esperada["pasaje"].replace(" | ", " ")
+                assert any(
+                    fila["documento_id"] == doc_id
+                    and fila["pagina"] == pagina
+                    and fila["version"] == documento["sha256"]
+                    and fila["fuente_url"] == documento["fuente_url"]
+                    and pasaje in " ".join(fila["texto"].split())
+                    for fila in resultados
+                ), f"{doc_id} p. {pagina} ausente; recuperado: " + ", ".join(
+                    f"{fila['documento_id']} p. {fila['pagina']}" for fila in resultados
+                )
+
+
 @pytest.mark.postgres
-def test_ocr_de_escaneos_revision_busqueda_y_fe_de_erratas(entorno_sql):
+def test_ocr_de_escaneos_revision_busqueda_y_fe_de_erratas(entorno_sql, subtests):
     cliente, engine, recuperador = entorno_sql
     inventario = cargar_json(PDFS / "inventario.json")
     assert inventario["sintetico"] is True
@@ -160,6 +198,7 @@ def test_ocr_de_escaneos_revision_busqueda_y_fe_de_erratas(entorno_sql):
     for doc in (cronograma, resolucion, cuadro):
         asyncio.run(recuperador.publicar(doc["documento_id"], doc["sha256"], [1, 2]))
 
+    comprobar_matriz(cliente, documentos, "base", subtests)
     evidencia(cliente, "¿Cuándo es la adjudicación?", cronograma, 2, "15 de enero de 2027")
     evidencia(cliente, "¿Qué papeles debo llevar?", resolucion, 2, "copia simple del diploma")
     evidencia(cliente, "DEMO-2027-014", resolucion, 1, "Aprobar las bases")
@@ -182,6 +221,7 @@ def test_ocr_de_escaneos_revision_busqueda_y_fe_de_erratas(entorno_sql):
 
     asyncio.run(recuperador.publicar(errata["documento_id"], errata["sha256"], [1]))
     asyncio.run(recuperador.publicar(errata["documento_id"], errata["sha256"], [1]))
+    comprobar_matriz(cliente, documentos, "correccion", subtests)
     evidencia(
         cliente,
         "¿Cuándo es ahora la adjudicación?",
