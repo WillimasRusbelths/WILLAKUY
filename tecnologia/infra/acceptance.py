@@ -130,9 +130,13 @@ def completar_consulta(page, consulta):
     expect(campo).to_have_attribute("autocorrect", "on")
     expect(campo).to_be_focused()
     campo.press("ControlOrMeta+A")
-    # Eventos de teclado reales mantienen sincronizados el editor semántico y
-    # TextEditingController después de un envío que vacía el compositor.
-    campo.press_sequentially(consulta, delay=5)
+    campo.press("Backspace")
+    expect(campo).to_have_value("")
+    # Flutter puede recrear el editor al enfocarlo o vaciarlo. Esperar al frame
+    # evita que la primera tecla llegue al editor anterior bajo carga de CI.
+    page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+    expect(campo).to_be_focused()
+    page.keyboard.insert_text(consulta)
     expect(campo).to_have_value(consulta)
     return campo
 
