@@ -304,10 +304,10 @@ class _AdminEntryPageState extends State<AdminEntryPage>
                               color: WillakuyColors.steel,
                             ),
                             const SizedBox(height: 16),
-                            const Semantics(
+                            Semantics(
                               container: true,
                               header: true,
-                              child: Text(
+                              child: const Text(
                                 'Sesión administrativa activa',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
