@@ -1,0 +1,962 @@
+openapi: 3.1.0
+info:
+  title: WILLAKUY - administración documental
+  version: 0.1.0-draft
+  description: Diseño ADM-01 en revisión. Complementa el contrato público sin modificarlo.
+servers:
+  - url: /
+paths:
+  /api/v1/admin/sesion/desafio:
+    get:
+      operationId: emitirDesafio
+      security: []
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Set-Cookie: { $ref: '#/components/headers/Cookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Desafio' }
+        '429': { $ref: '#/components/responses/R429' }
+        '503': { $ref: '#/components/responses/R503' }
+  /api/v1/admin/sesion/google:
+    post:
+      operationId: iniciarSesionGoogle
+      security: [{ desafio: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Identidad' }
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Set-Cookie: { $ref: '#/components/headers/Cookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '422': { $ref: '#/components/responses/R422' }
+        '429': { $ref: '#/components/responses/R429' }
+        '503': { $ref: '#/components/responses/R503' }
+  /api/v1/admin/sesion:
+    get:
+      operationId: consultarSesion
+      security: [{ sesion: [] }]
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+  /api/v1/admin/sesion/cerrar:
+    post:
+      operationId: cerrarSesion
+      security: [{ sesion: [], csrf: [] }]
+      responses:
+        '204':
+          description: Sesión invalidada en servidor
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Set-Cookie: { $ref: '#/components/headers/Cookie' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+  /api/v1/admin/sesion/reauth:
+    post:
+      operationId: reautenticar
+      security: [{ sesion: [], desafio: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Identidad' }
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Set-Cookie: { $ref: '#/components/headers/Cookie' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '422': { $ref: '#/components/responses/R422' }
+        '429': { $ref: '#/components/responses/R429' }
+        '503': { $ref: '#/components/responses/R503' }
+  /api/v1/admin/administradores:
+    get:
+      operationId: listarAdministradores
+      security: [{ sesion: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Pagina'
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaAccesos' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '422': { $ref: '#/components/responses/R422' }
+  /api/v1/admin/administradores/autorizaciones:
+    post:
+      operationId: autorizarAdministrador
+      security: [{ sesion: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Autorizar' }
+      responses:
+        '201':
+          description: Recurso incorporado
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Autorizacion' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '409': { $ref: '#/components/responses/R409' }
+        '422': { $ref: '#/components/responses/R422' }
+  /api/v1/admin/administradores/autorizaciones/{id}:
+    delete:
+      operationId: cancelarAutorizacion
+      security: [{ sesion: [], csrf: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Confirmacion'
+      responses:
+        '204': { $ref: '#/components/responses/R204' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+        '409': { $ref: '#/components/responses/R409' }
+        '422': { $ref: '#/components/responses/R422' }
+  /api/v1/admin/administradores/{id}/revocacion:
+    post:
+      operationId: revocarAdministrador
+      security: [{ sesion: [], csrf: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Motivo' }
+      responses:
+        '204': { $ref: '#/components/responses/R204' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+        '409': { $ref: '#/components/responses/R409' }
+        '422': { $ref: '#/components/responses/R422' }
+  /api/v1/admin/documentos:
+    get:
+      operationId: listarDocumentos
+      security: [{ sesion: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Consulta'
+        - $ref: '#/components/parameters/Estado'
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDocumentos' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '422': { $ref: '#/components/responses/R422' }
+    post:
+      operationId: cargarDocumento
+      security: [{ sesion: [], csrf: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/CargaDocumento' }
+            encoding:
+              archivo: { contentType: application/pdf }
+      responses:
+        '201':
+          description: Recurso incorporado
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Documento' }
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Documento' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '409': { $ref: '#/components/responses/R409' }
+        '413': { $ref: '#/components/responses/R413' }
+        '422': { $ref: '#/components/responses/R422' }
+        '503': { $ref: '#/components/responses/R503' }
+  /api/v1/admin/documentos/{id}:
+    get:
+      operationId: consultarDocumento
+      security: [{ sesion: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Detalle' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+    patch:
+      operationId: editarDocumento
+      security: [{ sesion: [], csrf: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EditarMetadatos' }
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Documento' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+        '409': { $ref: '#/components/responses/R409' }
+        '422': { $ref: '#/components/responses/R422' }
+  /api/v1/admin/documentos/{id}/versiones:
+    post:
+      operationId: cargarVersion
+      security: [{ sesion: [], csrf: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/CargaVersion' }
+            encoding:
+              archivo: { contentType: application/pdf }
+      responses:
+        '201':
+          description: Recurso incorporado
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Version' }
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Version' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+        '409': { $ref: '#/components/responses/R409' }
+        '413': { $ref: '#/components/responses/R413' }
+        '422': { $ref: '#/components/responses/R422' }
+        '503': { $ref: '#/components/responses/R503' }
+  /api/v1/admin/documentos/{id}/versiones/{hash}/pdf:
+    get:
+      operationId: leerPdfPrivado
+      security: [{ sesion: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Hash'
+        - $ref: '#/components/parameters/Rango'
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '206': { $ref: '#/components/responses/R206' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+        '416': { $ref: '#/components/responses/R416' }
+        '503': { $ref: '#/components/responses/R503' }
+  /api/v1/admin/documentos/{id}/versiones/{hash}/intentos:
+    post:
+      operationId: iniciarIntento
+      security: [{ sesion: [], csrf: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Hash'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InicioIntento' }
+      responses:
+        '202':
+          description: Intento registrado, resultado pendiente
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Intento' }
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Intento' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+        '409': { $ref: '#/components/responses/R409' }
+        '422': { $ref: '#/components/responses/R422' }
+        '429': { $ref: '#/components/responses/R429' }
+        '503': { $ref: '#/components/responses/R503' }
+        '504': { $ref: '#/components/responses/R504' }
+  /api/v1/admin/intentos/{id}:
+    get:
+      operationId: consultarIntento
+      security: [{ sesion: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Intento' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+  /api/v1/admin/documentos/{id}/versiones/{hash}/paginas:
+    get:
+      operationId: listarPaginas
+      security: [{ sesion: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Hash'
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Paginas' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+  /api/v1/admin/documentos/{id}/versiones/{hash}/paginas/{pagina}:
+    patch:
+      operationId: editarPagina
+      security: [{ sesion: [], csrf: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Hash'
+        - $ref: '#/components/parameters/NumeroPagina'
+        - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EditarPagina' }
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaOCR' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+        '409': { $ref: '#/components/responses/R409' }
+        '422': { $ref: '#/components/responses/R422' }
+  /api/v1/admin/documentos/{id}/versiones/{hash}/publicacion:
+    post:
+      operationId: publicarDocumento
+      security: [{ sesion: [], csrf: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Hash'
+        - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Publicar' }
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Publicacion' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+        '409': { $ref: '#/components/responses/R409' }
+        '422': { $ref: '#/components/responses/R422' }
+  /api/v1/admin/documentos/{id}/retiro:
+    post:
+      operationId: retirarDocumento
+      security: [{ sesion: [], csrf: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Revision'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Motivo' }
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Publicacion' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '404': { $ref: '#/components/responses/R404' }
+        '409': { $ref: '#/components/responses/R409' }
+        '422': { $ref: '#/components/responses/R422' }
+  /api/v1/admin/historial:
+    get:
+      operationId: listarHistorial
+      security: [{ sesion: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Accion'
+        - $ref: '#/components/parameters/Recurso'
+        - $ref: '#/components/parameters/Actor'
+        - $ref: '#/components/parameters/Desde'
+        - $ref: '#/components/parameters/Hasta'
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaHistorial' }
+        '401': { $ref: '#/components/responses/R401' }
+        '403': { $ref: '#/components/responses/R403' }
+        '422': { $ref: '#/components/responses/R422' }
+  /api/v1/documentos/{id}/versiones/{hash}/pdf:
+    get:
+      operationId: leerPdfPublico
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Hash'
+        - $ref: '#/components/parameters/Rango'
+      responses:
+        '200':
+          description: Operación confirmada
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '206': { $ref: '#/components/responses/R206' }
+        '404': { $ref: '#/components/responses/R404' }
+        '416': { $ref: '#/components/responses/R416' }
+        '503': { $ref: '#/components/responses/R503' }
+components:
+  securitySchemes:
+    sesion: { type: apiKey, in: cookie, name: willakuy_admin }
+    desafio: { type: apiKey, in: cookie, name: willakuy_admin_desafio }
+    csrf: { type: apiKey, in: header, name: X-CSRF-Token }
+  headers:
+    NoStore: { schema: { type: string, const: no-store } }
+    Cookie:
+      description: Cookie HttpOnly, Secure, SameSite=Strict y Path=/api/v1/admin.
+      schema: { type: string }
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    Hash:
+      name: hash
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Hash' }
+    NumeroPagina:
+      name: pagina
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/NumeroPagina' }
+    Revision:
+      name: If-Match
+      in: header
+      required: true
+      schema: { type: string, pattern: '^"[1-9][0-9]*"$' }
+    Confirmacion:
+      name: X-Confirmar
+      in: header
+      required: true
+      schema: { type: string, const: 'true' }
+    Rango:
+      name: Range
+      in: header
+      required: false
+      schema: { type: string }
+    Pagina:
+      name: pagina
+      in: query
+      required: false
+      schema: { type: integer, minimum: 1, default: 1 }
+    Consulta:
+      name: q
+      in: query
+      required: false
+      schema: { type: string, minLength: 1 }
+    Estado:
+      name: estado
+      in: query
+      required: false
+      schema: { $ref: '#/components/schemas/EstadoDocumento' }
+    Accion:
+      name: accion
+      in: query
+      required: false
+      schema: { type: string, minLength: 1 }
+    Recurso:
+      name: recurso_id
+      in: query
+      required: false
+      schema: { $ref: '#/components/schemas/Id' }
+    Actor:
+      name: actor_id
+      in: query
+      required: false
+      schema: { $ref: '#/components/schemas/Id' }
+    Desde:
+      name: desde
+      in: query
+      required: false
+      schema: { $ref: '#/components/schemas/Instante' }
+    Hasta:
+      name: hasta
+      in: query
+      required: false
+      schema: { $ref: '#/components/schemas/Instante' }
+  responses:
+    R204:
+      description: Operación confirmada sin contenido
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+    R206:
+      description: Rango de bytes autorizado
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        Content-Range: { schema: { type: string } }
+      content:
+        application/pdf:
+          schema: { type: string, format: binary }
+    R401:
+      description: Sesión ausente o vencida, o credencial Google inválida
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  codigo: { enum: [sesion_requerida, sesion_vencida, credencial_invalida] }
+    R403:
+      description: Acceso, origen o CSRF inválido, o autenticación reciente requerida
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  codigo: { enum: [acceso_denegado, origen_invalido, csrf_invalido, reautenticacion_requerida] }
+    R404:
+      description: Recurso inexistente o inaccesible
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  codigo: { enum: [no_disponible] }
+    R409:
+      description: Conflicto de datos, revisión, estado o invariantes
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  codigo: { enum: [duplicado_incompatible, revision_obsoleta, ultimo_administrador, intento_en_curso, estado_incompatible] }
+    R413:
+      description: PDF supera 10485760 bytes
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  codigo: { enum: [pdf_demasiado_grande] }
+    R416:
+      description: Rango de bytes fuera del PDF autorizado
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  codigo: { enum: [rango_invalido] }
+    R422:
+      description: Entrada no admitida
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  codigo: { enum: [entrada_invalida, fecha_documento_requerida, pdf_invalido] }
+    R429:
+      description: Límite temporal de solicitudes o cuota del proveedor
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        Retry-After: { schema: { type: string } }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  codigo: { enum: [limite_temporal, cuota_ocr] }
+    R503:
+      description: Dependencia temporalmente indisponible
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  codigo: { enum: [servicio_no_disponible] }
+    R504:
+      description: Resultado OCR incierto; consultar el intento antes de reenviar
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/Error'
+              - properties:
+                  codigo: { enum: [resultado_incierto] }
+                  intento_id: { $ref: '#/components/schemas/Id' }
+                required: [intento_id]
+  schemas:
+    Id: { type: string, pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+    Hash: { type: string, pattern: '^[a-f0-9]{64}$' }
+    Revision: { type: integer, minimum: 1 }
+    NumeroPagina: { type: integer, minimum: 1, maximum: 20 }
+    FechaDocumento: { type: [string, 'null'], format: date }
+    Instante: { type: string, format: date-time, pattern: 'Z$' }
+    InstanteOpcional: { type: [string, 'null'], format: date-time, pattern: 'Z$' }
+    Texto: { type: string, minLength: 1 }
+    UrlOficial: { type: [string, 'null'], format: uri, pattern: '^https?://' }
+    EstadoDocumento:
+      enum: [borrador, pendiente, procesando, por_revisar, publicado, retirado, error]
+    EstadoIntento:
+      enum: [registrado, procesando, completado, fallido, interrumpido, resultado_incierto]
+    Error:
+      type: object
+      additionalProperties: false
+      required: [codigo, id_solicitud]
+      properties:
+        codigo: { $ref: '#/components/schemas/Texto' }
+        id_solicitud: { $ref: '#/components/schemas/Id' }
+        intento_id: { $ref: '#/components/schemas/Id' }
+    Desafio:
+      type: object
+      required: [desafio_id, nonce, csrf_token, vence_en]
+      properties:
+        desafio_id: { $ref: '#/components/schemas/Id' }
+        nonce: { $ref: '#/components/schemas/Texto' }
+        csrf_token: { $ref: '#/components/schemas/Texto' }
+        vence_en: { $ref: '#/components/schemas/Instante' }
+    Identidad:
+      type: object
+      additionalProperties: false
+      required: [credential, desafio_id]
+      properties:
+        credential: { type: string, minLength: 1, writeOnly: true }
+        desafio_id: { $ref: '#/components/schemas/Id' }
+    Sesion:
+      type: object
+      required: [administrador_id, correo, csrf_token, vence_en, requiere_reautenticacion]
+      properties:
+        administrador_id: { $ref: '#/components/schemas/Id' }
+        correo: { type: string, format: email }
+        csrf_token: { $ref: '#/components/schemas/Texto' }
+        vence_en: { $ref: '#/components/schemas/Instante' }
+        requiere_reautenticacion: { type: boolean }
+    Administrador:
+      type: object
+      required: [id, correo, vinculado_en]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        correo: { type: string, format: email }
+        vinculado_en: { $ref: '#/components/schemas/Instante' }
+    Autorizacion:
+      type: object
+      required: [id, correo, autorizado_en]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        correo: { type: string, format: email }
+        autorizado_en: { $ref: '#/components/schemas/Instante' }
+    Autorizar:
+      type: object
+      additionalProperties: false
+      required: [correo, confirmar]
+      properties:
+        correo: { type: string, format: email }
+        confirmar: { const: true }
+    Motivo:
+      type: object
+      additionalProperties: false
+      required: [motivo, confirmar]
+      properties:
+        motivo: { $ref: '#/components/schemas/Texto' }
+        confirmar: { const: true }
+    Metadatos:
+      type: object
+      properties:
+        titulo: { $ref: '#/components/schemas/Texto' }
+        tipo: { $ref: '#/components/schemas/Texto' }
+        ugel: { type: [string, 'null'], minLength: 1 }
+        fecha_documento: { $ref: '#/components/schemas/FechaDocumento' }
+        fuente_oficial_url: { $ref: '#/components/schemas/UrlOficial' }
+    EditarMetadatos:
+      allOf:
+        - $ref: '#/components/schemas/Metadatos'
+        - minProperties: 1
+      unevaluatedProperties: false
+    CargaDocumento:
+      allOf:
+        - $ref: '#/components/schemas/Metadatos'
+        - type: object
+          required: [archivo, titulo, tipo]
+          properties:
+            archivo: { type: string, format: binary, description: PDF de hasta 10485760 bytes }
+      unevaluatedProperties: false
+    CargaVersion:
+      type: object
+      additionalProperties: false
+      required: [archivo]
+      properties:
+        archivo: { type: string, format: binary, description: PDF de hasta 10485760 bytes }
+    Documento:
+      allOf:
+        - $ref: '#/components/schemas/Metadatos'
+        - type: object
+          required: [id, publicacion_id, titulo, tipo, ugel, fecha_documento, fuente_oficial_url, estado_documento, estado_ocr, revision, cargado_en, publicado_en]
+          properties:
+            id: { $ref: '#/components/schemas/Id' }
+            publicacion_id: { type: [string, 'null'], pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+            estado_documento: { $ref: '#/components/schemas/EstadoDocumento' }
+            estado_ocr:
+              enum: [null, registrado, procesando, completado, fallido, interrumpido, resultado_incierto]
+            revision: { $ref: '#/components/schemas/Revision' }
+            cargado_en: { $ref: '#/components/schemas/Instante' }
+            publicado_en: { $ref: '#/components/schemas/InstanteOpcional' }
+    Detalle:
+      allOf:
+        - $ref: '#/components/schemas/Documento'
+        - type: object
+          required: [versiones]
+          properties:
+            versiones: { type: array, items: { $ref: '#/components/schemas/Version' } }
+    Version:
+      type: object
+      required: [documento_id, version, tamano_bytes, paginas, revision, cargado_en, ultimo_intento]
+      properties:
+        documento_id: { $ref: '#/components/schemas/Id' }
+        version: { $ref: '#/components/schemas/Hash' }
+        tamano_bytes: { type: integer, minimum: 1, maximum: 10485760 }
+        paginas: { $ref: '#/components/schemas/NumeroPagina' }
+        revision: { $ref: '#/components/schemas/Revision' }
+        cargado_en: { $ref: '#/components/schemas/Instante' }
+        ultimo_intento:
+          anyOf: [{ $ref: '#/components/schemas/Intento' }, { type: 'null' }]
+    InicioIntento:
+      type: object
+      additionalProperties: false
+      required: [confirmar_reenvio_incierto]
+      properties:
+        confirmar_reenvio_incierto: { type: boolean }
+    Intento:
+      type: object
+      required: [id, documento_id, version, estado, codigo_fallo, comenzado_en, finalizado_en, reintento_permitido]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        documento_id: { $ref: '#/components/schemas/Id' }
+        version: { $ref: '#/components/schemas/Hash' }
+        estado: { $ref: '#/components/schemas/EstadoIntento' }
+        codigo_fallo:
+          enum: [null, cuota_ocr, servicio_no_disponible, respuesta_invalida, resultado_incierto, interrumpido]
+        comenzado_en: { $ref: '#/components/schemas/Instante' }
+        finalizado_en: { $ref: '#/components/schemas/InstanteOpcional' }
+        reintento_permitido: { type: boolean }
+    EditarPagina:
+      type: object
+      additionalProperties: false
+      required: [texto]
+      properties:
+        texto: { type: string }
+    PaginaOCR:
+      type: object
+      required: [pagina, texto_ocr, texto_revision, revision, incluida_en_publicacion]
+      properties:
+        pagina: { $ref: '#/components/schemas/NumeroPagina' }
+        texto_ocr: { type: string }
+        texto_revision: { type: [string, 'null'] }
+        revision: { $ref: '#/components/schemas/Revision' }
+        incluida_en_publicacion: { type: boolean }
+    Paginas:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 20, items: { $ref: '#/components/schemas/PaginaOCR' } }
+    Publicar:
+      type: object
+      additionalProperties: false
+      required: [confirmar, paginas_aprobadas, paginas_excluidas, relaciones]
+      properties:
+        confirmar: { const: true }
+        paginas_aprobadas:
+          type: array
+          minItems: 1
+          maxItems: 20
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/NumeroPagina' }
+        paginas_excluidas:
+          type: array
+          maxItems: 19
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/NumeroPagina' }
+        relaciones:
+          description: IDs de las fichas relacionadas dentro del mismo corpus.
+          type: array
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Id' }
+    Publicacion:
+      type: object
+      required: [publicacion_id, documento_id, version, estado_documento, revision, publicado_en]
+      properties:
+        publicacion_id: { $ref: '#/components/schemas/Id' }
+        documento_id: { $ref: '#/components/schemas/Id' }
+        version: { $ref: '#/components/schemas/Hash' }
+        estado_documento: { enum: [publicado, retirado] }
+        revision: { $ref: '#/components/schemas/Revision' }
+        publicado_en: { $ref: '#/components/schemas/Instante' }
+    Paginacion:
+      type: object
+      required: [pagina, tamano, items, total]
+      properties:
+        pagina: { type: integer, minimum: 1 }
+        tamano: { const: 20 }
+        items: { type: array, maxItems: 20 }
+        total: { type: integer, minimum: 0 }
+    ListaDocumentos:
+      allOf:
+        - $ref: '#/components/schemas/Paginacion'
+        - properties:
+            items: { items: { $ref: '#/components/schemas/Documento' } }
+    ListaAccesos:
+      allOf:
+        - $ref: '#/components/schemas/Paginacion'
+        - properties:
+            items:
+              items:
+                oneOf:
+                  - type: object
+                    required: [estado, administrador]
+                    properties:
+                      estado: { const: activo }
+                      administrador: { $ref: '#/components/schemas/Administrador' }
+                  - type: object
+                    required: [estado, autorizacion]
+                    properties:
+                      estado: { const: pendiente }
+                      autorizacion: { $ref: '#/components/schemas/Autorizacion' }
+    ListaHistorial:
+      allOf:
+        - $ref: '#/components/schemas/Paginacion'
+        - properties:
+            items:
+              items:
+                type: object
+                required: [id, actor_id, accion, recurso_id, ocurrido_en, resultado, motivo]
+                properties:
+                  id: { $ref: '#/components/schemas/Id' }
+                  actor_id: { $ref: '#/components/schemas/Id' }
+                  accion: { $ref: '#/components/schemas/Texto' }
+                  recurso_id: { $ref: '#/components/schemas/Id' }
+                  ocurrido_en: { $ref: '#/components/schemas/Instante' }
+                  resultado: { $ref: '#/components/schemas/Texto' }
+                  motivo: { type: [string, 'null'] }
