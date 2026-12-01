@@ -13,7 +13,7 @@ EVALUATION = Path(__file__).parent / "evaluation/piloto_nube_12"
 
 class CorpusPilotoTests(unittest.TestCase):
     def test_escaneos_sin_texto_y_con_paginas_completas(self):
-        inventory = json.loads((FIXTURES / "inventario.json").read_text())
+        inventory = json.loads((FIXTURES / "inventario.json").read_text(encoding="utf-8"))
         self.assertEqual(len(inventory["documentos"]), 4)
         self.assertTrue(inventory["sintetico"])
         for doc in inventory["documentos"]:
@@ -35,7 +35,7 @@ class CorpusPilotoTests(unittest.TestCase):
         self.assertEqual(errata["corrige_documento_id"], "pn12-cronograma")
 
     def test_anotaciones_y_ausencias_sobre_corpus_completo(self):
-        reference = json.loads((FIXTURES / "referencia.json").read_text())
+        reference = json.loads((FIXTURES / "referencia.json").read_text(encoding="utf-8"))
         pages = {}
         for doc in reference["documentos"]:
             for page in doc["paginas"]:
@@ -43,7 +43,7 @@ class CorpusPilotoTests(unittest.TestCase):
                 if "tabla" in page:
                     text += "\n" + "\n".join(" | ".join(r) for r in page["tabla"]["filas"])
                 pages[doc["id"], page["pagina"]] = text
-        suite = json.loads((EVALUATION / "casos.json").read_text())
+        suite = json.loads((EVALUATION / "casos.json").read_text(encoding="utf-8"))
         cases = suite["casos"]
         self.assertEqual(len(cases), 18)
         self.assertEqual(len({c["id"] for c in cases}), len(cases))
