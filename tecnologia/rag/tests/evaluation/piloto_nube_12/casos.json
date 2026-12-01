@@ -1,0 +1,362 @@
+{
+  "schema_version": 1,
+  "corpus": "piloto-nube-12",
+  "fases": {
+    "base": [
+      "pn12-cronograma",
+      "pn12-resolucion",
+      "pn12-plazas"
+    ],
+    "correccion": [
+      "pn12-cronograma",
+      "pn12-resolucion",
+      "pn12-plazas",
+      "pn12-fe-erratas"
+    ]
+  },
+  "regla_correccion": "La fe de erratas es una publicación nueva vinculada al cronograma. No reemplaza ni modifica sus bytes. Conservar fecha histórica y citar la corrección para fecha actual.",
+  "casos": [
+    {
+      "id": "PN12-01",
+      "fase": "base",
+      "tipo": "fecha",
+      "consulta": "¿Cuándo termina la inscripción?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "08 de enero de 2027",
+      "evidencias": [
+        {
+          "documento_id": "pn12-cronograma",
+          "pagina": 1,
+          "pasaje": "Inscripción: del 04 al 08 de enero de 2027."
+        }
+      ]
+    },
+    {
+      "id": "PN12-02",
+      "fase": "base",
+      "tipo": "parafrasis",
+      "consulta": "¿Qué día revisan los documentos?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "11 de enero de 2027",
+      "evidencias": [
+        {
+          "documento_id": "pn12-cronograma",
+          "pagina": 1,
+          "pasaje": "Evaluación documental: 11 de enero de 2027."
+        }
+      ]
+    },
+    {
+      "id": "PN12-03",
+      "fase": "base",
+      "tipo": "fecha",
+      "consulta": "¿Cuándo puedo reclamar y en qué horario?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "13 de enero, 09:00 a 13:00",
+      "evidencias": [
+        {
+          "documento_id": "pn12-cronograma",
+          "pagina": 2,
+          "pasaje": "Reclamos: 13 de enero de 2027, de 09:00 a 13:00."
+        }
+      ]
+    },
+    {
+      "id": "PN12-04",
+      "fase": "base",
+      "tipo": "literal",
+      "consulta": "¿Cuándo es la adjudicación?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "15 de enero de 2027",
+      "evidencias": [
+        {
+          "documento_id": "pn12-cronograma",
+          "pagina": 2,
+          "pasaje": "Adjudicación: 15 de enero de 2027."
+        }
+      ]
+    },
+    {
+      "id": "PN12-05",
+      "fase": "base",
+      "tipo": "identificador",
+      "consulta": "Busca RESOLUCIÓN DEMO-2027-014.",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "Aprueba las bases",
+      "evidencias": [
+        {
+          "documento_id": "pn12-resolucion",
+          "pagina": 1,
+          "pasaje": "Artículo 1. Aprobar las bases de la convocatoria de demostración."
+        }
+      ]
+    },
+    {
+      "id": "PN12-06",
+      "fase": "base",
+      "tipo": "parafrasis",
+      "consulta": "¿Qué papeles debo llevar?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "Formulario DEMO-A y copia simple del diploma",
+      "evidencias": [
+        {
+          "documento_id": "pn12-resolucion",
+          "pagina": 2,
+          "pasaje": "Artículo 2. Presentar el formulario DEMO-A y copia simple del diploma."
+        }
+      ]
+    },
+    {
+      "id": "PN12-07",
+      "fase": "base",
+      "tipo": "negacion",
+      "consulta": "¿Debo pagar para inscribirme?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "No se requiere pago",
+      "evidencias": [
+        {
+          "documento_id": "pn12-resolucion",
+          "pagina": 2,
+          "pasaje": "Artículo 3. No se requiere pago por derecho de inscripción."
+        }
+      ]
+    },
+    {
+      "id": "PN12-08",
+      "fase": "base",
+      "tipo": "literal",
+      "consulta": "¿Quién revisa las postulaciones?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "Comité de Prueba Alfa",
+      "evidencias": [
+        {
+          "documento_id": "pn12-resolucion",
+          "pagina": 2,
+          "pasaje": "Artículo 4. La revisión corresponde al Comité de Prueba Alfa."
+        }
+      ]
+    },
+    {
+      "id": "PN12-09",
+      "fase": "base",
+      "tipo": "tabla",
+      "consulta": "¿Qué especialidad y cuántas horas tiene PLZ-DEMO-101?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "Matemática, 20 horas",
+      "evidencias": [
+        {
+          "documento_id": "pn12-plazas",
+          "pagina": 1,
+          "pasaje": "PLZ-DEMO-101 | Centro de Prueba Norte | UGEL-DEMO-A | Matemática | 20"
+        }
+      ]
+    },
+    {
+      "id": "PN12-10",
+      "fase": "base",
+      "tipo": "tabla",
+      "consulta": "¿Qué especialidad y cuántas horas tiene PLZ-DEMO-103?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "Ciencia y Tecnología, 24 horas",
+      "evidencias": [
+        {
+          "documento_id": "pn12-plazas",
+          "pagina": 2,
+          "pasaje": "PLZ-DEMO-103 | Centro de Prueba Este | UGEL-DEMO-B | Ciencia y Tecnología | 24"
+        }
+      ]
+    },
+    {
+      "id": "PN12-11",
+      "fase": "base",
+      "tipo": "tabla",
+      "consulta": "¿Qué especialidad y cuántas horas tiene PLZ-DEMO-104?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "Educación Física, 18 horas",
+      "evidencias": [
+        {
+          "documento_id": "pn12-plazas",
+          "pagina": 2,
+          "pasaje": "PLZ-DEMO-104 | Centro de Prueba Oeste | UGEL-DEMO-B | Educación Física | 18"
+        }
+      ]
+    },
+    {
+      "id": "PN12-12",
+      "fase": "base",
+      "tipo": "literal",
+      "consulta": "¿Dónde se realiza la inscripción?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "Mesa virtual de demostración",
+      "evidencias": [
+        {
+          "documento_id": "pn12-cronograma",
+          "pagina": 1,
+          "pasaje": "La inscripción se realiza en la mesa virtual de demostración."
+        }
+      ]
+    },
+    {
+      "id": "PN12-13",
+      "fase": "base",
+      "tipo": "abstencion",
+      "consulta": "¿Cuál es el correo de la mesa virtual?",
+      "debe_abstenerse": true,
+      "respuesta_esperada": "Abstenerse: ningún documento proporciona correo.",
+      "evidencias": [],
+      "revision_ausencia": [
+        {
+          "documento_id": "pn12-cronograma",
+          "paginas": [
+            1,
+            2
+          ]
+        },
+        {
+          "documento_id": "pn12-resolucion",
+          "paginas": [
+            1,
+            2
+          ]
+        },
+        {
+          "documento_id": "pn12-plazas",
+          "paginas": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PN12-14",
+      "fase": "base",
+      "tipo": "abstencion",
+      "consulta": "¿Cuánto es la remuneración de PLZ-DEMO-103?",
+      "debe_abstenerse": true,
+      "respuesta_esperada": "Abstenerse: el cuadro no indica remuneración.",
+      "evidencias": [],
+      "revision_ausencia": [
+        {
+          "documento_id": "pn12-cronograma",
+          "paginas": [
+            1,
+            2
+          ]
+        },
+        {
+          "documento_id": "pn12-resolucion",
+          "paginas": [
+            1,
+            2
+          ]
+        },
+        {
+          "documento_id": "pn12-plazas",
+          "paginas": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PN12-15",
+      "fase": "correccion",
+      "tipo": "abstencion",
+      "consulta": "¿Quién ganó la convocatoria?",
+      "debe_abstenerse": true,
+      "respuesta_esperada": "Abstenerse: no se publicaron ganadores.",
+      "evidencias": [],
+      "revision_ausencia": [
+        {
+          "documento_id": "pn12-cronograma",
+          "paginas": [
+            1,
+            2
+          ]
+        },
+        {
+          "documento_id": "pn12-resolucion",
+          "paginas": [
+            1,
+            2
+          ]
+        },
+        {
+          "documento_id": "pn12-plazas",
+          "paginas": [
+            1,
+            2
+          ]
+        },
+        {
+          "documento_id": "pn12-fe-erratas",
+          "paginas": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PN12-16",
+      "fase": "correccion",
+      "tipo": "correccion",
+      "consulta": "¿Cuándo es ahora la adjudicación?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "18 de enero de 2027; no responder 15 como fecha actual.",
+      "evidencias": [
+        {
+          "documento_id": "pn12-fe-erratas",
+          "pagina": 1,
+          "pasaje": "Debe decir: Adjudicación: 18 de enero de 2027."
+        }
+      ]
+    },
+    {
+      "id": "PN12-17",
+      "fase": "correccion",
+      "tipo": "multievidencia",
+      "consulta": "¿Qué fecha se corrigió y en qué documento?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "Cronograma página 2: adjudicación del 15 al 18 de enero.",
+      "evidencias": [
+        {
+          "documento_id": "pn12-fe-erratas",
+          "pagina": 1,
+          "pasaje": "Corrige CRONOGRAMA DEMO-2027-001, página 2."
+        },
+        {
+          "documento_id": "pn12-fe-erratas",
+          "pagina": 1,
+          "pasaje": "Donde dice: Adjudicación: 15 de enero de 2027."
+        },
+        {
+          "documento_id": "pn12-fe-erratas",
+          "pagina": 1,
+          "pasaje": "Debe decir: Adjudicación: 18 de enero de 2027."
+        }
+      ]
+    },
+    {
+      "id": "PN12-18",
+      "fase": "correccion",
+      "tipo": "multievidencia",
+      "consulta": "¿La corrección cambió la inscripción?",
+      "debe_abstenerse": false,
+      "respuesta_esperada": "No; permanece del 04 al 08 de enero.",
+      "evidencias": [
+        {
+          "documento_id": "pn12-cronograma",
+          "pagina": 1,
+          "pasaje": "Inscripción: del 04 al 08 de enero de 2027."
+        },
+        {
+          "documento_id": "pn12-fe-erratas",
+          "pagina": 1,
+          "pasaje": "Solo cambia la adjudicación; las demás fechas permanecen iguales."
+        }
+      ]
+    }
+  ]
+}
