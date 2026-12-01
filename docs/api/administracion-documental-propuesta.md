@@ -5,6 +5,10 @@ consumidores deben contrastarlo antes de extender el OpenAPI compartido. Los nom
 son propuesta para construir y probar, no garantía de compatibilidad ya desplegada.
 No modifica el contrato público del piloto en esta entrega.
 
+El [OpenAPI propuesto](administracion-documental.openapi.yaml) define campos, entradas,
+respuestas y autenticación de cada operación. El catálogo y las citas siguen
+usando sus contratos vigentes.
+
 ## Convenciones
 
 Prefijo /api/v1/admin. Mismo origen del portal mediante proxy /api; cookie
@@ -21,6 +25,11 @@ Errores con código seguro e id_solicitud, sin token, email ajeno, extractos ni 
 503 proveedor/storage no disponible, 504 plazo agotado con resultado incierto.
 No reutilizar los códigos HTTP del generador público para describir éxito de OCR.
 Control optimista de edición mediante revision/If-Match y 409 para evitar sobreescrituras.
+El encabezado `If-Match` contiene la revisión decimal entre comillas. La edición
+de página usa su revisión. Los cambios de página también incrementan la revisión del
+documento. Las demás mutaciones documentales condicionadas usan la revisión del
+documento. En una repetición idéntica de una publicación confirmada, se devuelve
+el resultado previo sin volver a ejecutar la operación.
 
 ## Sesión y permisos
 
@@ -39,6 +48,18 @@ Control optimista de edición mediante revision/If-Match y 409 para evitar sobre
 El comando bootstrap no es endpoint público. Una autorización pending no equivale
 a cuenta verificada. Persistir sub tras el primer login admitido por la política
 Gmail/Workspace; email_verified aislado para correo externo no basta.
+
+El navegador obtiene `nonce`, `desafio_id` y `csrf_token` en el desafío. Envía
+el nonce al SDK de Google y, al backend, la credencial con `desafio_id` y
+`X-CSRF-Token`. El servidor liga el desafío a su cookie y lo consume una sola
+vez. Terminada la autenticación, el token CSRF de la sesión protege sus mutaciones.
+La reautenticación emite un desafío nuevo y también exige la cookie de sesión.
+El desafío rechaza solicitudes iniciadas por un navegador fuera del mismo origen.
+El inicio de sesión y la reautenticación devuelven `429 limite_temporal` si la
+instancia alcanza su límite de verificaciones simultáneas.
+Autorizar, cancelar y revocar acceso requieren confirmación, origen permitido,
+CSRF y una comprobación Google de los últimos cinco minutos. La sesión vence
+al cumplir ocho horas desde su emisión o treinta minutos de inactividad.
 
 ## Documentos, intentos y auditoría
 
@@ -62,6 +83,8 @@ El POST de intento puede responder 202 con ID; eso solo significa intento regist
 no trabajo terminado ni worker durable. ADM-07/16 acuerdan su ejecución acotada y
 recuperación: no afirmar continuación garantizada sin navegador o proceso.
 El documento permanece recuperable aunque la petición del navegador se interrumpa.
+Si el resultado del envío es incierto, `504` incluye `intento_id` para consultar
+su estado. Reenviarlo solo es posible tras confirmación explícita.
 
 Campos administrativos a concretar: id, publicacion_id, documento_id, version,
 titulo, tipo, ugel, fecha_documento (date verificable), fuente_oficial_url opcional,
@@ -70,10 +93,35 @@ publicado_en, paginas_aprobadas/excluidas y relaciones. Separar DTO de presentac
 del enum OCR en DB. El alias actual fecha_publicacion del catálogo conserva su
 semántica acordada; no cambiarlo desde el frontend.
 
+## Fechas, compatibilidad y transacción
+
+- `fecha_documento` es la fecha oficial verificable del PDF, en formato
+  `YYYY-MM-DD`. Puede faltar durante la edición. Publicar sin ella devuelve
+  `422 fecha_documento_requerida`. Al publicar alimenta el campo público
+  `fecha_publicacion` de la ficha para preservar orden y filtros del catálogo.
+- `cargado_en` registra la carga y `publicado_en` el momento en que se hace
+  pública la versión. Se exponen como instantes UTC con sufijo `Z` y se muestran
+  en America/Lima. La fecha del PDF se muestra como fecha civil, sin conversión horaria.
+- `documento_id` identifica el documento; `publicacion_id`, su ficha de catálogo.
+  `version` es el SHA-256 del PDF. Se conservan los IDs y las fuentes históricas.
+  Las relaciones reutilizan IDs de publicación del mismo corpus.
+- Una conexión y una transacción PostgreSQL controladas por el servicio ejecutan
+  el bloqueo del documento y la verificación de revisión, registran la revisión
+  publicada, actualizan ficha pública y relaciones, activan la versión y registran
+  la auditoría. La ficha es visible antes de activar la versión dentro de la transacción.
+  El trigger de `0006` registra los avisos en esa misma transacción. El commit se
+  hace una sola vez. Un fallo revierte activación, visibilidad, relaciones, auditoría
+  y avisos. El servicio deberá reutilizar las operaciones SQL existentes con una
+  transacción del llamador y sin commits internos.
+- Las páginas aprobadas y excluidas deben ser disjuntas y cubrir todas las páginas
+  de la versión extraída. Cada página aprobada requiere texto utilizable y una
+  revisión confirmada. Al retirar se deshabilitan conjuntamente ficha, recuperación
+  y descarga pública y se conserva el original privado y su historial.
+
 ## Descarga pública y procedencia
 
-Proponer una ruta estable fuera de /admin por documento/hash para originales que
-fueron publicados y siguen autorizados. No crear una descarga pública por solo
+La ruta propuesta `GET /api/v1/documentos/{id}/versiones/{hash}/pdf` identifica
+originales que fueron publicados y siguen autorizados. No crear una descarga pública por solo
 conocer la clave del objeto. Validar documento público y versión históricamente
 publicada; un retirado o borrador devuelve la misma respuesta no disponible.
 Mantener fuente_oficial_url separada de URL interna de copia. Las fuentes existentes
