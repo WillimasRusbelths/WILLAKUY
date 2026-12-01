@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from willakuy_backend import avisos, catalogo_publicaciones, plazas, rag, respuestas, seguimientos
+from willakuy_backend.admin.rutas import crear_router as crear_router_admin
 from willakuy_backend.config import Settings
 from willakuy_backend.schemas import (
     AlcanceSeguimiento,
@@ -128,6 +129,8 @@ def create_app(
         lifespan=lifespan,
     )
     app.state.settings = settings
+    if settings.admin_google_cliente is not None:
+        app.include_router(crear_router_admin())
     if settings.cors_origins:
         app.add_middleware(
             CORSMiddleware,

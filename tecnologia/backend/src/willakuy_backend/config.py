@@ -1,6 +1,7 @@
 import os
 import re
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -13,6 +14,27 @@ class Settings:
     cors_origins: tuple[str, ...] = ()
     llm_enabled: bool = False
     rag_corpus: str = "piloto"
+    admin_google_cliente: str | None = None
+    admin_origen: str | None = None
+
+    def __post_init__(self):
+        if self.admin_google_cliente is None and self.admin_origen is None:
+            return
+        origen = urlsplit(self.admin_origen or "")
+        if (
+            not self.admin_google_cliente
+            or not re.fullmatch(
+                r"[a-zA-Z0-9-]+\.apps\.googleusercontent\.com", self.admin_google_cliente
+            )
+            or origen.scheme != "https"
+            or not origen.hostname
+            or origen.username is not None
+            or origen.path
+            or origen.query
+            or origen.fragment
+            or self.admin_origen != f"https://{origen.netloc}"
+        ):
+            raise ValueError("Configure el ID de cliente Google y el origen HTTPS administrativo.")
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -42,6 +64,8 @@ class Settings:
             origins,
             os.environ.get("WILLAKUY_LLM_ENABLED", "false") == "true",
             corpus,
+            os.environ.get("WILLAKUY_ADMIN_GOOGLE_CLIENT_ID") or None,
+            os.environ.get("WILLAKUY_ADMIN_ORIGIN") or None,
         )
 
 

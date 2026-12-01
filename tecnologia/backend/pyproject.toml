@@ -16,6 +16,7 @@ dependencies = [
   "pydantic>=2.10,<3",
   "tzdata>=2025.1",
   "pgvector==0.4.1",
+  "google-auth[requests]>=2.40,<3",
 ]
 
 [dependency-groups]
@@ -30,6 +31,7 @@ dev = [
 
 [project.scripts]
 willakuy-importar = "willakuy_backend.importador:main"
+willakuy-admin-bootstrap = "willakuy_backend.admin.bootstrap:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/willakuy_backend"]

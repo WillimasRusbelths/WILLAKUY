@@ -8,7 +8,7 @@ target_metadata = Base.metadata
 
 
 def include_object(obj, name, type_, reflected, compare_to):
-    # El almacenamiento documental se mantiene por migraciones, fuera del ORM de plazas.
+    # Estas tablas se mantienen por migraciones, fuera del ORM de plazas.
     return not (
         type_ == "table"
         and name
@@ -24,6 +24,10 @@ def include_object(obj, name, type_, reflected, compare_to):
             "seguimiento",
             "aviso_evento",
             "aviso",
+            "admin_acceso",
+            "admin_desafio",
+            "admin_sesion",
+            "admin_historial",
         }
     )
 
