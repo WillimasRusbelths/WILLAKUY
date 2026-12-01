@@ -1,5 +1,25 @@
 # Operacion del piloto WILLAKUY en Render
 
+## Acceso administrativo en validación
+
+La API activa las rutas administrativas cuando se configuran
+`WILLAKUY_ADMIN_GOOGLE_CLIENT_ID` y `WILLAKUY_ADMIN_ORIGIN`. El segundo valor
+es el origen HTTPS exacto del portal, sin barra final ni ruta. El mismo origen
+debe estar autorizado en Google Identity Services. El navegador usa el proxy
+`/api` del portal y las cookies administrativas llevan `Path=/api/v1/admin`.
+
+En un entorno autorizado, aplicar primero la migración `0007_acceso_administrativo`.
+Ejecutar `willakuy-admin-bootstrap` desde el servidor con la conexión de ese entorno
+y escribir el correo autorizado cuando el comando lo solicite. Registra una
+autorización pendiente y la primera autenticación Google admitida la vincula por
+`sub`. El comando no sustituye el acceso de un administrador configurado. Si se
+pierde el último acceso, el responsable institucional debe comprobar la identidad,
+autorizar una recuperación desde el servidor y registrar quién la ejecuta y cuándo.
+
+Antes de habilitar el acceso al equipo, probar en navegador una cuenta autorizada
+y una sin permiso. Confirmar que cerrar sesión y revocar otra cuenta invalidan
+sus sesiones administrativas y que el portal público sigue accesible.
+
 Responsable de infraestructura: Jhonatan Conde Taquiri.
 Fecha de comprobacion publica: 2026-11-28.
 Estado: despliegue publico verificado; entrega 1.8 pendiente de revision conjunta.

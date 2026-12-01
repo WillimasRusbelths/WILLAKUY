@@ -74,10 +74,14 @@ def engine():
             "seguimiento",
             "aviso_evento",
             "aviso",
+            "admin_acceso",
+            "admin_desafio",
+            "admin_sesion",
+            "admin_historial",
         }
         assert (
             conn.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0006_avisos_publicacion"
+            == "0007_acceso_administrativo"
         )
     comprobacion = subprocess.run(
         [sys.executable, "-m", "alembic", "check"],
@@ -427,7 +431,7 @@ def test_compatibilidad_del_esquema_restaurado(engine):
         vector = conn.scalar(text("SELECT extversion FROM pg_extension WHERE extname = 'vector'"))
         assert vector
         reporte = verificar_esquema_restaurado(conn, pgvector_esperado=vector)
-    assert reporte == {"alembic": ["0006_avisos_publicacion"], "pgvector": vector}
+    assert reporte == {"alembic": ["0007_acceso_administrativo"], "pgvector": vector}
 
 
 def test_compatibilidad_rechaza_pgvector_distinto(engine):

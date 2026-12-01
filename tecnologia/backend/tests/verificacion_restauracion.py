@@ -27,6 +27,10 @@ _TABLAS = {
     "seguimiento",
     "aviso_evento",
     "aviso",
+    "admin_acceso",
+    "admin_desafio",
+    "admin_sesion",
+    "admin_historial",
 }
 _PGVECTOR = text("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
 
