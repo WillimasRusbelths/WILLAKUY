@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'domain/admin_repository.dart';
+import 'presentation/admin/admin_access_controller.dart';
+import 'presentation/admin/admin_access_view.dart';
+import 'presentation/admin/admin_brand_access.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'domain/consulta_repository.dart';
@@ -20,7 +24,15 @@ class WillakuyApp extends StatefulWidget {
     required this.repository,
     this.catalogo = const CatalogoPendiente(),
     this.seguimientos,
+    this.administracion,
+    this.googleClientId = '',
+    this.googleButton,
+    this.initialRoute,
   });
+  final AdminRepository? administracion;
+  final String googleClientId;
+  final AdminGoogleButtonBuilder? googleButton;
+  final String? initialRoute;
   final SeguimientosRepository? seguimientos;
   final CatalogoRepository catalogo;
   final ConsultaRepository repository;
@@ -31,9 +43,16 @@ class WillakuyApp extends StatefulWidget {
 
 class _WillakuyAppState extends State<WillakuyApp> {
   SeguimientosController? _seguimientos;
+  AdminAccessController? _admin;
   @override
   void initState() {
     super.initState();
+    if (widget.administracion != null) {
+      _admin = AdminAccessController(
+        widget.administracion!,
+        clientId: widget.googleClientId,
+      );
+    }
     if (widget.seguimientos != null) {
       _seguimientos = SeguimientosController(widget.seguimientos!);
       _seguimientos!.actualizar(pagina: 1);
@@ -43,6 +62,7 @@ class _WillakuyAppState extends State<WillakuyApp> {
   @override
   void dispose() {
     _seguimientos?.dispose();
+    _admin?.dispose();
     super.dispose();
   }
 
@@ -55,7 +75,22 @@ class _WillakuyAppState extends State<WillakuyApp> {
       supportedLocales: const [Locale('es')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: willakuyTheme(),
-      home: _Shell(repository: widget.repository, catalogo: widget.catalogo),
+      initialRoute:
+          widget.initialRoute ??
+          (_admin != null && Uri.base.path == '/admin' ? '/admin' : null),
+      routes: {
+        if (_admin != null)
+          '/admin': (_) => AdminEntryPage(
+            controller: _admin!,
+            googleButton: widget.googleButton,
+          ),
+      },
+      home: _Shell(
+        repository: widget.repository,
+        catalogo: widget.catalogo,
+        admin: _admin,
+        googleButton: widget.googleButton,
+      ),
     );
     return _seguimientos == null
         ? app
@@ -64,7 +99,14 @@ class _WillakuyAppState extends State<WillakuyApp> {
 }
 
 class _Shell extends StatefulWidget {
-  const _Shell({required this.repository, required this.catalogo});
+  const _Shell({
+    required this.repository,
+    required this.catalogo,
+    this.admin,
+    this.googleButton,
+  });
+  final AdminAccessController? admin;
+  final AdminGoogleButtonBuilder? googleButton;
   final CatalogoRepository catalogo;
   final ConsultaRepository repository;
   @override
@@ -74,10 +116,44 @@ class _Shell extends StatefulWidget {
 class _ShellState extends State<_Shell> {
   int _selected = 0;
   final _documentos = DocumentosController();
+  final _brandFocus = FocusNode(debugLabel: 'WILLAKUY');
+  bool _openingAdmin = false;
+
+  Future<void> _openAdmin() async {
+    if (_openingAdmin || widget.admin == null) return;
+    _openingAdmin = true;
+    try {
+      final allowed = await mostrarAccesoAdministrativo(
+        context,
+        widget.admin!,
+        googleButton: widget.googleButton,
+      );
+      if (mounted && allowed) await Navigator.of(context).pushNamed('/admin');
+    } finally {
+      _openingAdmin = false;
+      if (mounted) _brandFocus.requestFocus();
+    }
+  }
+
+  Widget _brand({bool compact = false}) {
+    final logo = WillakuyBrand(compact: compact);
+    return widget.admin == null
+        ? logo
+        : AdminBrandAccess(
+            focusNode: _brandFocus,
+            onOpen: _openAdmin,
+            onTap: () {
+              _documentos.volverAlInicio();
+              _select(0);
+            },
+            child: logo,
+          );
+  }
 
   @override
   void dispose() {
     _documentos.dispose();
+    _brandFocus.dispose();
     super.dispose();
   }
 
@@ -108,7 +184,7 @@ class _ShellState extends State<_Shell> {
             title: wide
                 ? Row(
                     children: [
-                      const WillakuyBrand(),
+                      _brand(),
                       const SizedBox(width: 32),
                       _navigation('Consultar', 0),
                       _navigation('Explorar', 1),
@@ -130,10 +206,10 @@ class _ShellState extends State<_Shell> {
                     'Consulta',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                   )
-                : const FittedBox(
+                : FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: WillakuyBrand(compact: true),
+                    child: _brand(compact: true),
                   ),
             bottom: const PreferredSize(
               preferredSize: Size.fromHeight(1),

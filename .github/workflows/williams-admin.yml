@@ -1,0 +1,73 @@
+name: Williams - Acceso administrativo
+
+on:
+  pull_request:
+    paths:
+      - 'tecnologia/app/**'
+      - '.github/workflows/williams-admin.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin11-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  admin_web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.1-pg16@sha256:33198da2828a14c30348d2ccb4750833d5ed9a44c88d840a0e523d7417120337
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: local-ci-example
+          POSTGRES_DB: willakuy_admin_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d willakuy_admin_test"
+          --health-interval 3s --health-timeout 3s --health-retries 30
+    env:
+      WILLAKUY_TEST_ADMIN_URL: postgresql+psycopg://postgres:local-ci-example@127.0.0.1:5432/willakuy_admin_test
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Backend ADM-03/04 independiente y fijado
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 60cb81541f15820de41dc3ebf2ea5fc298323589
+          path: .integration/admin-backend
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: 0.12.23
+          enable-cache: true
+      - run: uv sync --project .integration/admin-backend --locked --all-packages --group acceptance
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: 3.35.7
+          channel: stable
+          cache: true
+      - name: Analizar, probar y compilar Flutter
+        working-directory: tecnologia/app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub --reporter expanded
+          flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BASE_URL=https://willakuy.test --dart-define=ADMIN_GOOGLE_CLIENT_ID=123-test.apps.googleusercontent.com
+      - run: uv run --project .integration/admin-backend --no-sync playwright install --with-deps chromium
+      - name: Chromium con API administrativa y PostgreSQL reales
+        run: uv run --project .integration/admin-backend --no-sync python tecnologia/app/test/acceptance_admin.py --backend .integration/admin-backend
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: evidencia-adm-11
+          path: .artifacts/admin11/
+          if-no-files-found: ignore
