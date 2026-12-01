@@ -53,6 +53,7 @@ def test_openapi_administrativo_valido_y_autenticacion_por_operacion(contrato):
     [
         ("/sesion/google", "post", "401", "credencial_invalida"),
         ("/sesion/google", "post", "403", "acceso_denegado"),
+        ("/sesion/desafio", "get", "403", "origen_invalido"),
         ("/administradores/{id}/revocacion", "post", "409", "ultimo_administrador"),
         ("/documentos", "post", "413", "pdf_demasiado_grande"),
         (

@@ -19,7 +19,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Desafio' }
-        '429': { $ref: '#/components/responses/R429' }
+        '403': { $ref: '#/components/responses/R403' }
         '503': { $ref: '#/components/responses/R503' }
   /api/v1/admin/sesion/google:
     post:
@@ -744,7 +744,7 @@ components:
       additionalProperties: false
       required: [credential, desafio_id]
       properties:
-        credential: { type: string, minLength: 1, writeOnly: true }
+        credential: { type: string, minLength: 1, maxLength: 8192, writeOnly: true }
         desafio_id: { $ref: '#/components/schemas/Id' }
     Sesion:
       type: object
@@ -781,7 +781,7 @@ components:
       additionalProperties: false
       required: [motivo, confirmar]
       properties:
-        motivo: { $ref: '#/components/schemas/Texto' }
+        motivo: { type: string, minLength: 1, maxLength: 500 }
         confirmar: { const: true }
     Metadatos:
       type: object

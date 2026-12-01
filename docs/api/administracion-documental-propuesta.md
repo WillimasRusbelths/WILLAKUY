@@ -54,6 +54,9 @@ el nonce al SDK de Google y, al backend, la credencial con `desafio_id` y
 `X-CSRF-Token`. El servidor liga el desafío a su cookie y lo consume una sola
 vez. Terminada la autenticación, el token CSRF de la sesión protege sus mutaciones.
 La reautenticación emite un desafío nuevo y también exige la cookie de sesión.
+El desafío rechaza solicitudes iniciadas por un navegador fuera del mismo origen.
+El inicio de sesión y la reautenticación devuelven `429 limite_temporal` si la
+instancia alcanza su límite de verificaciones simultáneas.
 Autorizar, cancelar y revocar acceso requieren confirmación, origen permitido,
 CSRF y una comprobación Google de los últimos cinco minutos. La sesión vence
 al cumplir ocho horas desde su emisión o treinta minutos de inactividad.
