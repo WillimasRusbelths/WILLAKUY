@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart';
 
 /// El gesto abre autenticación; no representa una comprobación de permisos.
 class AdminBrandAccess extends StatefulWidget {
@@ -63,9 +64,11 @@ class _AdminBrandAccessState extends State<AdminBrandAccess> {
     child: Semantics(
       button: true,
       label: 'WILLAKUY. Acceso del personal con Enter.',
-      onTap: () {
-        _opened = false;
-        _open();
+      customSemanticsActions: {
+        const CustomSemanticsAction(label: 'Acceso del personal'): () {
+          _opened = false;
+          _open();
+        },
       },
       excludeSemantics: true,
       child: Listener(

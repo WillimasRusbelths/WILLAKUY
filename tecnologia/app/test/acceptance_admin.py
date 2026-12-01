@@ -4,6 +4,7 @@ import argparse
 import json
 import mimetypes
 import os
+import re
 import subprocess
 import sys
 import time
@@ -84,7 +85,8 @@ def main():
             serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
         )
         original_fetch = identidad.id_token._fetch_certs
-        # La biblioteca real verifica firma/issuer/audience/exp; solo el certificado del proveedor es sintético.
+        # Firma, issuer, audience y exp se verifican con la biblioteca real.
+        # Solo el certificado del proveedor es sintético.
         identidad.id_token._fetch_certs = lambda *_: {"admin11-sintetica": public}
         signer = crypt.RSASigner(key, "admin11-sintetica")
         app = create_app(
@@ -135,7 +137,8 @@ def main():
                                 body=json.dumps({"codigo": "servicio_no_disponible"}),
                             )
                             return
-                        api.cookies.clear()  # La cookie usada es exclusivamente la enviada por Chromium.
+                        # Usar exclusivamente las cookies enviadas por Chromium.
+                        api.cookies.clear()
                         response = api.request(
                             req.method,
                             req.url,
@@ -187,9 +190,9 @@ def main():
                 try:
                     page.goto(ORIGIN)
                     semantics()
-                    logo = page.get_by_role(
-                        "button", name="WILLAKUY. Acceso del personal con Enter.", exact=True
-                    )
+                    logo = page.get_by_role("button", name=re.compile(r"^WILLAKUY"))
+                    logo.click()
+                    expect(page.get_by_text("Acceso administrativo", exact=True)).to_have_count(0)
                     logo.hover()
                     page.mouse.down()
                     page.wait_for_timeout(1000)
@@ -247,7 +250,8 @@ def main():
                     with app.state.engine.begin() as conn:
                         conn.execute(
                             text(
-                                "UPDATE admin_sesion SET actividad_en = now() - interval '31 minutes'"
+                                "UPDATE admin_sesion SET actividad_en = "
+                                "now() - interval '31 minutes'"
                             )
                         )
                     page.reload()
@@ -299,6 +303,16 @@ def main():
                     report["peticiones"] = requests
                     report["apto"] = True
                 finally:
+                    (output / "semantica.json").write_text(
+                        json.dumps(
+                            page.locator("flt-semantics").evaluate_all(
+                                "els => els.map(e => ({role:e.getAttribute('role'),"
+                                "label:e.getAttribute('aria-label')}))"
+                            ),
+                            ensure_ascii=False,
+                            indent=2,
+                        )
+                    )
                     page.screenshot(path=str(output / "ultima-pantalla.png"))
                     (output / "resultado.json").write_text(
                         json.dumps(report, ensure_ascii=False, indent=2) + "\n"
