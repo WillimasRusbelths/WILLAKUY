@@ -304,27 +304,38 @@ class _AdminEntryPageState extends State<AdminEntryPage>
                               color: WillakuyColors.steel,
                             ),
                             const SizedBox(height: 16),
-                            const Text(
-                              'Sesión administrativa activa',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 23,
-                                fontWeight: FontWeight.w700,
+                            const Semantics(
+                              container: true,
+                              header: true,
+                              child: Text(
+                                'Sesión administrativa activa',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 23,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 12),
-                            Text(
-                              c.session!.correo,
-                              textAlign: TextAlign.center,
+                            Semantics(
+                              container: true,
+                              child: Text(
+                                c.session!.correo,
+                                textAlign: TextAlign.center,
+                              ),
                             ),
                             const SizedBox(height: 12),
                             const Text('Tu acceso está habilitado.'),
                             if (c.message != null)
                               Padding(
                                 padding: const EdgeInsets.only(top: 16),
-                                child: Text(
-                                  c.message!,
-                                  textAlign: TextAlign.center,
+                                child: Semantics(
+                                  container: true,
+                                  liveRegion: true,
+                                  child: Text(
+                                    c.message!,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
                               ),
                             const SizedBox(height: 24),

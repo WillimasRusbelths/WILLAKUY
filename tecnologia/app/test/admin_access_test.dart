@@ -89,7 +89,8 @@ void main() {
       );
       await t.pumpAndSettle();
       final logo = find.byWidgetPredicate(
-        (w) => w is Semantics && w.properties.identifier == 'willakuy-admin-logo',
+        (w) =>
+            w is Semantics && w.properties.identifier == 'willakuy-admin-logo',
       );
       expect(logo, findsOneWidget);
       expect(

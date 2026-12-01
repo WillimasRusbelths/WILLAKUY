@@ -233,7 +233,7 @@ def main():
                     page.evaluate("window.__testAccount = 'admin'")
                     page.get_by_role("button", name="Continuar con Google", exact=True).click()
                     expect(
-                        page.get_by_text("Sesión administrativa activa", exact=True)
+                        page.get_by_role("heading", name="Sesión administrativa activa", exact=True)
                     ).to_be_visible()
                     expect(page).to_have_url(ORIGIN + "/admin")
                     page.screenshot(path=str(output / "web-sesion.png"))
@@ -247,7 +247,7 @@ def main():
                     )
                     page.evaluate("document.querySelector('flt-semantics-placeholder').click()")
                     expect(
-                        page.get_by_text("Sesión administrativa activa", exact=True)
+                        page.get_by_role("heading", name="Sesión administrativa activa", exact=True)
                     ).to_be_visible(timeout=30000)
                     case("refresh admin restaura sesión")
                     with app.state.engine.begin() as conn:
@@ -270,7 +270,7 @@ def main():
                     page.get_by_role("button", name="Volver a intentarlo", exact=True).click()
                     page.get_by_role("button", name="Continuar con Google", exact=True).click()
                     expect(
-                        page.get_by_text("Sesión administrativa activa", exact=True)
+                        page.get_by_role("heading", name="Sesión administrativa activa", exact=True)
                     ).to_be_visible()
                     outage["logout"] = True
                     page.get_by_role("button", name="Cerrar sesión", exact=True).click()
@@ -280,7 +280,7 @@ def main():
                     outage["logout"] = False
                     page.get_by_role("button", name="Cerrar sesión", exact=True).click()
                     expect(
-                        page.get_by_text("Sesión administrativa activa", exact=True)
+                        page.get_by_role("heading", name="Sesión administrativa activa", exact=True)
                     ).to_have_count(0)
                     case("cierre fallido recuperable y cierre real")
                     page.set_viewport_size({"width": 390, "height": 844})
@@ -306,6 +306,7 @@ def main():
                     report["peticiones"] = requests
                     report["apto"] = True
                 finally:
+                    report["peticiones"] = requests
                     (output / "semantica.json").write_text(
                         json.dumps(
                             page.locator("flt-semantics").evaluate_all(
