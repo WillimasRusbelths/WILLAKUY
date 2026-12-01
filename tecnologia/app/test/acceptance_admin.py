@@ -184,6 +184,9 @@ def main():
                         timeout=30000
                     )
 
+                def visible_message(value):
+                    return page.get_by_text(value, exact=False).last
+
                 def case(name):
                     report["casos"].append({"caso": name, "aprobado": True})
 
@@ -222,7 +225,7 @@ def main():
                     page.evaluate("window.__testAccount = 'visitante'")
                     page.get_by_role("button", name="Continuar con Google", exact=True).click()
                     expect(
-                        page.get_by_text("Tu cuenta no tiene acceso administrativo.", exact=False).last
+                        visible_message("Tu cuenta no tiene acceso administrativo.")
                     ).to_be_visible()
                     page.screenshot(path=str(output / "web-denegado.png"))
                     case("Google válido sin permiso devuelve 403")
@@ -259,7 +262,7 @@ def main():
                         "document.querySelector('flt-semantics-placeholder') !== null"
                     )
                     page.evaluate("document.querySelector('flt-semantics-placeholder').click()")
-                    expect(page.get_by_text("Tu sesión ha vencido.", exact=False).last).to_be_visible(
+                    expect(visible_message("Tu sesión ha vencido.")).to_be_visible(
                         timeout=30000
                     )
                     expect(page.get_by_text(MAIL, exact=True)).to_have_count(0)
@@ -272,7 +275,7 @@ def main():
                     outage["logout"] = True
                     page.get_by_role("button", name="Cerrar sesión", exact=True).click()
                     expect(
-                        page.get_by_text("No pudimos confirmar el cierre de sesión.", exact=False).last
+                        visible_message("No pudimos confirmar el cierre de sesión.")
                     ).to_be_visible()
                     outage["logout"] = False
                     page.get_by_role("button", name="Cerrar sesión", exact=True).click()
