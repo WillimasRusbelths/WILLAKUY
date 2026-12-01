@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -31,6 +32,25 @@ CAMPOS_PLAZA = (
     "estado",
     "fuente_url",
 )
+MESES_ABREVIADOS = (
+    "ene",
+    "feb",
+    "mar",
+    "abr",
+    "may",
+    "jun",
+    "jul",
+    "ago",
+    "sept",
+    "oct",
+    "nov",
+    "dic",
+)
+
+
+def fecha_visible(valor_iso: str) -> str:
+    fecha = date.fromisoformat(valor_iso)
+    return f"{fecha.day} {MESES_ABREVIADOS[fecha.month - 1]} {fecha.year}"
 
 
 def verificar_plaza(page, plaza, salida, *, web_url=WEB, api_url=API):
@@ -59,8 +79,8 @@ def verificar_plaza(page, plaza, salida, *, web_url=WEB, api_url=API):
         f"Código: {plaza['codigo']}",
         f"UGEL: {plaza['ugel']}",
         f"Estado: {plaza['estado']}",
-        f"Publicación: {plaza['fecha_publicacion']}",
-        f"Cierre: {plaza['fecha_cierre']}",
+        f"Publicación: {fecha_visible(plaza['fecha_publicacion'])}",
+        f"Cierre: {fecha_visible(plaza['fecha_cierre'])}",
         plaza["fuente_url"],
     ):
         esperar_texto(page, etiqueta)
