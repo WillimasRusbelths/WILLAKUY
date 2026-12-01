@@ -1,5 +1,5 @@
 import re
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
@@ -120,6 +120,29 @@ class OpcionesPublicaciones(Modelo):
     ugels: list[EtiquetaCatalogo]
 
 
+AlcanceSeguimiento = Literal["documento", "convocatoria"]
+
+
+class SolicitudInstalacion(Modelo):
+    transporte: Literal["cabecera", "cookie"]
+
+
+class Instalacion(Modelo):
+    transporte: Literal["cabecera", "cookie"]
+    # Solo con transporte "cabecera"; en "cookie" viaja como cookie HttpOnly.
+    credencial: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{43}$")] | None = None
+
+
+class Seguimiento(Modelo):
+    alcance: AlcanceSeguimiento
+    creado_en: datetime
+    publicacion: ResumenPublicacion
+
+
+class ListadoSeguimientos(Modelo):
+    items: list[Seguimiento]
+
+
 class Fragmento(Modelo):
     model_config = ConfigDict(extra="forbid", strict=True)
     documento_id: str
@@ -199,3 +222,25 @@ class RespuestaDocumental(Modelo):
 
 class ErrorGeneracion(Error):
     fuentes: list[FuenteRespuesta] = Field(max_length=5)
+
+
+AvisoId = Annotated[int, BeforeValidator(entero_http), Field(ge=1, le=9223372036854775807)]
+
+
+class Aviso(Modelo):
+    id: AvisoId
+    motivo: Literal["nueva_version", "publicacion_relacionada"]
+    creado_en: datetime
+    leido_en: datetime | None
+    # Versión publicada en el evento; publicacion.version es la vigente al consultar.
+    version: VersionDocumento
+    relacionada_con: PublicacionId | None
+    publicacion: ResumenPublicacion
+
+
+class ListadoAvisos(Modelo):
+    items: list[Aviso] = Field(max_length=20)
+    pagina: PaginaCatalogo
+    tamano: Literal[20]
+    total: int = Field(ge=0)
+    pendientes: int = Field(ge=0)
