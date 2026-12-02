@@ -1,7 +1,7 @@
 ﻿# Evidencia publica del piloto Render - Tarea 1.8
 
 Responsable: Jhonatan Conde Taquiri.
-Fecha de verificacion: 2026-12-01.
+Fechas de verificacion: 2026-12-01 y 2026-12-02.
 Estado: infraestructura verificada, pendiente de revision conjunta.
 
 ## 1. Servicios publicados
@@ -88,22 +88,80 @@ la carga del corpus PN12.
 - Juanjo: responsable de ejecutar la carga documental.
 - Elio: responsable de la aceptacion y de la tarea 1.9.
 
-## 8. Alcance y pendientes
+## 8. Validacion del corpus PN12 - 2026-12-02
 
-La evidencia acredita el despliegue, las migraciones,
-el proxy y el transporte de sesiones.
+Se verifico desde el proxy web publico:
 
-No acredita la generacion publica con Groq, la carga
-definitiva del corpus ni los 18 casos de aceptacion.
+GET /api/v1/publicaciones
 
-Queda pendiente verificar el rechazo CORS de un origen
-no autorizado y la recuperacion tras inactividad.
+Resultado: total = 4.
 
-Auto-Deploy del backend permanece desactivado por
-el despliegue de un commit especifico.
+- pn12-cronograma.
+- pn12-resolucion.
+- pn12-plazas.
+- pn12-fe-erratas.
 
-Coordinar la rotacion de la credencial compartida
-despues de finalizar la carga documental.
+GET /api/v1/publicaciones/pn12-cronograma
 
-La tarea 1.9 permanece bajo responsabilidad de Elio.
-El checklist general requiere revision conjunta.
+Resultado: la propiedad relacionadas contiene
+pn12-fe-erratas.
+
+POST /api/v1/documentos/responder
+
+Consulta: Cual es la fecha vigente de adjudicacion
+de la convocatoria DEMO-2027-001?
+
+Resultados:
+
+| Indicador | Resultado |
+| --- | --- |
+| Estado | respondida |
+| Fecha corregida | 18 de enero de 2027 |
+| Cita | F3 |
+| Documento | pn12-fe-erratas |
+| Pagina | 1 |
+
+Fuente:
+https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf
+
+Se confirma la recuperacion documental y la
+generacion de respuestas con citas en Render.
+
+Se observaron caracteres mal interpretados en
+PowerShell. Queda por comprobar su visualizacion
+en la interfaz web.
+
+## 9. Rotacion de credenciales - 2026-12-02
+
+- Credencial anterior revocada.
+- Nueva conexion interna configurada en Render.
+- Backend desplegado correctamente.
+- Conexion externa con SSL verificada.
+- Migracion 0006_avisos_publicacion confirmada.
+- Nuevo acceso entregado a Juanjo por canal privado.
+- Catalogo publico y proxy web operativos.
+
+No se registran contrasenas ni URLs de conexion
+con credenciales en esta evidencia.
+
+## 10. Alcance y pendientes
+
+La evidencia acredita el despliegue publico,
+las migraciones, el proxy, las sesiones,
+la carga del corpus PN12 y una respuesta
+documental correcta con citas.
+
+Pendientes:
+
+- Verificar rechazo CORS de un origen no autorizado.
+- Verificar recuperacion tras inactividad.
+- Coordinar prueba de deduplicacion de avisos
+  en Render con Juanjo y Williams.
+- Revision conjunta del checklist general.
+
+Auto-Deploy del backend permanece desactivado
+por el despliegue de un commit especifico.
+
+La aceptacion de los 18 casos y el cierre de
+la tarea 1.9 permanecen bajo responsabilidad
+de Elio.
