@@ -363,9 +363,7 @@ def main():
                     button("Historial").click()
                     enter("Acción", "admin_revocado")
                     button("Filtrar historial").click()
-                    expect(
-                        visible_admin_message("Cambio de encargado de prueba")
-                    ).to_be_visible()
+                    expect(visible_admin_message("Cambio de encargado de prueba")).to_be_visible()
                     page.screenshot(path=str(output / "web-historial-adm14.png"))
                     case("ADM-14 consulta el historial de acceso con filtro")
                     button("Cerrar sesión").click()

@@ -55,26 +55,57 @@ Future<void> render(
   final access = AdminAccessController(
     repository, clientId: 'prueba.apps.googleusercontent.com',
   );
-  addTearDown(access.dispose);
   await access.prepare();
   await tester.pumpWidget(MaterialApp(
-    home: Scaffold(
-      body: SingleChildScrollView(
-        child: ListenableBuilder(
-          listenable: access,
-          builder: (_, _) => AdminTeamPanel(
-            access: access,
-            repository: repository,
-            history: history,
-            googleButton: ({required clientId, required nonce, required onCredential, required onError}) =>
-                TextButton(onPressed: () => onCredential('credencial-sintetica'),
-                  child: const Text('Google de prueba')),
+    home: _SessionFixture(access: access, repository: repository, history: history),
+  ));
+  await tester.pumpAndSettle();
+}
+
+class _SessionFixture extends StatefulWidget {
+  const _SessionFixture({
+    required this.access,
+    required this.repository,
+    required this.history,
+  });
+
+  final AdminAccessController access;
+  final HttpAdminRepository repository;
+  final bool history;
+
+  @override
+  State<_SessionFixture> createState() => _SessionFixtureState();
+}
+
+class _SessionFixtureState extends State<_SessionFixture> {
+  @override
+  void dispose() {
+    widget.access.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SingleChildScrollView(
+      child: ListenableBuilder(
+        listenable: widget.access,
+        builder: (_, _) => AdminTeamPanel(
+          access: widget.access,
+          repository: widget.repository,
+          history: widget.history,
+          googleButton: ({
+            required clientId,
+            required nonce,
+            required onCredential,
+            required onError,
+          }) => TextButton(
+            onPressed: () => onCredential('credencial-sintetica'),
+            child: const Text('Google de prueba'),
           ),
         ),
       ),
     ),
-  ));
-  await tester.pumpAndSettle();
+  );
 }
 
 Future<void> tapText(WidgetTester tester, String text) async {
@@ -153,7 +184,9 @@ void main() {
       throw StateError('Ruta inesperada: ${request.url.path}');
     });
     await render(tester, admin);
-    final revoke = tester.widget<IconButton>(find.byTooltip('Revocar acceso'));
+    final revoke = tester.widget<IconButton>(find.byWidgetPredicate(
+      (widget) => widget is IconButton && widget.tooltip == 'Revocar acceso',
+    ));
     expect(revoke.onPressed, isNull);
     await tester.tap(find.byTooltip('Cancelar autorización'));
     await tester.pumpAndSettle();
@@ -205,6 +238,8 @@ void main() {
           'ocurrido_en': date, 'resultado': 'confirmado', 'motivo': 'Dato de prueba'},
       ], total: 21));
     });
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await render(tester, admin, history: true);
     await tester.enterText(find.byType(TextFormField).first, 'admin_revocado');
     await tapText(tester, 'Filtrar historial');
