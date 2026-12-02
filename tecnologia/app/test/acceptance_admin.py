@@ -309,8 +309,11 @@ def main():
 
                     def enter(label, value):
                         page.get_by_role("textbox", name=label, exact=True).click()
-                        page.keyboard.insert_text(value)
-                        expect(page.locator("input:focus, textarea:focus")).to_have_value(value)
+                        # Flutter can replace the semantics field with its active editor.
+                        editor = page.locator("input:focus, textarea:focus")
+                        expect(editor).to_have_count(1)
+                        editor.press_sequentially(value)
+                        expect(editor).to_have_value(value)
 
                     def active_session():
                         expect(
@@ -341,9 +344,7 @@ def main():
                     button("Autorizar administrador").click()
                     enter("Correo de Google", "visitante@example.org")
                     button("Confirmar cambio").click()
-                    expect(
-                        team_message("Vuelve a verificar tu cuenta con Google")
-                    ).to_be_visible()
+                    expect(team_message("Vuelve a verificar tu cuenta con Google")).to_be_visible()
                     button("Verificar con Google").click()
                     button("Continuar con Google").click()
                     button("Confirmar cambio").click()
