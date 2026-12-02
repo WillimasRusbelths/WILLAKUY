@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/browser_client.dart';
 import 'package:willakuy_app/data/http_admin_repository.dart';
 import 'package:willakuy_app/domain/admin_documents_repository.dart';
+import 'package:willakuy_app/domain/admin_repository.dart';
 import 'package:willakuy_app/presentation/admin/admin_access_controller.dart';
 import 'package:willakuy_app/presentation/admin/admin_access_view.dart';
 import 'package:willakuy_app/presentation/theme.dart';
@@ -16,6 +17,19 @@ class BrowserDocuments extends AdminTestAccess
     origin: Uri.parse(Uri.base.origin),
     client: BrowserClient()..withCredentials = true,
   );
+  // Los temporizadores del navegador solo admiten demoras de unos 24 días.
+  @override
+  Future<AdminSession> consultarSesion() async {
+    final session = await super.consultarSesion();
+    return AdminSession(
+      id: session.id,
+      correo: session.correo,
+      csrf: session.csrf,
+      vence: DateTime.now().toUtc().add(const Duration(minutes: 15)),
+      reautenticar: session.reautenticar,
+    );
+  }
+
   @override
   Future<AdminDocumentList> listarDocumentos({
     int pagina = 1,
