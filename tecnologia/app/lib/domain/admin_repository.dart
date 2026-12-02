@@ -1,8 +1,8 @@
 class AdminFailure implements Exception {
-  const AdminFailure(this.codigo, {this.status, this.solicitud});
+  const AdminFailure(this.codigo, {this.status, this.solicitud, this.intentoId});
   final String codigo;
   final int? status;
-  final String? solicitud;
+  final String? solicitud, intentoId;
 }
 
 class AdminChallenge {
