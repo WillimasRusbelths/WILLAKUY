@@ -1,0 +1,184 @@
+PASS logo mantiene su nodo accesible separado de Consultar
+PASS logo espera exactamente dos segundos y abre una sola vez
+PASS clic corto, arrastre y cancelación no abren
+PASS Enter abre sin gesto
+PASS cuenta no autorizada no crea sesión y permite nuevo desafío
+PASS doble callback y resultado después de cancelar no abren sesión
+PASS sin client ID explica configuración sin pedir un token
+PASS sesión existente se restaura y fallo de cierre no inventa éxito
+PASS modal centrado, Escape y foco restaurado al logo
+PASS /admin restaura acceso y cierra sesión sin afectar portal
+PASS acceso adaptable a 320 px y escala 1.6 sin overflow
+PASS login denegado, cambio de cuenta e ingreso confirmado
+PASS sesión vencida se distingue y solo renueva con acción explícita
+PASS vencimiento elimina identidad y evita acceso privado
+PASS doble envío concurrente y éxito no permiten duplicación
+PASS timeout conserva resultado incierto y exige confirmación explícita
+PASS respuesta tardía de un filtro anterior no reemplaza la página actual
+PASS escritorio: tabla, fechas Lima, filtros y paginación
+PASS navegar al listado conserva campos y PDF seleccionado
+PASS validación bloquea envío incompleto y fecha imposible
+PASS 409 conserva formulario y éxito confirmado impide otro envío
+PASS 503 no reenvía y permite revisar listado antes de confirmar
+PASS móvil 320.0 y escala 1.6: tarjetas y formulario sin overflow
+PASS móvil 390.0 y escala 1.6: tarjetas y formulario sin overflow
+PASS volver al navegador conserva formulario; otra identidad lo descarta
+PASS revalidación sin conexión conserva sesión; revocación la elimina
+PASS 401 elimina el panel y vuelve al acceso sin exponer borrador
+PASS 403 elimina el panel y vuelve al acceso sin exponer borrador
+PASS acepta origen local de desarrollo y HTTPS de despliegue
+PASS Android release exige HTTPS sin alterar desarrollo web/local
+PASS rechaza configuración ausente o URL con credenciales/rutas/parámetros
+PASS muestra carga hasta completar la solicitud
+PASS filtra por UGEL y abre detalle del mismo ID con su fuente
+PASS paginación envía página y mantiene el filtro
+PASS listado vacío mantiene el filtro y no inventa plazas
+PASS error de plazas permite reintentar y recuperarse
+PASS evidencia presenta título, página, fuente y texto sin ejecutarlo
+PASS consulta vacía se valida sin llamar al servicio
+PASS consulta sin evidencia conserva el texto introducido
+PASS reintento documental conserva la consulta enviada aunque se edite
+PASS distingue fuentes homónimas y limpia una búsqueda vacía
+PASS guarda común ante botón y eventos repetidos antes del frame
+PASS guarda común ante Enter y eventos repetidos antes del frame
+PASS libera interacción tras éxito y permite otra consulta
+PASS libera interacción tras vacío y permite otra consulta
+PASS libera interacción tras error y permite otra consulta
+PASS libera interacción tras error inesperado y permite otra consulta
+PASS oculta evidencia anterior mientras espera una nueva consulta
+PASS reintento restaura texto y usa la misma guarda que botón y Enter
+PASS pantalla descartada ignora respuesta tardía, error=false
+PASS pantalla descartada ignora respuesta tardía, error=true
+PASS HTTP 503 conserva consulta y permite recuperación del cliente
+PASS HTTP conexión conserva consulta y permite recuperación del cliente
+PASS HTTP timeout conserva consulta y permite recuperación del cliente
+PASS muestra afirmación literal, abre su cita y limpia al abstenerse
+PASS Responder comparte la guarda con búsqueda, modo y Enter
+PASS error con evidencia reintenta la pregunta y el modo originales
+PASS POST 429 libera controles y permite reintentar
+PASS POST 503 libera controles y permite reintentar
+PASS POST 504 libera controles y permite reintentar
+PASS POST conexión libera controles y permite reintentar
+PASS POST timeout libera controles y permite reintentar
+PASS descarta el POST tardío al desmontar, error=false
+PASS descarta el POST tardío al desmontar, error=true
+PASS Explorar y ficha adaptables a 320.0, relacionadas y retorno
+PASS Explorar y ficha adaptables a 390.0, relacionadas y retorno
+PASS Explorar y ficha adaptables a 1440.0, relacionadas y retorno
+PASS filtros, paginación y reintento conservan la consulta aplicada
+PASS carga bloquea solicitudes duplicadas y conserva el borrador
+PASS fallo de ficha permite reintento del mismo ID
+PASS cambiar de sección conserva filtros y borrador del catálogo
+PASS catálogo pendiente no presenta publicaciones ficticias
+PASS texto ampliado en móvil mantiene filtros accesibles
+PASS desde cita se resuelve documento y versión y se conserva PDF original
+PASS listado codifica filtros AND, página y solo rutas privadas
+PASS filtros vacíos se omiten; listado vacío válido
+PASS multipart transmite PDF exacto, MIME, CSRF y metadatos; sin fecha inventada
+PASS fecha oficial y fuente son campos, nunca descarga del servidor
+PASS rechaza archivo vacío, falso, demasiado grande y fecha normalizada antes de HTTP
+PASS error seguro conserva 401/403/409/413/422/429/503/504, sin reintento
+PASS rechaza esquemas incoherentes, fechas falsas, HTML y redirecciones
+PASS paginación incompatible y documento repetido no se aceptan
+PASS fallo de conexión y timeout no generan otro POST
+PASS sesión tipada usa exclusivamente la ruta administrativa
+PASS desafío y credencial usan nonce del SDK y CSRF del desafío
+PASS cierre lleva CSRF de sesión y acepta sesión ya vencida
+PASS preserva 401/403/429/503 y código seguro sin reflejar cuerpo
+PASS rechaza HTML del proxy, JSON inválido y campos incoherentes
+PASS no acepta redirección ni respuesta ilimitada
+PASS conexión fallida es recuperable
+PASS configuración rechaza rutas, credenciales y orígenes no HTTP
+PASS filtros AND, texto recortado y omisión del vacío
+PASS opciones y resolución histórica usan las rutas del contrato
+PASS página fuera de rango y opciones vacías son estados válidos
+PASS error HTTP 404 conserva correlación sin revelar mensajes internos
+PASS error HTTP 422 conserva correlación sin revelar mensajes internos
+PASS error HTTP 503 conserva correlación sin revelar mensajes internos
+PASS validación local no dispara HTTP
+PASS rechaza ficha con fecha inexistente
+PASS rechaza ficha con hash inválido
+PASS rechaza ficha con credenciales
+PASS rechaza ficha con javascript
+PASS rechaza ficha con barra inversa
+PASS rechaza ficha con ID reservado
+PASS rechaza ficha con tipo vacío
+PASS rechaza ficha con campo extra
+PASS rechaza ficha con relación anidada
+PASS rechaza ficha con relación duplicada
+PASS rechaza ficha con otra ficha
+PASS rechaza paginación incoherente y opciones duplicadas
+PASS JSON, red, timeout y error inesperado permiten recuperación sin datos falsos
+PASS catálogo conserva las UGEL del contrato
+PASS listado envía filtro y página; conserva identidad, fuente y acentos
+PASS detalle codifica ID y rechaza un registro distinto al solicitado
+PASS búsqueda conserva texto, página, documento, hash y URL
+PASS no realiza llamadas con consulta vacía, extensa o límite inválido
+PASS 404/422/503 son errores; nunca sustituyen la respuesta por fixtures
+PASS fallo de conexión y JSON inválido son errores recuperables
+PASS corpus vacío devuelve vacío; cita incompatible se rechaza
+PASS POST J1 envía JSON UTF-8 y conserva los datos de la cita
+PASS abstención y límite de 500 puntos Unicode tras normalizar
+PASS rechaza eco distinto sin mostrar respuesta parcial
+PASS rechaza estado desconocido sin mostrar respuesta parcial
+PASS rechaza abstención con contenido sin mostrar respuesta parcial
+PASS rechaza respuesta sin afirmaciones sin mostrar respuesta parcial
+PASS rechaza demasiadas afirmaciones sin mostrar respuesta parcial
+PASS rechaza texto vacío sin mostrar respuesta parcial
+PASS rechaza texto demasiado largo sin mostrar respuesta parcial
+PASS rechaza afirmación sin cita sin mostrar respuesta parcial
+PASS rechaza referencia inexistente sin mostrar respuesta parcial
+PASS rechaza referencia duplicada sin mostrar respuesta parcial
+PASS rechaza fuente extra sin cita sin mostrar respuesta parcial
+PASS rechaza ID de fuente duplicado sin mostrar respuesta parcial
+PASS rechaza ID fuera del rango sin mostrar respuesta parcial
+PASS rechaza página inválida sin mostrar respuesta parcial
+PASS rechaza hash inválido sin mostrar respuesta parcial
+PASS rechaza enlace ejecutable sin mostrar respuesta parcial
+PASS rechaza URL con credenciales sin mostrar respuesta parcial
+PASS rechaza URL sin host sin mostrar respuesta parcial
+PASS rechaza URL con espacios sin mostrar respuesta parcial
+PASS rechaza campo inesperado sin mostrar respuesta parcial
+PASS HTTP 422 conserva código y solo fuentes válidas
+PASS HTTP 429 conserva código y solo fuentes válidas
+PASS HTTP 503 conserva código y solo fuentes válidas
+PASS HTTP 504 conserva código y solo fuentes válidas
+PASS 503 mal formado rechaza todo el mapa de fuentes
+PASS el JSON mal formado y la conexión son recuperables
+PASS Android: una instalación concurrente, guardado y Bearer solo en cabecera
+PASS una nueva instancia conserva la identidad guardada
+PASS web usa cookie HttpOnly sin leer ni enviar Bearer; registra una sola vez ante 401
+PASS 401 persistente tiene un solo registro y no entra en bucle
+PASS PUT y DELETE idempotentes conservan ruta y alcance
+PASS lectura y versión del evento se distinguen de la ficha actual
+PASS IDs bigint no se restringen al rango de una página
+PASS página vacía fuera del rango conserva total y pendientes
+PASS HTTP 404 no repite una mutación ni registra otra instalación
+PASS HTTP 422 no repite una mutación ni registra otra instalación
+PASS HTTP 503 no repite una mutación ni registra otra instalación
+PASS timeout conserva la identidad y no reenvía automáticamente
+PASS rechaza página o procedencia inválida 978967362
+PASS rechaza página o procedencia inválida 796310728
+PASS rechaza página o procedencia inválida 374450807
+PASS rechaza página o procedencia inválida 85631717
+PASS rechaza página o procedencia inválida 289099557
+PASS rechaza página o procedencia inválida 1054089514
+PASS el almacenamiento que falla no envía credenciales en texto ni crea una instalación
+PASS el compositor sigue accesible y permite una segunda consulta
+PASS portada y consulta adaptables a 320.0 con apertura de la fuente declarada
+PASS portada y consulta adaptables a 390.0 con apertura de la fuente declarada
+PASS portada y consulta adaptables a 1440.0 con apertura de la fuente declarada
+PASS fallo con fuentes y reintento conservan pregunta
+PASS accesos a plazas y SIDWARI y navegación conservan el borrador
+PASS cita selecciona su fuente y volver restaura portada y navegación
+PASS volver mientras carga no publica una respuesta tardía ni duplica el envío
+PASS el menú permite buscar fragmentos desde inicio sin llamar al generador
+SKIP API y PostgreSQL reales: dos instalaciones, repetición, aviso, lectura y baja
+PASS el controller conserva datos y reintenta exactamente la baja fallida
+PASS lectura fallida conserva pendiente y su reintento lo descuenta una sola vez
+PASS dispose ignora respuestas tardías
+PASS Seguimientos abre, muestra vacío, la campana abre y persiste lectura al regresar
+PASS ficha permite seguir ambos alcances y navegar desde Mis seguimientos
+PASS un fallo al volver a primer plano conserva los avisos y permite reintentar
+PASS SafeArea mantiene el compositor sobre la navegación Android y el teclado
+ADM12 resultado: 182 aprobadas, 0 fallidas

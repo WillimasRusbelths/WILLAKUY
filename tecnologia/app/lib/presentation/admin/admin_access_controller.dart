@@ -183,8 +183,9 @@ class AdminAccessController extends ChangeNotifier {
     if (_refreshing ||
         closing ||
         session == null ||
-        state != AdminAccessState.authorized)
+        state != AdminAccessState.authorized) {
       return;
+    }
     _refreshing = true;
     final g = _generation;
     try {

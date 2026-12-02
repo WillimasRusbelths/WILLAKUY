@@ -639,9 +639,9 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
                   _field(_ugel, 'UGEL (opcional)', 'ugel'),
                   _field(
                     _date,
-                    'Fecha oficial del documento (opcional)',
+                    'Fecha oficial',
                     'fecha_documento',
-                    hint: 'AAAA-MM-DD',
+                    hint: 'AAAA-MM-DD (opcional)',
                     validator: (v) =>
                         v == null ||
                             v.trim().isEmpty ||
@@ -658,9 +658,9 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
                   ),
                   _field(
                     _source,
-                    'Enlace de la fuente oficial (opcional)',
+                    'Fuente oficial',
                     'fuente_oficial_url',
-                    hint: 'https://…',
+                    hint: 'https://… (opcional)',
                     validator: (v) =>
                         v == null ||
                             v.trim().isEmpty ||

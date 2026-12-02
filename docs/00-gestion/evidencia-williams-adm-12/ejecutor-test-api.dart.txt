@@ -1,0 +1,99 @@
+// Ejecutor temporal de test_api sobre el motor flutter_tester del SDK oficial.
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:test_api/src/backend/declarer.dart';
+import 'package:test_api/src/backend/group.dart';
+import 'package:test_api/src/backend/test.dart';
+import 'package:test_api/src/backend/suite.dart';
+import 'package:test_api/src/backend/suite_platform.dart';
+import 'package:test_api/src/backend/runtime.dart';
+import 'package:test_api/src/backend/state.dart';
+import '../test/admin_access_test.dart' as suite0;
+import '../test/admin_documents_test.dart' as suite1;
+import '../test/app_config_test.dart' as suite2;
+import '../test/consulta_widgets_test.dart' as suite3;
+import '../test/documentos_corpus_test.dart' as suite4;
+import '../test/documentos_pendientes_test.dart' as suite5;
+import '../test/documentos_responder_test.dart' as suite6;
+import '../test/explorar_test.dart' as suite7;
+import '../test/http_admin_documents_test.dart' as suite8;
+import '../test/http_admin_repository_test.dart' as suite9;
+import '../test/http_catalogo_repository_test.dart' as suite10;
+import '../test/http_consulta_repository_test.dart' as suite11;
+import '../test/http_respuesta_documental_test.dart' as suite12;
+import '../test/http_seguimientos_repository_test.dart' as suite13;
+import '../test/piloto_portada_test.dart' as suite14;
+import '../test/seguimientos_http_real_test.dart' as suite15;
+import '../test/seguimientos_test.dart' as suite16;
+Future<void> main() async {
+  AutomatedTestWidgetsFlutterBinding.ensureInitialized();
+  final d0 = Declarer();
+  await d0.declare(() async { await Future.sync(suite0.main); });
+  final d1 = Declarer();
+  await d1.declare(() async { await Future.sync(suite1.main); });
+  final d2 = Declarer();
+  await d2.declare(() async { await Future.sync(suite2.main); });
+  final d3 = Declarer();
+  await d3.declare(() async { await Future.sync(suite3.main); });
+  final d4 = Declarer();
+  await d4.declare(() async { await Future.sync(suite4.main); });
+  final d5 = Declarer();
+  await d5.declare(() async { await Future.sync(suite5.main); });
+  final d6 = Declarer();
+  await d6.declare(() async { await Future.sync(suite6.main); });
+  final d7 = Declarer();
+  await d7.declare(() async { await Future.sync(suite7.main); });
+  final d8 = Declarer();
+  await d8.declare(() async { await Future.sync(suite8.main); });
+  final d9 = Declarer();
+  await d9.declare(() async { await Future.sync(suite9.main); });
+  final d10 = Declarer();
+  await d10.declare(() async { await Future.sync(suite10.main); });
+  final d11 = Declarer();
+  await d11.declare(() async { await Future.sync(suite11.main); });
+  final d12 = Declarer();
+  await d12.declare(() async { await Future.sync(suite12.main); });
+  final d13 = Declarer();
+  await d13.declare(() async { await Future.sync(suite13.main); });
+  final d14 = Declarer();
+  await d14.declare(() async { await Future.sync(suite14.main); });
+  final d15 = Declarer();
+  await d15.declare(() async { await Future.sync(suite15.main); });
+  final d16 = Declarer();
+  await d16.declare(() async { await Future.sync(suite16.main); });
+  var passed = 0, failed = 0;
+  Future<void> runGroup(Group group, List<Group> parents, Suite suite) async {
+    for (final entry in group.entries) {
+      if (entry is Group) { await runGroup(entry, [...parents, entry], suite); }
+      if (entry is Test) {
+        if (entry.metadata.skip) { stdout.writeln('SKIP ${entry.name}'); continue; }
+        final live = entry.load(suite, groups: parents);
+        live.onError.listen((error) { stderr.writeln(error); stderr.writeln(error.stackTrace); });
+        await live.run();
+        if (live.state.result == Result.success) { passed++; stdout.writeln('PASS ${entry.name}'); }
+        else { failed++; stdout.writeln('FAIL ${entry.name}'); }
+        await live.close();
+      }
+    }
+  }
+  { final group = d0.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d1.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d2.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d3.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d4.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d5.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d6.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d7.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d8.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d9.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d10.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d11.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d12.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d13.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d14.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d15.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+  { final group = d16.build(); final suite = Suite(group, SuitePlatform(Runtime.vm)); await runGroup(suite.group, [suite.group], suite); }
+
+  stdout.writeln('ADM12 resultado: $passed aprobadas, $failed fallidas');
+  exit(failed == 0 ? 0 : 1);
+}

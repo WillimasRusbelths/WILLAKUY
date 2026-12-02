@@ -42,6 +42,7 @@ def document(n):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--browser-executable")
     parser.add_argument("--web", type=Path, default=Path("tecnologia/app/build/adm12"))
     parser.add_argument("--output", type=Path, default=Path(".artifacts/admin12"))
     args = parser.parse_args()
@@ -91,7 +92,7 @@ def main():
 
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            browser = p.chromium.launch(executable_path=args.browser_executable)
             for name, viewport in [("escritorio", {"width": 1440, "height": 1000}), ("movil", {"width": 390, "height": 844})]:
                 context = browser.new_context(viewport=viewport)
                 context.add_cookies([{"name": "willakuy_admin", "value": "sintetica", "url": origin, "httpOnly": True}])

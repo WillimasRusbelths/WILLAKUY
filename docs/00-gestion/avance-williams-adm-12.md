@@ -31,9 +31,30 @@ Se añaden pruebas de transporte, concurrencia, navegación, validación, errore
 revocación y diseño a 320/390 px con escala 1.6. Los dobles y datos sintéticos viven
 solo en `tecnologia/app/test/`. Ninguno se usa como backend de producción.
 
-Análisis Dart 3.9.2 local sin incidencias. La ejecución de Flutter y las pruebas
-se verifican en GitHub Actions con Flutter 3.35.7. El runtime local conserva el
-SDK pero carece de parte de las dependencias del propio ejecutor Flutter.
+Verificación local:
+
+- Dart 3.9.2: análisis estático de `lib` y `test` sin incidencias.
+- **182 pruebas aprobadas, cero fallidas y una omitida** por requerir API externa.
+  Son las 159 anteriores y 23 nuevas de ADM-12. Se ejecutaron los 17 archivos
+  de pruebas con `frontend_server`, `flutter_tester` y `test_api` del SDK Flutter
+  3.35.7. El ejecutor temporal y la salida final se conservan en la evidencia.
+- Compilación web de producción y del harness con dart2js -O4 y el SDK web del
+  mismo Flutter. No se sustituyeron bibliotecas ni se relajaron comprobaciones.
+- Capturas reales del motor Flutter a 1440 y 390 px, con datos sintéticos. Las
+  pruebas de diseño también cubren 320/390 px y escala 1.6.
+
+[Evidencia y reproducción](evidencia-williams-adm-12/README.md).
+
+El comando envolvente de Flutter intentaba resolver dependencias ausentes del
+propio SDK local. Se usaron sus compiladores y motor oficiales directamente;
+esto no equivale a declarar ejecutado `flutter build web` mediante su CLI.
+El workflow añadido conserva los comandos estándar de Flutter para repetir
+análisis, pruebas, build y Chromium en CI.
+
+El harness de Chromium está escrito y compilado, pero **no se declara ejecutado
+con éxito**: falta el binario del navegador en este runtime. Al registrar la
+entrega no hay ejecución nueva de GitHub Actions para esta rama. Su resultado
+queda pendiente; las capturas adjuntas son del motor Flutter, no de Chromium.
 
 ADM-06 y el adaptador de almacenamiento ADM-05 siguen pendientes en el repositorio
 al comenzar esta entrega. Por tanto, no se acredita carga HTTP con backend/DB y

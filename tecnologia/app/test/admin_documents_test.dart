@@ -14,6 +14,21 @@ import 'fixtures.dart';
 class FakeDocuments extends AdminTestAccess
     implements AdminDocumentsRepository {
   int uploads = 0;
+  String identity = 'admin-sintetico';
+  AdminFailure? accessFailure;
+  @override
+  Future<AdminSession> consultarSesion() async {
+    if (accessFailure != null) throw accessFailure!;
+    final s = await super.consultarSesion();
+    return AdminSession(
+      id: identity,
+      correo: s.correo,
+      csrf: s.csrf,
+      vence: s.vence,
+      reautenticar: s.reautenticar,
+    );
+  }
+
   AdminFailure? listFailure, uploadFailure;
   Completer<AdminDocumentUpload>? pending;
   AdminDocumentDraft? draft;
@@ -59,19 +74,13 @@ Future<void> mount(
   addTearDown(t.view.resetPhysicalSize);
   addTearDown(t.view.resetDevicePixelRatio);
   final access = AdminAccessController(r, clientId: adminTestGoogleId);
-  addTearDown(access.dispose);
   await access.prepare();
   await t.pumpWidget(
     MaterialApp(
       theme: willakuyTheme(),
       home: MediaQuery(
         data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-        child: AdminDocumentsPanel(
-          access: access,
-          repository: r,
-          onPortal: () {},
-          pickPdf: () async => testPdf(),
-        ),
+        child: OwnedPanel(access: access, repository: r),
       ),
     ),
   );
@@ -278,6 +287,63 @@ void main() {
       },
     );
   }
+  testWidgets(
+    'volver al navegador conserva formulario; otra identidad lo descarta',
+    (t) async {
+      final r = FakeDocuments();
+      await t.pumpWidget(
+        WillakuyApp(
+          repository: FakeRepository(),
+          administracion: r,
+          googleClientId: adminTestGoogleId,
+          initialRoute: '/admin',
+        ),
+      );
+      await t.pumpAndSettle();
+      await click(t, 'Nueva publicación');
+      await field(t, 'titulo', 'Borrador privado');
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(
+        t
+            .widget<TextFormField>(find.byKey(const ValueKey('admin-titulo')))
+            .controller!
+            .text,
+        'Borrador privado',
+      );
+      r.identity = 'otro-admin';
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('admin-titulo')), findsNothing);
+      await click(t, 'Nueva publicación');
+      expect(
+        t
+            .widget<TextFormField>(find.byKey(const ValueKey('admin-titulo')))
+            .controller!
+            .text,
+        isEmpty,
+      );
+    },
+  );
+  test(
+    'revalidación sin conexión conserva sesión; revocación la elimina',
+    () async {
+      final r = FakeDocuments();
+      final c = AdminAccessController(r, clientId: adminTestGoogleId);
+      addTearDown(c.dispose);
+      await c.prepare();
+      r.accessFailure = const AdminFailure('conexion_no_disponible');
+      await c.refreshSession();
+      expect(c.state, AdminAccessState.authorized);
+      expect(c.session, isNotNull);
+      r.accessFailure = const AdminFailure('acceso_denegado', status: 403);
+      await c.refreshSession();
+      expect(c.state, AdminAccessState.denied);
+      expect(c.session, isNull);
+    },
+  );
   for (final status in [401, 403]) {
     testWidgets(
       '$status elimina el panel y vuelve al acceso sin exponer borrador',
@@ -321,4 +387,28 @@ class DelayedDocuments extends FakeDocuments {
   }) async => q == 'anterior'
       ? first.future
       : AdminDocumentList(page: 1, total: 1, items: [testDocument(id: q)]);
+}
+
+class OwnedPanel extends StatefulWidget {
+  const OwnedPanel({super.key, required this.access, required this.repository});
+  final AdminAccessController access;
+  final FakeDocuments repository;
+  @override
+  State<OwnedPanel> createState() => _OwnedPanelState();
+}
+
+class _OwnedPanelState extends State<OwnedPanel> {
+  @override
+  void dispose() {
+    widget.access.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AdminDocumentsPanel(
+    access: widget.access,
+    repository: widget.repository,
+    onPortal: () {},
+    pickPdf: () async => testPdf(),
+  );
 }
