@@ -62,8 +62,14 @@ def main():
     thread.start()
     origin = f"http://127.0.0.1:{server.server_port}"
     pdf = pdf_sintetico()
-    report = {"apto": False, "http_controlado": True, "google_real": False,
-              "backend_adm06_real": False, "pdf_sha256": hashlib.sha256(pdf).hexdigest(), "casos": []}
+    report = {
+        "apto": False,
+        "http_controlado": True,
+        "google_real": False,
+        "backend_adm06_real": False,
+        "pdf_sha256": hashlib.sha256(pdf).hexdigest(),
+        "casos": [],
+    }
     requests = []
     scenario = {"status": 201, "get_status": 200}
 
@@ -75,13 +81,23 @@ def main():
         assert "willakuy_admin=sintetica" in headers.get("cookie", "")
         if req.method == "GET":
             if scenario["get_status"] != 200:
-                return route.fulfill(status=scenario["get_status"], json={"codigo": "sesion_vencida", "id_solicitud": "r-1"})
+                return route.fulfill(
+                    status=scenario["get_status"],
+                    json={"codigo": "sesion_vencida", "id_solicitud": "r-1"},
+                )
             params = parse_qs(urlsplit(req.url).query)
             page = int(params.get("pagina", ["1"])[0])
             items = [document(i) for i in range(1, 22)]
             if params.get("q") == ["sin coincidencia"]:
                 items = []
-            return route.fulfill(json={"pagina": page, "tamano": 20, "total": len(items), "items": items[(page-1)*20:page*20]})
+            return route.fulfill(
+                json={
+                    "pagina": page,
+                    "tamano": 20,
+                    "total": len(items),
+                    "items": items[(page - 1) * 20 : page * 20],
+                }
+            )
         assert req.method == "POST"
         assert req.headers.get("x-csrf-token") == CSRF
         assert req.headers["content-type"].startswith("multipart/form-data; boundary=")
@@ -93,7 +109,10 @@ def main():
         assert b"Resoluci\xc3\xb3n" in req.post_data_buffer
         if scenario["status"] in (200, 201):
             return route.fulfill(status=scenario["status"], json=document(22))
-        return route.fulfill(status=scenario["status"], json={"codigo": "servicio_no_disponible", "id_solicitud": "r-2"})
+        return route.fulfill(
+            status=scenario["status"],
+            json={"codigo": "servicio_no_disponible", "id_solicitud": "r-2"},
+        )
 
     def document_text(page, label, *, exact=True):
         return page.get_by_text(label, exact=exact).or_(
@@ -137,9 +156,19 @@ def main():
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=args.browser_executable)
-            for name, viewport in [("escritorio", {"width": 1440, "height": 1000}), ("movil", {"width": 390, "height": 844})]:
+            for name, viewport in [
+                ("escritorio", {"width": 1440, "height": 1000}),
+                ("movil", {"width": 390, "height": 844}),
+            ]:
                 context = browser.new_context(viewport=viewport)
-                context.add_cookies([{"name": "willakuy_admin", "value": "sintetica", "url": origin, "httpOnly": True}])
+                context.add_cookies(
+                    [{
+                        "name": "willakuy_admin",
+                        "value": "sintetica",
+                        "url": origin,
+                        "httpOnly": True,
+                    }]
+                )
                 page = context.new_page()
                 page.on("pageerror", lambda e: report.setdefault("errores_js", []).append(str(e)))
                 page.route("**/api/v1/admin/documentos**", respond_with_diagnostics)
@@ -151,7 +180,9 @@ def main():
                     expect(document_title(page, 1)).to_be_visible(
                         timeout=10000
                     )
-                    page.screenshot(path=str(args.output / f"{name}-documentos.png"), full_page=True)
+                    page.screenshot(
+                        path=str(args.output / f"{name}-documentos.png"), full_page=True
+                    )
                     next_page = page.get_by_role("button", name="Siguiente", exact=True)
                     scroll_panel(page, viewport, 10000)
                     expect(next_page).to_be_in_viewport()
@@ -160,24 +191,38 @@ def main():
                     expect(document_title(page, 21)).to_be_visible()
                     fill_flutter(page, "Buscar documentos", "sin coincidencia")
                     page.get_by_role("button", name="Aplicar filtros").click()
-                    expect(document_text(page, "No hay documentos con estos filtros.")).to_be_visible()
+                    expect(
+                        document_text(page, "No hay documentos con estos filtros.")
+                    ).to_be_visible()
                     page.get_by_role("button", name="Nueva publicación", exact=True).click()
                     with page.expect_file_chooser() as chooser:
                         page.get_by_role("button", name="Seleccionar PDF").click()
-                    chooser.value.set_files({"name": "sintetico.pdf", "mimeType": "application/pdf", "buffer": pdf})
+                    chooser.value.set_files(
+                        {"name": "sintetico.pdf", "mimeType": "application/pdf", "buffer": pdf}
+                    )
                     fill_flutter(page, "Título *", "Borrador sintético")
                     fill_flutter(page, "Tipo de documento *", "Resolución")
-                    page.screenshot(path=str(args.output / f"{name}-formulario.png"), full_page=True)
+                    page.screenshot(
+                        path=str(args.output / f"{name}-formulario.png"), full_page=True
+                    )
                     page.get_by_role("button", name="Volver a documentos").click()
                     page.get_by_role("button", name="Nueva publicación", exact=True).click()
-                    expect(active_flutter_editor(page, "Título *")).to_have_value("Borrador sintético")
+                    expect(active_flutter_editor(page, "Título *")).to_have_value(
+                        "Borrador sintético"
+                    )
                     scenario["status"] = 503
                     before = sum(r["metodo"] == "POST" for r in requests)
                     page.get_by_role("button", name="Guardar borrador", exact=True).click()
-                    expect(document_text(page, "No sabemos si el servidor", exact=False)).to_be_visible()
-                    expect(page.get_by_role("button", name="Guardar borrador", exact=True)).to_be_disabled()
+                    expect(
+                        document_text(page, "No sabemos si el servidor", exact=False)
+                    ).to_be_visible()
+                    expect(
+                        page.get_by_role("button", name="Guardar borrador", exact=True)
+                    ).to_be_disabled()
                     assert sum(r["metodo"] == "POST" for r in requests) == before + 1
-                    page.get_by_role("button", name="Revisé el listado; habilitar reintento").click()
+                    page.get_by_role(
+                        "button", name="Revisé el listado; habilitar reintento"
+                    ).click()
                     page.get_by_role("button", name="Confirmar reintento").click()
                     scenario["status"] = 201
                     with page.expect_response(
@@ -190,8 +235,17 @@ def main():
                     expect(document_text(page, "Borrador guardado", exact=False)).to_be_visible()
                     expect(page.get_by_role("button", name="Cargar otro PDF")).to_be_visible()
                     page.screenshot(path=str(args.output / f"{name}-guardado.png"), full_page=True)
-                    report["casos"].append({"vista": name, "resultado": "aprobado", "selector_real": True,
-                        "paginacion": True, "vacio": True, "formulario_conservado": True, "reintento_explicito": True})
+                    report["casos"].append(
+                        {
+                            "vista": name,
+                            "resultado": "aprobado",
+                            "selector_real": True,
+                            "paginacion": True,
+                            "vacio": True,
+                            "formulario_conservado": True,
+                            "reintento_explicito": True,
+                        }
+                    )
                 except Exception:
                     report["fallo_chromium"] = page.locator("body").aria_snapshot()
                     page.screenshot(path=str(args.output / f"{name}-fallo.png"))
@@ -202,7 +256,9 @@ def main():
     finally:
         server.shutdown()
         report["solicitudes"] = requests
-        (args.output / "resultado.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
+        (args.output / "resultado.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2)
+        )
     print(json.dumps(report, ensure_ascii=False))
 
 
