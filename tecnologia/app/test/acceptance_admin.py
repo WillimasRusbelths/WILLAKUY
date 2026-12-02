@@ -299,6 +299,14 @@ def main():
                     def button(name):
                         return page.get_by_role("button", name=name, exact=True)
 
+                    def team_message(value):
+                        return (
+                            page.get_by_text(value)
+                            .or_(page.get_by_role("group", name=value))
+                            .or_(page.get_by_label(value))
+                            .last
+                        )
+
                     def enter(label, value):
                         page.get_by_role("textbox", name=label, exact=True).click()
                         page.keyboard.insert_text(value)
@@ -322,7 +330,7 @@ def main():
                     button("Continuar con Google").click()
                     active_session()
                     button("Administradores").click()
-                    expect(visible_admin_message("Último administrador activo")).to_be_visible()
+                    expect(team_message("Último administrador activo")).to_be_visible()
                     with app.state.engine.begin() as conn:
                         conn.execute(
                             text(
@@ -334,12 +342,12 @@ def main():
                     enter("Correo de Google", "visitante@example.org")
                     button("Confirmar cambio").click()
                     expect(
-                        visible_admin_message("Vuelve a verificar tu cuenta con Google")
+                        team_message("Vuelve a verificar tu cuenta con Google")
                     ).to_be_visible()
                     button("Verificar con Google").click()
                     button("Continuar con Google").click()
                     button("Confirmar cambio").click()
-                    expect(visible_admin_message("Pendiente de vincular")).to_be_visible()
+                    expect(team_message("Pendiente de vincular")).to_be_visible()
                     case("ADM-14 autoriza tras reautenticar")
                     button("Cerrar sesión").click()
                     expect(button("Cerrar sesión")).to_have_count(0)
@@ -352,18 +360,18 @@ def main():
                     revoke = button("Revocar acceso")
                     expect(revoke).to_have_count(2)
                     revoke.last.click()
-                    expect(visible_admin_message(MAIL)).to_be_visible()
+                    expect(team_message(MAIL)).to_be_visible()
                     enter("Motivo de revocación", "Cambio de encargado de prueba")
                     button("Confirmar cambio").click()
-                    expect(visible_admin_message("Acceso revocado.")).to_be_visible()
-                    expect(visible_admin_message("Último administrador activo")).to_be_visible()
+                    expect(team_message("Acceso revocado.")).to_be_visible()
+                    expect(team_message("Último administrador activo")).to_be_visible()
                     expect(button("Revocar acceso")).to_be_disabled()
                     case("ADM-14 segunda cuenta revoca y queda protegida como último acceso")
 
                     button("Historial").click()
                     enter("Acción", "admin_revocado")
                     button("Filtrar historial").click()
-                    expect(visible_admin_message("Cambio de encargado de prueba")).to_be_visible()
+                    expect(team_message("Cambio de encargado de prueba")).to_be_visible()
                     page.screenshot(path=str(output / "web-historial-adm14.png"))
                     case("ADM-14 consulta el historial de acceso con filtro")
                     button("Cerrar sesión").click()
@@ -373,7 +381,7 @@ def main():
                     page.evaluate("window.__testAccount = 'admin'")
                     button("Continuar con Google").click()
                     expect(
-                        visible_admin_message("Tu cuenta no tiene acceso administrativo.")
+                        team_message("Tu cuenta no tiene acceso administrativo.")
                     ).to_be_visible()
                     expect(button("Historial")).to_have_count(0)
                     case("ADM-14 cuenta revocada vuelve a recibir acceso denegado")
