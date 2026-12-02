@@ -1,0 +1,55 @@
+name: Williams - Documentos administrativos
+on:
+  push:
+    branches: ['codex/williams-adm-12-documentos-20261202']
+  pull_request:
+    paths:
+      - 'tecnologia/app/**'
+      - '.github/workflows/williams-admin-documentos.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: adm12-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  documentos_web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: 3.35.7
+          channel: stable
+          cache: true
+      - name: Analizar, probar y compilar cliente de producción
+        working-directory: tecnologia/app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub --reporter expanded
+          flutter build web --no-pub --release --no-web-resources-cdn --dart-define=API_BASE_URL=https://willakuy.test --dart-define=ADMIN_GOOGLE_CLIENT_ID=123-test.apps.googleusercontent.com
+      - name: Compilar harness de pruebas separado
+        working-directory: tecnologia/app
+        run: flutter build web --no-pub --release --no-web-resources-cdn --target test/admin_documents_browser.dart --output build/adm12
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Preparar navegador
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Selector real, transporte HTTP controlado y capturas
+        run: python tecnologia/app/test/acceptance_admin_documents.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: evidencia-adm-12
+          path: .artifacts/admin12/
+          if-no-files-found: ignore

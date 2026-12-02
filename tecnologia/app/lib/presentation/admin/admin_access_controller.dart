@@ -22,6 +22,7 @@ class AdminAccessController extends ChangeNotifier {
   AdminChallenge? challenge;
   String? message;
   bool closing = false;
+  bool _refreshing = false;
   int _generation = 0;
   bool _disposed = false;
   Timer? _expiry;
@@ -174,6 +175,37 @@ class AdminAccessController extends ChangeNotifier {
     } finally {
       closing = false;
       _emit();
+    }
+  }
+
+  /// Revalidar al volver del selector de archivos sin desmontar el formulario.
+  Future<void> refreshSession() async {
+    if (_refreshing ||
+        closing ||
+        session == null ||
+        state != AdminAccessState.authorized)
+      return;
+    _refreshing = true;
+    final g = _generation;
+    try {
+      final value = await repository.consultarSesion();
+      if (_current(g) && !closing) {
+        _authorized(value);
+        message = null;
+        _emit();
+      }
+    } catch (e) {
+      if (_current(g) && !closing) {
+        if (e is AdminFailure && {401, 403}.contains(e.status)) {
+          rejectAccess(e);
+        } else {
+          message =
+              'No pudimos comprobar la sesión al volver. Comprueba tu conexión.';
+          _emit();
+        }
+      }
+    } finally {
+      _refreshing = false;
     }
   }
 
