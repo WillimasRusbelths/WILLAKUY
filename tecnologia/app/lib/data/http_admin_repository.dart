@@ -3,12 +3,14 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import '../domain/admin_repository.dart';
+import '../domain/admin_team_repository.dart';
 import '../domain/admin_review_repository.dart';
 import '../domain/admin_documents_repository.dart';
 import 'package:http_parser/http_parser.dart';
 
 /// Solo recibe un cliente del mismo origen en web. Nunca lee cookies HttpOnly.
-class HttpAdminRepository implements AdminRepository, AdminDocumentsRepository, AdminReviewRepository {
+class HttpAdminRepository implements AdminRepository, AdminDocumentsRepository, AdminReviewRepository,
+        AdminTeamRepository {
   HttpAdminRepository({required Uri origin, required this.client})
     : origin = _origin(origin);
   final Uri origin;
@@ -36,12 +38,17 @@ class HttpAdminRepository implements AdminRepository, AdminDocumentsRepository, 
     Map<String, Object>? body,
     String? csrf,
     bool empty = false,
+    int expectedStatus = 200,
+    Map<String, String>? query,
+    bool confirm = false,
   }) async {
     try {
-      final req = http.Request(method, origin.resolve('/api/v1/admin/$path'))
+      final uri = origin.resolve('/api/v1/admin/$path').replace(queryParameters: query);
+      final req = http.Request(method, uri)
         ..followRedirects = false
         ..headers['Accept'] = 'application/json';
       if (csrf != null) req.headers['X-CSRF-Token'] = csrf;
+      if (confirm) req.headers['X-Confirmar'] = 'true';
       if (body != null) {
         req.headers['Content-Type'] = 'application/json';
         req.body = jsonEncode(body);
@@ -65,7 +72,7 @@ class HttpAdminRepository implements AdminRepository, AdminDocumentsRepository, 
       if (empty && (response.statusCode == 204 || response.statusCode == 401)) {
         return {};
       }
-      if (response.statusCode != 200) {
+      if (response.statusCode != expectedStatus) {
         var codigo = 'servicio_no_disponible';
         String? solicitud;
         try {
@@ -91,6 +98,7 @@ class HttpAdminRepository implements AdminRepository, AdminDocumentsRepository, 
           solicitud: solicitud,
         );
       }
+      if (expectedStatus == 204) return {};
       if (!(response.headers['content-type'] ?? '').toLowerCase().startsWith(
         'application/json',
       )) {
@@ -179,6 +187,102 @@ class HttpAdminRepository implements AdminRepository, AdminDocumentsRepository, 
   @override
   Future<void> cerrarSesion(String csrf) async {
     await _request('POST', 'sesion/cerrar', csrf: csrf, empty: true);
+  }
+
+  @override
+  Future<AdminSession> reauthenticate(
+    String credential,
+    AdminChallenge challenge,
+  ) async {
+    if (credential.isEmpty || credential.length > 8192) {
+      throw const AdminFailure('credencial_invalida');
+    }
+    return _session(await _request(
+      'POST', 'sesion/reauth',
+      csrf: challenge.csrf,
+      body: {'credential': credential, 'desafio_id': challenge.id},
+    ));
+  }
+
+  AdminTeamPage<T> _teamPage<T>(
+    Map<String, dynamic> data,
+    int page,
+    T Function(Map<String, dynamic>) read,
+  ) {
+    final size = data['tamano'], total = data['total'], items = data['items'];
+    if (data['pagina'] != page || size != 20 || total is! int ||
+        total < 0 || items is! List || items.length > 20 || items.length > total) {
+      _invalidDocument();
+    }
+    return AdminTeamPage(page, 20, total, List.unmodifiable(items.map((item) {
+      if (item is! Map<String, dynamic>) _invalidDocument();
+      return read(item);
+    })));
+  }
+
+  AdminAccount _adminAccount(Map<String, dynamic> row) {
+    final state = row['estado'];
+    if (state != 'activo' && state != 'pendiente') _invalidDocument();
+    final active = state == 'activo';
+    final data = row[active ? 'administrador' : 'autorizacion'];
+    if (data is! Map<String, dynamic>) _invalidDocument();
+    final email = _string(data, 'correo', RegExp(r'^[^\s@]+@[^\s@]+$'));
+    if (email.length > 254) _invalidDocument();
+    return AdminAccount(
+      id: _string(data, 'id', _uuid),
+      email: email,
+      active: active,
+      since: _docTime(data[active ? 'vinculado_en' : 'autorizado_en']),
+    );
+  }
+
+  AdminAuditEvent _adminAudit(Map<String, dynamic> row) {
+    final reason = row['motivo'];
+    if (!row.containsKey('motivo') || (reason != null && reason is! String)) {
+      _invalidDocument();
+    }
+    return AdminAuditEvent(
+      id: _string(row, 'id', _documentId),
+      actor: _string(row, 'actor_id', _uuid),
+      action: _docString(row, 'accion'),
+      resource: _string(row, 'recurso_id', _documentId),
+      at: _docTime(row['ocurrido_en']),
+      result: _docString(row, 'resultado'),
+      reason: reason as String?,
+    );
+  }
+
+  @override
+  Future<AdminTeamPage<AdminAccount>> listAdminAccounts(int page) async =>
+      _teamPage(await _request('GET', 'administradores',
+        query: {'pagina': '$page'}), page, _adminAccount);
+
+  @override
+  Future<AdminTeamPage<AdminAuditEvent>> listAdminAudit(
+    int page, AdminAuditFilter filter,
+  ) async => _teamPage(await _request('GET', 'historial',
+    query: {'pagina': '$page', ...filter.query}), page, _adminAudit);
+
+  @override
+  Future<void> authorizeAdmin(String email, String csrf) async {
+    await _request('POST', 'administradores/autorizaciones',
+      csrf: csrf, expectedStatus: 201,
+      body: {'correo': email, 'confirmar': true});
+  }
+
+  @override
+  Future<void> cancelAdminAuthorization(String id, String csrf) async {
+    if (!_uuid.hasMatch(id)) throw const AdminFailure('entrada_invalida');
+    await _request('DELETE', 'administradores/autorizaciones/$id',
+      csrf: csrf, expectedStatus: 204, confirm: true);
+  }
+
+  @override
+  Future<void> revokeAdmin(String id, String reason, String csrf) async {
+    if (!_uuid.hasMatch(id)) throw const AdminFailure('entrada_invalida');
+    await _request('POST', 'administradores/$id/revocacion',
+      csrf: csrf, expectedStatus: 204,
+      body: {'motivo': reason, 'confirmar': true});
   }
 
   static final _documentId = RegExp(r'^[a-zA-Z0-9_-]{1,80}$');
