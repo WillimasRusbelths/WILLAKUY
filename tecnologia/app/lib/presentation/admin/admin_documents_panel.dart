@@ -209,11 +209,18 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
                         Icons.verified_user_outlined,
                         color: WillakuyColors.steel,
                       ),
-                      const Text(
-                        'Sesión administrativa activa',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                      const Semantics(
+                        container: true,
+                        header: true,
+                        child: Text(
+                          'Sesión administrativa activa',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ),
-                      Text(widget.access.session!.correo),
+                      Semantics(
+                        container: true,
+                        child: Text(widget.access.session!.correo),
+                      ),
                     ],
                   ),
                   if (widget.access.message != null)
