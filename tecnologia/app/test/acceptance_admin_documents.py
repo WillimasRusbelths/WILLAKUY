@@ -68,8 +68,9 @@ def main():
     def respond(route):
         req = route.request
         requests.append({"metodo": req.method, "url": req.url})
-        assert "authorization" not in req.headers
-        assert "willakuy_admin=sintetica" in req.headers.get("cookie", "")
+        headers = req.all_headers()
+        assert "authorization" not in headers
+        assert "willakuy_admin=sintetica" in headers.get("cookie", "")
         if req.method == "GET":
             if scenario["get_status"] != 200:
                 return route.fulfill(status=scenario["get_status"], json={"codigo": "sesion_vencida", "id_solicitud": "r-1"})
@@ -99,7 +100,8 @@ def main():
                 page = context.new_page()
                 page.route("**/api/v1/admin/documentos**", respond)
                 page.goto(origin)
-                page.locator("flt-semantics-placeholder").click()
+                # Flutter places its accessibility activator outside the viewport.
+                page.locator("flt-semantics-placeholder").evaluate("(element) => element.click()")
                 expect(page.get_by_text("Resolución sintética 1", exact=True)).to_be_visible(timeout=30000)
                 page.screenshot(path=str(args.output / f"{name}-documentos.png"), full_page=True)
                 page.get_by_role("button", name="Siguiente", exact=True).click()
