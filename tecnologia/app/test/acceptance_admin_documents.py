@@ -89,6 +89,8 @@ def main():
         assert b'name="archivo"; filename="sintetico.pdf"' in req.post_data_buffer
         assert b"application/pdf" in req.post_data_buffer
         assert b"fecha_documento" not in req.post_data_buffer
+        assert b"Borrador sint\xc3\xa9tico" in req.post_data_buffer
+        assert b"Resoluci\xc3\xb3n" in req.post_data_buffer
         if scenario["status"] in (200, 201):
             return route.fulfill(status=scenario["status"], json=document(22))
         return route.fulfill(status=scenario["status"], json={"codigo": "servicio_no_disponible", "id_solicitud": "r-2"})
@@ -108,16 +110,21 @@ def main():
         page.mouse.move(viewport["width"] // 2, viewport["height"] - 100)
         page.mouse.wheel(0, delta)
 
-    def fill_flutter(page, name, value):
+    def active_flutter_editor(page, name):
+        # Flutter may replace the accessibility textbox with its active editor.
         field = page.get_by_role("textbox", name=name, exact=True)
         field.click()
-        expect(field).to_be_focused()
+        editor = page.locator("input:focus, textarea:focus")
+        expect(editor).to_have_count(1)
+        return editor
+
+    def fill_flutter(page, name, value):
+        editor = active_flutter_editor(page, name)
         page.keyboard.press("ControlOrMeta+A")
         page.keyboard.press("Backspace")
-        page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
-        expect(field).to_be_focused()
+        expect(editor).to_have_value("")
         page.keyboard.insert_text(value)
-        expect(field).to_have_value(value)
+        expect(editor).to_have_value(value)
 
     def respond_with_diagnostics(route):
         try:
@@ -144,44 +151,44 @@ def main():
                     expect(document_title(page, 1)).to_be_visible(
                         timeout=10000
                     )
+                    page.screenshot(path=str(args.output / f"{name}-documentos.png"), full_page=True)
+                    next_page = page.get_by_role("button", name="Siguiente", exact=True)
+                    scroll_panel(page, viewport, 10000)
+                    expect(next_page).to_be_in_viewport()
+                    next_page.click()
+                    scroll_panel(page, viewport, -10000)
+                    expect(document_title(page, 21)).to_be_visible()
+                    fill_flutter(page, "Buscar documentos", "sin coincidencia")
+                    page.get_by_role("button", name="Aplicar filtros").click()
+                    expect(document_text(page, "No hay documentos con estos filtros.")).to_be_visible()
+                    page.get_by_role("button", name="Nueva publicación", exact=True).click()
+                    with page.expect_file_chooser() as chooser:
+                        page.get_by_role("button", name="Seleccionar PDF").click()
+                    chooser.value.set_files({"name": "sintetico.pdf", "mimeType": "application/pdf", "buffer": pdf})
+                    fill_flutter(page, "Título *", "Borrador sintético")
+                    fill_flutter(page, "Tipo de documento *", "Resolución")
+                    page.screenshot(path=str(args.output / f"{name}-formulario.png"), full_page=True)
+                    page.get_by_role("button", name="Volver a documentos").click()
+                    page.get_by_role("button", name="Nueva publicación", exact=True).click()
+                    expect(active_flutter_editor(page, "Título *")).to_have_value("Borrador sintético")
+                    scenario["status"] = 503
+                    before = sum(r["metodo"] == "POST" for r in requests)
+                    page.get_by_role("button", name="Guardar borrador", exact=True).click()
+                    expect(document_text(page, "No sabemos si el servidor", exact=False)).to_be_visible()
+                    expect(page.get_by_role("button", name="Guardar borrador", exact=True)).to_be_disabled()
+                    assert sum(r["metodo"] == "POST" for r in requests) == before + 1
+                    page.get_by_role("button", name="Revisé el listado; habilitar reintento").click()
+                    page.get_by_role("button", name="Confirmar reintento").click()
+                    scenario["status"] = 201
+                    page.get_by_role("button", name="Guardar borrador", exact=True).click()
+                    expect(document_text(page, "Borrador guardado")).to_be_visible()
+                    page.screenshot(path=str(args.output / f"{name}-guardado.png"), full_page=True)
+                    report["casos"].append({"vista": name, "resultado": "aprobado", "selector_real": True,
+                        "paginacion": True, "vacio": True, "formulario_conservado": True, "reintento_explicito": True})
                 except Exception:
-                    report["inicio_chromium"] = page.locator("body").aria_snapshot()
-                    page.screenshot(path=str(args.output / f"{name}-fallo-inicio.png"))
+                    report["fallo_chromium"] = page.locator("body").aria_snapshot()
+                    page.screenshot(path=str(args.output / f"{name}-fallo.png"))
                     raise
-                page.screenshot(path=str(args.output / f"{name}-documentos.png"), full_page=True)
-                next_page = page.get_by_role("button", name="Siguiente", exact=True)
-                scroll_panel(page, viewport, 10000)
-                expect(next_page).to_be_in_viewport()
-                next_page.click()
-                scroll_panel(page, viewport, -10000)
-                expect(document_title(page, 21)).to_be_visible()
-                fill_flutter(page, "Buscar documentos", "sin coincidencia")
-                page.get_by_role("button", name="Aplicar filtros").click()
-                expect(document_text(page, "No hay documentos con estos filtros.")).to_be_visible()
-                page.get_by_role("button", name="Nueva publicación", exact=True).click()
-                with page.expect_file_chooser() as chooser:
-                    page.get_by_role("button", name="Seleccionar PDF").click()
-                chooser.value.set_files({"name": "sintetico.pdf", "mimeType": "application/pdf", "buffer": pdf})
-                fill_flutter(page, "Título *", "Borrador sintético")
-                fill_flutter(page, "Tipo de documento *", "Resolución")
-                page.screenshot(path=str(args.output / f"{name}-formulario.png"), full_page=True)
-                page.get_by_role("button", name="Volver a documentos").click()
-                page.get_by_role("button", name="Nueva publicación", exact=True).click()
-                expect(page.get_by_role("textbox", name="Título *", exact=True)).to_have_value("Borrador sintético")
-                scenario["status"] = 503
-                before = sum(r["metodo"] == "POST" for r in requests)
-                page.get_by_role("button", name="Guardar borrador", exact=True).click()
-                expect(document_text(page, "No sabemos si el servidor", exact=False)).to_be_visible()
-                expect(page.get_by_role("button", name="Guardar borrador", exact=True)).to_be_disabled()
-                assert sum(r["metodo"] == "POST" for r in requests) == before + 1
-                page.get_by_role("button", name="Revisé el listado; habilitar reintento").click()
-                page.get_by_role("button", name="Confirmar reintento").click()
-                scenario["status"] = 201
-                page.get_by_role("button", name="Guardar borrador", exact=True).click()
-                expect(document_text(page, "Borrador guardado")).to_be_visible()
-                page.screenshot(path=str(args.output / f"{name}-guardado.png"), full_page=True)
-                report["casos"].append({"vista": name, "resultado": "aprobado", "selector_real": True,
-                    "paginacion": True, "vacio": True, "formulario_conservado": True, "reintento_explicito": True})
                 context.close()
             browser.close()
         report["apto"] = True
