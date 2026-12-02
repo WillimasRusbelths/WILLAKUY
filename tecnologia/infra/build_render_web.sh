@@ -104,4 +104,15 @@ destino.mkdir(parents=True, exist_ok=True)
 for nombre, datos in verificados.items():
     (destino / nombre).write_bytes(datos)
     print(f"PDF sintetico preparado: {nombre}")
+
+origen_avisos = origen.parent / "ensayo-avisos"
+destino_avisos = destino.parent / "ensayo-avisos"
+huellas = json.loads((origen_avisos / "sha256.json").read_text(encoding="utf-8"))
+destino_avisos.mkdir(parents=True, exist_ok=True)
+for nombre in ("base.pdf", "actualizacion.pdf"):
+    datos = (origen_avisos / nombre).read_bytes()
+    if hashlib.sha256(datos).hexdigest() != huellas[nombre]:
+        raise SystemExit(f"Hash incorrecto para el ensayo de avisos: {nombre}")
+    (destino_avisos / nombre).write_bytes(datos)
+    print(f"PDF de ensayo de avisos preparado: {nombre}")
 PY_CORPUS
