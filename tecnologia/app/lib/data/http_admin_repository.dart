@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../domain/admin_repository.dart';
+import '../domain/admin_documents_repository.dart';
+import 'package:http_parser/http_parser.dart';
 
 /// Solo recibe un cliente del mismo origen en web. Nunca lee cookies HttpOnly.
-class HttpAdminRepository implements AdminRepository {
+class HttpAdminRepository implements AdminRepository, AdminDocumentsRepository {
   HttpAdminRepository({required Uri origin, required this.client})
     : origin = _origin(origin);
   final Uri origin;
@@ -175,5 +177,196 @@ class HttpAdminRepository implements AdminRepository {
   @override
   Future<void> cerrarSesion(String csrf) async {
     await _request('POST', 'sesion/cerrar', csrf: csrf, empty: true);
+  }
+
+  static final _documentId = RegExp(r'^[a-zA-Z0-9_-]{1,80}$');
+  static Never _invalidDocument() =>
+      throw const AdminFailure('respuesta_invalida');
+
+  String _docString(Map<String, dynamic> d, String key) {
+    final value = d[key];
+    if (value is! String || value.trim().isEmpty) _invalidDocument();
+    return value;
+  }
+
+  String? _nullableString(Map<String, dynamic> d, String key) {
+    if (!d.containsKey(key)) _invalidDocument();
+    return d[key] == null ? null : _docString(d, key);
+  }
+
+  DateTime _docTime(Object? value) {
+    final date = value is String && value.endsWith('Z')
+        ? DateTime.tryParse(value)
+        : null;
+    if (date == null) _invalidDocument();
+    return date.toUtc();
+  }
+
+  AdminDocument _document(Object? value) {
+    if (value is! Map<String, dynamic>) _invalidDocument();
+    final d = value;
+    final id = _docString(d, 'id');
+    final pub = _nullableString(d, 'publicacion_id');
+    final state = _docString(d, 'estado_documento');
+    final ocr = _nullableString(d, 'estado_ocr');
+    final date = _nullableString(d, 'fecha_documento');
+    final url = _nullableString(d, 'fuente_oficial_url');
+    if (!_documentId.hasMatch(id) ||
+        (pub != null && !_documentId.hasMatch(pub)) ||
+        !adminDocumentStates.containsKey(state) ||
+        (ocr != null && !adminOcrStates.containsKey(ocr)) ||
+        (date != null && !validAdminDate(date)) ||
+        (url != null && !validOfficialUrl(url)) ||
+        d['revision'] is! int ||
+        (d['revision'] as int) < 1 ||
+        !d.containsKey('publicado_en')) {
+      _invalidDocument();
+    }
+    return AdminDocument(
+      id: id,
+      publicationId: pub,
+      title: _docString(d, 'titulo'),
+      type: _docString(d, 'tipo'),
+      ugel: _nullableString(d, 'ugel'),
+      documentDate: date,
+      officialUrl: url,
+      state: state,
+      ocrState: ocr,
+      revision: d['revision'],
+      loadedAt: _docTime(d['cargado_en']),
+      publishedAt: d['publicado_en'] == null
+          ? null
+          : _docTime(d['publicado_en']),
+    );
+  }
+
+  /// Un solo envío. Nunca reintenta una mutación ni sigue redirecciones.
+  Future<http.Response> _documentRequest(http.BaseRequest request) async {
+    request.followRedirects = false;
+    request.headers['Accept'] = 'application/json';
+    try {
+      return await (() async {
+        final response = await client.send(request);
+        final bytes = <int>[];
+        await for (final chunk in response.stream) {
+          if (bytes.length + chunk.length > 2 * 1024 * 1024) _invalidDocument();
+          bytes.addAll(chunk);
+        }
+        return http.Response.bytes(
+          bytes,
+          response.statusCode,
+          headers: response.headers,
+        );
+      })().timeout(const Duration(seconds: 30));
+    } on TimeoutException {
+      throw const AdminFailure('conexion_agotada');
+    } on http.ClientException {
+      throw const AdminFailure('conexion_no_disponible');
+    }
+  }
+
+  Map<String, dynamic> _documentJson(http.Response r) {
+    if (!{200, 201}.contains(r.statusCode)) {
+      String code = 'servicio_no_disponible';
+      String? request;
+      try {
+        final data = jsonDecode(r.body);
+        if (data is Map<String, dynamic>) {
+          final c = data['codigo'], id = data['id_solicitud'];
+          if (c is String && RegExp(r'^[a-z_]{1,80}$').hasMatch(c)) code = c;
+          if (id is String && _documentId.hasMatch(id)) request = id;
+        }
+      } on FormatException {
+        /* No reflejar HTML ni contenido privado. */
+      }
+      throw AdminFailure(code, status: r.statusCode, solicitud: request);
+    }
+    if (!(r.headers['content-type'] ?? '').toLowerCase().startsWith(
+      'application/json',
+    )) {
+      _invalidDocument();
+    }
+    try {
+      final data = jsonDecode(r.body);
+      if (data is! Map<String, dynamic>) _invalidDocument();
+      return data;
+    } on FormatException {
+      _invalidDocument();
+    }
+  }
+
+  @override
+  Future<AdminDocumentList> listarDocumentos({
+    int pagina = 1,
+    String q = '',
+    String? estado,
+  }) async {
+    if (pagina < 1 ||
+        (estado != null && !adminDocumentStates.containsKey(estado))) {
+      throw const AdminFailure('entrada_invalida', status: 422);
+    }
+    final uri = origin
+        .resolve('/api/v1/admin/documentos')
+        .replace(
+          queryParameters: {
+            'pagina': '$pagina',
+            if (q.trim().isNotEmpty) 'q': q.trim(),
+            'estado': ?estado,
+          },
+        );
+    final response = await _documentRequest(http.Request('GET', uri));
+    final data = _documentJson(response);
+    if (response.statusCode != 200 ||
+        data['pagina'] != pagina ||
+        data['tamano'] != 20 ||
+        data['total'] is! int ||
+        data['total'] < 0 ||
+        data['items'] is! List ||
+        (data['items'] as List).length > 20) {
+      _invalidDocument();
+    }
+    final items = (data['items'] as List).map(_document).toList();
+    final total = data['total'] as int;
+    final expected = (total - (pagina - 1) * 20).clamp(0, 20);
+    if (items.length != expected ||
+        items.map((e) => e.id).toSet().length != items.length) {
+      _invalidDocument();
+    }
+    return AdminDocumentList(
+      page: pagina,
+      total: total,
+      items: List.unmodifiable(items),
+    );
+  }
+
+  @override
+  Future<AdminDocumentUpload> cargarDocumento({
+    required AdminDocumentDraft draft,
+    required AdminPdf pdf,
+    required String csrf,
+  }) async {
+    draft.validate();
+    pdf.validate();
+    if (!_hex.hasMatch(csrf)) {
+      throw const AdminFailure('csrf_invalido', status: 403);
+    }
+    final request =
+        http.MultipartRequest(
+            'POST',
+            origin.resolve('/api/v1/admin/documentos'),
+          )
+          ..headers['X-CSRF-Token'] = csrf
+          ..fields.addAll(draft.fields)
+          ..files.add(
+            http.MultipartFile.fromBytes(
+              'archivo',
+              pdf.bytes,
+              filename: pdf.name.replaceAll(RegExp(r'[^a-zA-Z0-9_.-]'), '_'),
+              contentType: MediaType('application', 'pdf'),
+            ),
+          );
+    final response = await _documentRequest(request);
+    final document = _document(_documentJson(response));
+    return AdminDocumentUpload(document, reused: response.statusCode == 200);
   }
 }
