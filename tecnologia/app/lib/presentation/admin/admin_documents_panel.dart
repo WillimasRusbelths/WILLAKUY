@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../../data/admin_pdf_picker.dart';
 import '../../domain/admin_documents_repository.dart';
 import '../../domain/admin_repository.dart';
+import '../../domain/admin_review_repository.dart';
+import 'admin_review_panel.dart';
 import '../theme.dart';
 import 'admin_access_controller.dart';
 import 'admin_documents_controller.dart';
@@ -31,7 +33,18 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
   final _source = TextEditingController();
   final _form = GlobalKey<FormState>();
   final _scroll = ScrollController();
-  String? _filter;
+  String? _filter, _reviewId;
+
+  AdminReviewRepository? get _reviewRepository {
+    final repository = widget.repository;
+    return repository is AdminReviewRepository ? repository as AdminReviewRepository : null;
+  }
+
+  void _openReview(AdminDocument document) {
+    if (_locked || _reviewRepository == null) return;
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    setState(() => _reviewId = document.id);
+  }
   AdminPdf? _pdf;
   String? _pdfError;
   bool _new = false, _picking = false;
@@ -63,7 +76,7 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
 
   bool get _locked => _c.uploading || _c.uncertain;
   void _showList() {
-    setState(() => _new = false);
+    setState(() { _new = false; _reviewId = null; });
     _c.load();
   }
 
@@ -196,11 +209,18 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
                         Icons.verified_user_outlined,
                         color: WillakuyColors.steel,
                       ),
-                      const Text(
-                        'Sesión administrativa activa',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                      Semantics(
+                        container: true,
+                        header: true,
+                        child: const Text(
+                          'Sesión administrativa activa',
+                          style: TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ),
-                      Text(widget.access.session!.correo),
+                      Semantics(
+                        container: true,
+                        child: Text(widget.access.session!.correo),
+                      ),
                     ],
                   ),
                   if (widget.access.message != null)
@@ -211,15 +231,18 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
                     runSpacing: 8,
                     children: [
                       TextButton.icon(
-                        onPressed: _showList,
+                        onPressed: _reviewId == null ? _showList : null,
                         icon: const Icon(Icons.folder_outlined),
                         label: const Text('Documentos'),
                       ),
-                      if (_new) const Chip(label: Text('Nueva publicación')),
+                      if (_new && _reviewId == null) const Chip(label: Text('Nueva publicación')),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  if (_new) _newPublication() else _documents(),
+                  if (_reviewId != null)
+                    AdminReviewPanel(key: ValueKey(_reviewId), repository: _reviewRepository!,
+                      access: widget.access, documentId: _reviewId!, onBack: _showList)
+                  else if (_new) _newPublication() else _documents(),
                 ],
               ),
             ),
@@ -427,12 +450,13 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
         columnSpacing: 24,
         dataRowMinHeight: 92,
         dataRowMaxHeight: 120,
-        columns: const [
-          DataColumn(label: Text('Documento')),
-          DataColumn(label: Text('Estado')),
-          DataColumn(label: Text('OCR')),
-          DataColumn(label: Text('Fecha del documento')),
-          DataColumn(label: Text('Carga / publicación')),
+        columns: [
+          const DataColumn(label: Text('Documento')),
+          const DataColumn(label: Text('Estado')),
+          const DataColumn(label: Text('OCR')),
+          const DataColumn(label: Text('Fecha del documento')),
+          const DataColumn(label: Text('Carga / publicación')),
+          if (_reviewRepository != null) const DataColumn(label: Text('Revisión')),
         ],
         rows: items
             .map(
@@ -482,6 +506,7 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
                       ],
                     ),
                   ),
+                  if (_reviewRepository != null) DataCell(_reviewButton(d)),
                 ],
               ),
             )
@@ -489,6 +514,11 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
       ),
     ),
   );
+  Widget _reviewButton(AdminDocument d) => TextButton.icon(
+    onPressed: _locked ? null : () => _openReview(d),
+    icon: const Icon(Icons.rate_review_outlined), label: const Text('Revisar documento'),
+  );
+
   Widget _documentCard(AdminDocument d) => Card(
     child: Padding(
       padding: const EdgeInsets.all(20),
@@ -517,6 +547,7 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
           Text('Publicación: ${_instant(d.publishedAt)}'),
           const SizedBox(height: 8),
           SelectableText('ID: ${d.id}', style: const TextStyle(fontSize: 12)),
+          if (_reviewRepository != null) Align(alignment: Alignment.centerLeft, child: _reviewButton(d)),
         ],
       ),
     ),
@@ -563,6 +594,7 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
                     onPressed: _showList,
                     child: const Text('Ver documentos'),
                   ),
+                  if (_reviewRepository != null) _reviewButton(saved.document),
                   OutlinedButton(
                     onPressed: _clearDraft,
                     child: const Text('Cargar otro PDF'),
