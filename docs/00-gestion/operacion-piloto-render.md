@@ -1,7 +1,7 @@
 # Operacion del piloto WILLAKUY en Render
 
 Responsable de infraestructura: Jhonatan Conde Taquiri.
-Estado: preparacion local verificada; despliegue publico pendiente.
+Estado: infraestructura publica verificada el 2026-12-01; pendiente de revision conjunta.
 
 ## 1. Requisitos antes de publicar
 
@@ -59,7 +59,7 @@ Configuracion prevista:
 - Root Directory: vacio.
 - Build Command: bash tecnologia/infra/build_render_web.sh
 - Publish Directory: tecnologia/app/build/web
-- API_BASE_URL: origen HTTPS real de la API, sin barra final ni ruta.
+- API_BASE_URL: https://willakuy-web.onrender.com
 
 API_BASE_URL se incorpora al compilar.
 Cambiarla requiere volver a construir la web.
@@ -90,7 +90,7 @@ Un operador debe diagnosticar el fallo sin exponer credenciales.
 El bloqueo coordina los arranques que usan este mismo mecanismo.
 No protege frente a migraciones manuales que omitan el bloqueo.
 
-## 6. Verificacion publica pendiente
+## 6. Lista de comprobacion publica
 
 - Registrar URL de API, URL de web y commits desplegados.
 - Comprobar GET /api/v1/salud: HTTP 200.
@@ -124,4 +124,29 @@ con el esquema y la configuracion presentes.
 
 Consultar evidencia-piloto-nube-1-8-jhonathan.md.
 Las comprobaciones registradas son locales.
-Esta guia no acredita publicacion, aprobacion ni cierre de la tarea.
+La evidencia publica complementaria se registra en la seccion 9. El cierre requiere revision conjunta.
+
+
+## 9. Actualizacion del entorno publico - 2026-12-01
+
+- Backend desplegado: 008a51f.
+- Frontend desplegado: 02c5b5c.
+- PostgreSQL 16, plan Free.
+- Migracion confirmada: 0006_avisos_publicacion.
+- RAG_CORPUS: piloto.
+- WILLAKUY_LLM_ENABLED: true.
+- Proxy Rewrite: /api/v1/* hacia
+  https://willakuy-api.onrender.com/api/v1/*
+- Flutter recompilado para utilizar el origen web.
+- GET y POST verificados.
+- CORS del origen permitido verificado.
+- Cookies HttpOnly, Secure y SameSite=Strict verificadas.
+- Avisos sin sesion: HTTP 401.
+- Avisos con sesion: HTTP 200.
+
+Evidencia detallada:
+[evidencia-render-publico-1-8-jhonathan.md](evidencia-render-publico-1-8-jhonathan.md).
+
+La carga del corpus corresponde a Juanjo.
+La aceptacion 1.9 corresponde a Elio.
+No se acredita todavia la generacion publica con citas.
