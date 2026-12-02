@@ -1,5 +1,6 @@
 // Harness exclusivo de pruebas: sesión sintética y HTTP documental controlado.
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:http/browser_client.dart';
 import 'package:willakuy_app/data/http_admin_repository.dart';
@@ -31,6 +32,7 @@ class BrowserDocuments extends AdminTestAccess
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SemanticsBinding.instance.ensureSemantics();
   final access = AdminAccessController(
     BrowserDocuments(),
     clientId: adminTestGoogleId,

@@ -2,6 +2,7 @@
 
 No acredita backend ADM-06, almacenamiento ni login Google reales.
 """
+
 import argparse
 import hashlib
 import json
@@ -91,6 +92,30 @@ def main():
             return route.fulfill(status=scenario["status"], json=document(22))
         return route.fulfill(status=scenario["status"], json={"codigo": "servicio_no_disponible", "id_solicitud": "r-2"})
 
+    def document_text(page, label, *, exact=True):
+        return page.get_by_text(label, exact=exact).or_(
+            page.get_by_label(label, exact=exact)
+        ).first
+
+    def fill_flutter(page, name, value):
+        field = page.get_by_role("textbox", name=name, exact=True)
+        field.click()
+        expect(field).to_be_focused()
+        page.keyboard.press("ControlOrMeta+A")
+        page.keyboard.press("Backspace")
+        page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+        expect(field).to_be_focused()
+        page.keyboard.insert_text(value)
+        expect(field).to_have_value(value)
+
+    def respond_with_diagnostics(route):
+        try:
+            respond(route)
+        except Exception as exc:
+            report.setdefault("errores_http", []).append(str(exc) or type(exc).__name__)
+            route.abort()
+            raise
+
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(executable_path=args.browser_executable)
@@ -98,23 +123,32 @@ def main():
                 context = browser.new_context(viewport=viewport)
                 context.add_cookies([{"name": "willakuy_admin", "value": "sintetica", "url": origin, "httpOnly": True}])
                 page = context.new_page()
-                page.route("**/api/v1/admin/documentos**", respond)
-                page.goto(origin)
-                # Flutter places its accessibility activator outside the viewport.
-                page.locator("flt-semantics-placeholder").evaluate("(element) => element.click()")
-                expect(page.get_by_text("Resolución sintética 1", exact=True)).to_be_visible(timeout=30000)
+                page.on("pageerror", lambda e: report.setdefault("errores_js", []).append(str(e)))
+                page.route("**/api/v1/admin/documentos**", respond_with_diagnostics)
+                try:
+                    page.goto(origin)
+                    expect(page.get_by_role("button", name="Nueva publicación")).to_be_visible(
+                        timeout=30000
+                    )
+                    expect(document_text(page, "Resolución sintética 1")).to_be_visible(
+                        timeout=10000
+                    )
+                except Exception:
+                    report["inicio_chromium"] = page.locator("body").aria_snapshot()
+                    page.screenshot(path=str(args.output / f"{name}-fallo-inicio.png"))
+                    raise
                 page.screenshot(path=str(args.output / f"{name}-documentos.png"), full_page=True)
                 page.get_by_role("button", name="Siguiente", exact=True).click()
-                expect(page.get_by_text("Resolución sintética 21", exact=True)).to_be_visible()
-                page.get_by_role("textbox", name="Buscar documentos").fill("sin coincidencia")
+                expect(document_text(page, "Resolución sintética 21")).to_be_visible()
+                fill_flutter(page, "Buscar documentos", "sin coincidencia")
                 page.get_by_role("button", name="Aplicar filtros").click()
-                expect(page.get_by_text("No hay documentos con estos filtros.")).to_be_visible()
+                expect(document_text(page, "No hay documentos con estos filtros.")).to_be_visible()
                 page.get_by_role("button", name="Nueva publicación", exact=True).click()
                 with page.expect_file_chooser() as chooser:
                     page.get_by_role("button", name="Seleccionar PDF").click()
                 chooser.value.set_files({"name": "sintetico.pdf", "mimeType": "application/pdf", "buffer": pdf})
-                page.get_by_role("textbox", name="Título *", exact=True).fill("Borrador sintético")
-                page.get_by_role("textbox", name="Tipo de documento *", exact=True).fill("Resolución")
+                fill_flutter(page, "Título *", "Borrador sintético")
+                fill_flutter(page, "Tipo de documento *", "Resolución")
                 page.screenshot(path=str(args.output / f"{name}-formulario.png"), full_page=True)
                 page.get_by_role("button", name="Volver a documentos").click()
                 page.get_by_role("button", name="Nueva publicación", exact=True).click()
@@ -122,14 +156,14 @@ def main():
                 scenario["status"] = 503
                 before = sum(r["metodo"] == "POST" for r in requests)
                 page.get_by_role("button", name="Guardar borrador", exact=True).click()
-                expect(page.get_by_text("No sabemos si el servidor", exact=False)).to_be_visible()
+                expect(document_text(page, "No sabemos si el servidor", exact=False)).to_be_visible()
                 expect(page.get_by_role("button", name="Guardar borrador", exact=True)).to_be_disabled()
                 assert sum(r["metodo"] == "POST" for r in requests) == before + 1
                 page.get_by_role("button", name="Revisé el listado; habilitar reintento").click()
                 page.get_by_role("button", name="Confirmar reintento").click()
                 scenario["status"] = 201
                 page.get_by_role("button", name="Guardar borrador", exact=True).click()
-                expect(page.get_by_text("Borrador guardado", exact=True)).to_be_visible()
+                expect(document_text(page, "Borrador guardado")).to_be_visible()
                 page.screenshot(path=str(args.output / f"{name}-guardado.png"), full_page=True)
                 report["casos"].append({"vista": name, "resultado": "aprobado", "selector_real": True,
                     "paginacion": True, "vacio": True, "formulario_conservado": True, "reintento_explicito": True})
@@ -138,6 +172,7 @@ def main():
         report["apto"] = True
     finally:
         server.shutdown()
+        report["solicitudes"] = requests
         (args.output / "resultado.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print(json.dumps(report, ensure_ascii=False))
 
