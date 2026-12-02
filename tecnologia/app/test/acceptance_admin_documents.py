@@ -6,6 +6,7 @@ No acredita backend ADM-06, almacenamiento ni login Google reales.
 import argparse
 import hashlib
 import json
+import re
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -97,6 +98,16 @@ def main():
             page.get_by_label(label, exact=exact)
         ).first
 
+    def document_title(page, number):
+        title = re.compile(rf"^Resolución sintética {number}(?:\s|$)")
+        return page.get_by_role("cell", name=title).or_(
+            page.get_by_text(title).or_(page.get_by_label(title))
+        ).first
+
+    def scroll_panel(page, viewport, delta):
+        page.mouse.move(viewport["width"] // 2, viewport["height"] - 100)
+        page.mouse.wheel(0, delta)
+
     def fill_flutter(page, name, value):
         field = page.get_by_role("textbox", name=name, exact=True)
         field.click()
@@ -130,7 +141,7 @@ def main():
                     expect(page.get_by_role("button", name="Nueva publicación")).to_be_visible(
                         timeout=30000
                     )
-                    expect(document_text(page, "Resolución sintética 1")).to_be_visible(
+                    expect(document_title(page, 1)).to_be_visible(
                         timeout=10000
                     )
                 except Exception:
@@ -138,8 +149,12 @@ def main():
                     page.screenshot(path=str(args.output / f"{name}-fallo-inicio.png"))
                     raise
                 page.screenshot(path=str(args.output / f"{name}-documentos.png"), full_page=True)
-                page.get_by_role("button", name="Siguiente", exact=True).click()
-                expect(document_text(page, "Resolución sintética 21")).to_be_visible()
+                next_page = page.get_by_role("button", name="Siguiente", exact=True)
+                scroll_panel(page, viewport, 10000)
+                expect(next_page).to_be_in_viewport()
+                next_page.click()
+                scroll_panel(page, viewport, -10000)
+                expect(document_title(page, 21)).to_be_visible()
                 fill_flutter(page, "Buscar documentos", "sin coincidencia")
                 page.get_by_role("button", name="Aplicar filtros").click()
                 expect(document_text(page, "No hay documentos con estos filtros.")).to_be_visible()
