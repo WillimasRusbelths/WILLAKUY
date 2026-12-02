@@ -7,13 +7,7 @@ import 'google_button.dart';
 import '../../domain/admin_documents_repository.dart';
 import 'admin_documents_panel.dart';
 
-typedef AdminGoogleButtonBuilder =
-    Widget Function({
-      required String clientId,
-      required String nonce,
-      required ValueChanged<String> onCredential,
-      required VoidCallback onError,
-    });
+export 'google_button.dart' show AdminGoogleButtonBuilder;
 
 Future<bool> mostrarAccesoAdministrativo(
   BuildContext context,
@@ -279,6 +273,7 @@ class _AdminEntryPageState extends State<AdminEntryPage>
           access: c,
           repository: repository as AdminDocumentsRepository,
           onPortal: _portal,
+          googleButton: widget.googleButton ?? googleIdentityButton,
         );
       }
       return Scaffold(

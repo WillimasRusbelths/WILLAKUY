@@ -3,10 +3,13 @@ import '../../data/admin_pdf_picker.dart';
 import '../../domain/admin_documents_repository.dart';
 import '../../domain/admin_repository.dart';
 import '../../domain/admin_review_repository.dart';
+import '../../domain/admin_team_repository.dart';
 import 'admin_review_panel.dart';
 import '../theme.dart';
 import 'admin_access_controller.dart';
 import 'admin_documents_controller.dart';
+import 'admin_team_panel.dart';
+import 'google_button.dart';
 
 /// ADM-12: consulta administrativa y carga privada. Publicación corresponde a ADM-13.
 class AdminDocumentsPanel extends StatefulWidget {
@@ -16,11 +19,13 @@ class AdminDocumentsPanel extends StatefulWidget {
     required this.repository,
     required this.onPortal,
     this.pickPdf = seleccionarPdfAdministrativo,
+    this.googleButton = googleIdentityButton,
   });
   final AdminAccessController access;
   final AdminDocumentsRepository repository;
   final VoidCallback onPortal;
   final AdminPdfPicker pickPdf;
+  final AdminGoogleButtonBuilder googleButton;
   @override
   State<AdminDocumentsPanel> createState() => _AdminDocumentsPanelState();
 }
@@ -34,6 +39,16 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
   final _form = GlobalKey<FormState>();
   final _scroll = ScrollController();
   String? _filter, _reviewId;
+  bool? _teamHistory;
+  AdminTeamRepository? get _teamRepository {
+    final repository = widget.access.repository;
+    return repository is AdminTeamRepository ? repository as AdminTeamRepository : null;
+  }
+
+  void _showTeam(bool history) {
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+    setState(() => _teamHistory = history);
+  }
 
   AdminReviewRepository? get _reviewRepository {
     final repository = widget.repository;
@@ -173,12 +188,12 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
         actions: [
           IconButton(
             tooltip: 'Ver portal público',
-            onPressed: _c.uploading ? null : widget.onPortal,
+            onPressed: _c.uploading || widget.access.reauthenticating ? null : widget.onPortal,
             icon: const Icon(Icons.open_in_new),
           ),
           IconButton(
             tooltip: 'Cerrar sesión',
-            onPressed: widget.access.closing || _c.uploading
+            onPressed: widget.access.closing || widget.access.reauthenticating || _c.uploading
                 ? null
                 : () async {
                     if (await widget.access.logout() && mounted) {
@@ -231,15 +246,41 @@ class _AdminDocumentsPanelState extends State<AdminDocumentsPanel> {
                     runSpacing: 8,
                     children: [
                       TextButton.icon(
-                        onPressed: _reviewId == null ? _showList : null,
+                        onPressed: !widget.access.reauthenticating &&
+                            (_teamHistory != null || _reviewId == null)
+                            ? _showList : null,
                         icon: const Icon(Icons.folder_outlined),
                         label: const Text('Documentos'),
                       ),
-                      if (_new && _reviewId == null) const Chip(label: Text('Nueva publicación')),
+                      if (_teamRepository != null) ...[
+                        TextButton.icon(
+                          onPressed: _c.uploading || widget.access.reauthenticating ||
+                                  _teamHistory == false
+                              ? null : () => _showTeam(false),
+                          icon: const Icon(Icons.manage_accounts_outlined),
+                          label: const Text('Administradores'),
+                        ),
+                        TextButton.icon(
+                          onPressed: _c.uploading || widget.access.reauthenticating ||
+                                  _teamHistory == true
+                              ? null : () => _showTeam(true),
+                          icon: const Icon(Icons.history),
+                          label: const Text('Historial'),
+                        ),
+                      ],
+                      if (_new && _reviewId == null && _teamHistory == null) const Chip(label: Text('Nueva publicación')),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  if (_reviewId != null)
+                  if (_teamHistory case final history?)
+                    AdminTeamPanel(
+                      key: ValueKey(history),
+                      access: widget.access,
+                      repository: _teamRepository!,
+                      history: history,
+                      googleButton: widget.googleButton,
+                    )
+                  else if (_reviewId != null)
                     AdminReviewPanel(key: ValueKey(_reviewId), repository: _reviewRepository!,
                       access: widget.access, documentId: _reviewId!, onBack: _showList)
                   else if (_new) _newPublication() else _documents(),

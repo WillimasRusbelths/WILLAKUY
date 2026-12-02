@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../domain/admin_repository.dart';
+import '../../domain/admin_team_repository.dart';
 
 enum AdminAccessState {
   checking,
@@ -23,6 +24,7 @@ class AdminAccessController extends ChangeNotifier {
   String? message;
   bool closing = false;
   bool _refreshing = false;
+  bool reauthenticating = false;
   int _generation = 0;
   bool _disposed = false;
   Timer? _expiry;
@@ -151,8 +153,48 @@ class AdminAccessController extends ChangeNotifier {
     _emit();
   }
 
+  Future<bool> reauthenticate(
+    AdminTeamRepository team,
+    String credential,
+    AdminChallenge challenge,
+  ) async {
+    final current = session;
+    if (current == null || !configured || closing || reauthenticating ||
+        state != AdminAccessState.authorized) {
+      return false;
+    }
+    if (!challenge.vence.isAfter(DateTime.now().toUtc())) {
+      throw const AdminFailure('credencial_invalida');
+    }
+
+    final generation = ++_generation;
+    reauthenticating = true;
+    _emit();
+    try {
+      final value = await team.reauthenticate(credential, challenge);
+      if (!_current(generation)) return false;
+      if (value.id != current.id || value.reautenticar) {
+        throw const AdminFailure('respuesta_invalida');
+      }
+      _authorized(value);
+      message = null;
+      return true;
+    } on AdminFailure catch (error) {
+      if (_current(generation) &&
+          (error.codigo == 'sesion_requerida' ||
+           error.codigo == 'sesion_vencida' ||
+           error.codigo == 'sesion_revocada')) {
+        rejectAccess(error);
+      }
+      rethrow;
+    } finally {
+      reauthenticating = false;
+      _emit();
+    }
+  }
+
   Future<bool> logout() async {
-    if (closing || session == null) return false;
+    if (closing || reauthenticating || session == null) return false;
     final g = _generation;
     closing = true;
     message = null;
@@ -181,6 +223,7 @@ class AdminAccessController extends ChangeNotifier {
   /// Revalidar al volver del selector de archivos sin desmontar el formulario.
   Future<void> refreshSession() async {
     if (_refreshing ||
+        reauthenticating ||
         closing ||
         session == null ||
         state != AdminAccessState.authorized) {
