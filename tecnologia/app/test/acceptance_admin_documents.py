@@ -36,10 +36,20 @@ def pdf_sintetico():
 
 
 def document(n):
-    return dict(id=f"doc-{n}", publicacion_id=None, titulo=f"Resolución sintética {n}",
-                tipo="Resolución", ugel="Huamanga", fecha_documento="2026-11-30",
-                fuente_oficial_url=None, estado_documento="borrador", estado_ocr=None,
-                revision=1, cargado_en="2026-12-02T02:30:00Z", publicado_en=None)
+    return dict(
+        id=f"doc-{n}",
+        publicacion_id=None,
+        titulo=f"Resolución sintética {n}",
+        tipo="Resolución",
+        ugel="Huamanga",
+        fecha_documento="2026-11-30",
+        fuente_oficial_url=None,
+        estado_documento="borrador",
+        estado_ocr=None,
+        revision=1,
+        cargado_en="2026-12-02T02:30:00Z",
+        publicado_en=None,
+    )
 
 
 def main():
@@ -115,15 +125,15 @@ def main():
         )
 
     def document_text(page, label, *, exact=True):
-        return page.get_by_text(label, exact=exact).or_(
-            page.get_by_label(label, exact=exact)
-        ).first
+        return page.get_by_text(label, exact=exact).or_(page.get_by_label(label, exact=exact)).first
 
     def document_title(page, number):
         title = re.compile(rf"^Resolución sintética {number}(?:\s|$)")
-        return page.get_by_role("cell", name=title).or_(
-            page.get_by_text(title).or_(page.get_by_label(title))
-        ).first
+        return (
+            page.get_by_role("cell", name=title)
+            .or_(page.get_by_text(title).or_(page.get_by_label(title)))
+            .first
+        )
 
     def scroll_panel(page, viewport, delta):
         page.mouse.move(viewport["width"] // 2, viewport["height"] - 100)
@@ -162,12 +172,14 @@ def main():
             ]:
                 context = browser.new_context(viewport=viewport)
                 context.add_cookies(
-                    [{
-                        "name": "willakuy_admin",
-                        "value": "sintetica",
-                        "url": origin,
-                        "httpOnly": True,
-                    }]
+                    [
+                        {
+                            "name": "willakuy_admin",
+                            "value": "sintetica",
+                            "url": origin,
+                            "httpOnly": True,
+                        }
+                    ]
                 )
                 page = context.new_page()
                 page.on("pageerror", lambda e: report.setdefault("errores_js", []).append(str(e)))
@@ -177,9 +189,7 @@ def main():
                     expect(page.get_by_role("button", name="Nueva publicación")).to_be_visible(
                         timeout=30000
                     )
-                    expect(document_title(page, 1)).to_be_visible(
-                        timeout=10000
-                    )
+                    expect(document_title(page, 1)).to_be_visible(timeout=10000)
                     page.screenshot(
                         path=str(args.output / f"{name}-documentos.png"), full_page=True
                     )
@@ -226,8 +236,10 @@ def main():
                     page.get_by_role("button", name="Confirmar reintento").click()
                     scenario["status"] = 201
                     with page.expect_response(
-                        lambda response: response.url.endswith("/api/v1/admin/documentos")
-                        and response.request.method == "POST"
+                        lambda response: (
+                            response.url.endswith("/api/v1/admin/documentos")
+                            and response.request.method == "POST"
+                        )
                     ) as saved:
                         page.get_by_role("button", name="Guardar borrador", exact=True).click()
                     assert saved.value.status == 201
