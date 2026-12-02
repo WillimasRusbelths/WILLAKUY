@@ -45,3 +45,38 @@ veces, reabrir el cliente, verificar un aviso y comprobar que lleva a la ficha
 correcta. Marcarlo leído y verificar la lectura al reabrir. Registrar la revisión
 desplegada y el resultado de la prueba, sin incluir las credenciales de instalación.
 La fe de erratas ya activa permanece como fuente de las consultas PN12.
+
+## Procedimiento de publicación sintética
+
+El ensayo usa una ficha propia, `ensayo-avisos-willakuy`. Las dos páginas
+sintéticas tienen horarios distintos y se publican como fuentes separadas.
+El script de build web copia ambas bajo `/fixtures/ensayo-avisos/` después
+de verificar sus hashes. Jhonathan integra esa copia al candidato web con
+la campana del [PR #81](https://github.com/WillimasRusbelths/WILLAKUY/pull/81),
+comprueba los dos PDF tras desplegar y confirma el corpus de prueba.
+Juanjo ejecuta el comando con acceso privado a su base
+después de configurar `DATABASE_URL` en la terminal. Para el piloto de
+Render, las variables públicas de ejemplo son estas.
+
+```powershell
+$corpus = 'piloto'
+$origen = 'https://willakuy-web.onrender.com'
+uv run --no-sync python -m tecnologia.infra.publicar_ensayo_avisos base --corpus $corpus --origen-fixtures $origen
+```
+
+Con la base visible, Williams abre la ficha **Ensayo sintético de avisos de
+WILLAKUY** y activa los seguimientos de documento y convocatoria desde
+una instalación de prueba. Guarden el número inicial de avisos y cierren
+el cliente. Juanjo publica la actualización y repite la misma operación.
+
+```powershell
+uv run --no-sync python -m tecnologia.infra.publicar_ensayo_avisos actualizacion --corpus $corpus --origen-fixtures $origen
+uv run --no-sync python -m tecnologia.infra.publicar_ensayo_avisos actualizacion --corpus $corpus --origen-fixtures $origen
+```
+
+Al reabrir con la misma instalación debe aparecer un solo aviso nuevo.
+El enlace debe abrir la ficha del ensayo y su PDF de actualización, que
+indica **10:00 a 13:00**. Elio registra el resultado. El script verifica
+la migración, los bytes publicados y la existencia de un seguimiento
+antes de activar la actualización. Repetir la actualización reutiliza la
+versión y la fase base queda bloqueada cuando la actualización está activa.
