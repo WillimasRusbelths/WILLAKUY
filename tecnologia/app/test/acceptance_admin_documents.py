@@ -180,8 +180,15 @@ def main():
                     page.get_by_role("button", name="Revisé el listado; habilitar reintento").click()
                     page.get_by_role("button", name="Confirmar reintento").click()
                     scenario["status"] = 201
-                    page.get_by_role("button", name="Guardar borrador", exact=True).click()
-                    expect(document_text(page, "Borrador guardado")).to_be_visible()
+                    with page.expect_response(
+                        lambda response: response.url.endswith("/api/v1/admin/documentos")
+                        and response.request.method == "POST"
+                    ) as saved:
+                        page.get_by_role("button", name="Guardar borrador", exact=True).click()
+                    assert saved.value.status == 201
+                    assert sum(r["metodo"] == "POST" for r in requests) == before + 2
+                    expect(document_text(page, "Borrador guardado", exact=False)).to_be_visible()
+                    expect(page.get_by_role("button", name="Cargar otro PDF")).to_be_visible()
                     page.screenshot(path=str(args.output / f"{name}-guardado.png"), full_page=True)
                     report["casos"].append({"vista": name, "resultado": "aprobado", "selector_real": True,
                         "paginacion": True, "vacio": True, "formulario_conservado": True, "reintento_explicito": True})
