@@ -4,6 +4,8 @@ import '../theme.dart';
 import '../widgets/brand.dart';
 import 'admin_access_controller.dart';
 import 'google_button.dart';
+import '../../domain/admin_documents_repository.dart';
+import 'admin_documents_panel.dart';
 
 typedef AdminGoogleButtonBuilder =
     Widget Function({
@@ -269,6 +271,15 @@ class _AdminEntryPageState extends State<AdminEntryPage>
       final c = widget.controller;
       final active =
           c.state == AdminAccessState.authorized && c.session != null;
+      final repository = c.repository;
+      if (active && repository is AdminDocumentsRepository) {
+        return AdminDocumentsPanel(
+          key: ValueKey(c.session!.id),
+          access: c,
+          repository: repository as AdminDocumentsRepository,
+          onPortal: _portal,
+        );
+      }
       return Scaffold(
         backgroundColor: WillakuyColors.pale,
         appBar: AppBar(

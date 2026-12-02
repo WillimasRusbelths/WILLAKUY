@@ -177,6 +177,17 @@ class AdminAccessController extends ChangeNotifier {
     }
   }
 
+  /// Una ruta privada también puede detectar revocación o vencimiento.
+  void rejectAccess(AdminFailure failure) {
+    _expiry?.cancel();
+    cancelAttempt();
+    _failed(
+      failure.status == 401
+          ? const AdminFailure('sesion_vencida', status: 401)
+          : failure,
+    );
+  }
+
   void cancelAttempt() {
     _generation++;
     challenge = null;
