@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:willakuy_app/data/http_admin_repository.dart';
-import 'package:willakuy_app/domain/admin_repository.dart';
 import 'package:willakuy_app/presentation/admin/admin_access_controller.dart';
 import 'package:willakuy_app/presentation/admin/admin_team_panel.dart';
 

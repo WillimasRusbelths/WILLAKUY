@@ -502,7 +502,7 @@ class _AdminTeamPanelState extends State<AdminTeamPanel> {
             title: Text(switch (event.action) {
               'admin_autorizado' => 'Administrador autorizado',
               'admin_revocado' => 'Administrador revocado',
-              'autorizacion_cancelada' => 'Autorización cancelada',
+              'admin_autorizacion_cancelada' => 'Autorización cancelada',
               _ => event.action,
             }),
             subtitle: Text(
