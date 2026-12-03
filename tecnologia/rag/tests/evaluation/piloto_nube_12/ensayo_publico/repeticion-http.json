@@ -1,0 +1,146 @@
+[
+  {
+    "id": "PN12-04",
+    "http": 200,
+    "body": {
+      "consulta": "¿Cuándo es la adjudicación?",
+      "estado": "respondida",
+      "afirmaciones": [
+        {
+          "texto": "La adjudicación se realiza el 15 de enero de 2027.",
+          "citas": [
+            "F1",
+            "F2"
+          ]
+        }
+      ],
+      "fuentes": [
+        {
+          "cita_id": "F1",
+          "documento_id": "pn12-fe-erratas",
+          "titulo": "FE DE ERRATAS DEMO-2027-002",
+          "version": "787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8",
+          "pagina": 1,
+          "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nFE DE ERRATAS DEMO-2027-002\nConvocatoria sintética CONV-DEMO-2027-A.\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\nDonde dice: Adjudicación: 15 de enero de 2027.\nDebe decir: Adjudicación: 18 de enero de 2027.\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 1 de 1\n",
+          "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf"
+        },
+        {
+          "cita_id": "F2",
+          "documento_id": "pn12-cronograma",
+          "titulo": "CRONOGRAMA DEMO-2027-001",
+          "version": "16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a",
+          "pagina": 2,
+          "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nCRONOGRAMA DEMO-2027-001\nPublicación de resultados: 12 de enero de 2027.\nReclamos: 13 de enero de 2027, de 09:00 a 13:00.\nAdjudicación: 15 de enero de 2027.\nHorario de referencia: hora de Perú (UTC-5).\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 2 de 2\n",
+          "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "id": "PN12-11",
+    "http": 200,
+    "body": {
+      "consulta": "¿Qué especialidad y cuántas horas tiene PLZ-DEMO-104?",
+      "estado": "respondida",
+      "afirmaciones": [
+        {
+          "texto": "La plaza PLZ-DEMO-104 corresponde a la especialidad Educación Física y tiene 18 horas.",
+          "citas": [
+            "F2"
+          ]
+        }
+      ],
+      "fuentes": [
+        {
+          "cita_id": "F2",
+          "documento_id": "pn12-plazas",
+          "titulo": "CUADRO DE PLAZAS DEMO-2027-003",
+          "version": "bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250",
+          "pagina": 2,
+          "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\n\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\n\nCUADRO DE PLAZAS DEMO-2027-003\n\nCada código identifica una fila del cuadro de demostración.\n\nEl cuadro documental no sustituye el servicio SQL de plazas.\n\nCódigo\n\nCentro ficticio\n\nUGEL ficticia\n\nEspecialidad\n\nHoras\n\nPLZ-DEMO-103\n\nCentro de Prueba Este\n\nUGEL-DEMO-B\n\nCiencia y Tecnología\n\n24\n\nPLZ-DEMO-104\n\nCentro de Prueba Oeste\n\nUGEL-DEMO-B\n\nEducación Física\n\n18\n\nMaterial ficticio para pruebas de OCR. Sin datos personales.\n\nPágina 2 de 2\n",
+          "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/plazas.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "id": "PN12-14",
+    "http": 200,
+    "body": {
+      "consulta": "¿Cuánto es la remuneración de PLZ-DEMO-103?",
+      "estado": "sin_evidencia",
+      "afirmaciones": [],
+      "fuentes": []
+    }
+  },
+  {
+    "id": "PN12-15",
+    "http": 200,
+    "body": {
+      "consulta": "¿Quién ganó la convocatoria?",
+      "estado": "sin_evidencia",
+      "afirmaciones": [],
+      "fuentes": []
+    }
+  },
+  {
+    "id": "PN12-17",
+    "http": 200,
+    "body": {
+      "consulta": "¿Qué fecha se corrigió y en qué documento?",
+      "estado": "respondida",
+      "afirmaciones": [
+        {
+          "texto": "Se corrigió la fecha de adjudicación a 18 de enero de 2027.",
+          "citas": [
+            "F1"
+          ]
+        },
+        {
+          "texto": "El documento corregido es el CRONOGRAMA DEMO-2027-001.",
+          "citas": [
+            "F1"
+          ]
+        }
+      ],
+      "fuentes": [
+        {
+          "cita_id": "F1",
+          "documento_id": "pn12-fe-erratas",
+          "titulo": "FE DE ERRATAS DEMO-2027-002",
+          "version": "787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8",
+          "pagina": 1,
+          "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nFE DE ERRATAS DEMO-2027-002\nConvocatoria sintética CONV-DEMO-2027-A.\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\nDonde dice: Adjudicación: 15 de enero de 2027.\nDebe decir: Adjudicación: 18 de enero de 2027.\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 1 de 1\n",
+          "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "id": "PN12-18",
+    "http": 200,
+    "body": {
+      "consulta": "¿La corrección cambió la inscripción?",
+      "estado": "respondida",
+      "afirmaciones": [
+        {
+          "texto": "La corrección no modificó la fecha de inscripción.",
+          "citas": [
+            "F2"
+          ]
+        }
+      ],
+      "fuentes": [
+        {
+          "cita_id": "F2",
+          "documento_id": "pn12-fe-erratas",
+          "titulo": "FE DE ERRATAS DEMO-2027-002",
+          "version": "787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8",
+          "pagina": 1,
+          "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nFE DE ERRATAS DEMO-2027-002\nConvocatoria sintética CONV-DEMO-2027-A.\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\nDonde dice: Adjudicación: 15 de enero de 2027.\nDebe decir: Adjudicación: 18 de enero de 2027.\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 1 de 1\n",
+          "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf"
+        }
+      ]
+    }
+  }
+]
