@@ -151,3 +151,43 @@ El reporte y las capturas quedan en `.artifacts/s5/corpus-flutter/`. Cada caso
 comprueba el fragmento esperado, los hashes y corpus excluidos, y la URL que
 abre el navegador. Se incluye una búsqueda vacía antes de cargar el lote
 principal. La revisión conjunta se registra en EL2.
+
+## I2 — Aceptación integrada del corpus y Flutter
+
+**Responsable:** Jhonatan Conde Taquiri
+**Fecha de ejecución:** 2026-11-19 (America/Lima)
+**Commit probado:** `fa7b692fe445380c861f8a02eec0ccc2708e70ae` (main tras el PR #45)
+**Entorno:** Windows, PostgreSQL 16 con pgvector (`willakuy-pg16`, puerto 55432),
+E5 `intfloat/multilingual-e5-small` revisión `614241f622f53c4eeff9890bdc4f31cfecc418b3`,
+Flutter 3.35.7 (Web compilada con `API_BASE_URL=http://127.0.0.1:8000`) y Chromium de Playwright.
+
+```powershell
+cd tecnologia\app
+flutter build web --dart-define=API_BASE_URL=http://127.0.0.1:8000
+cd ..\..
+python -m tecnologia.infra.acceptance_corpus_flutter
+```
+
+**Resultado:** `apto: true`, 5 de 5 casos aprobados y corpus vacío antes de cargar el lote.
+
+| Caso | Corpus | Fase | Fuente abierta en Flutter | Captura |
+|---|---|---|---|---|
+| S5-01 | s5-principal | base | `hemeroteca-v1.pdf` | [S5-01](evidencia-s5-jhonatan/S5-01.png) |
+| S5-02 | s5-principal | base | `huerto.pdf` | [S5-02](evidencia-s5-jhonatan/S5-02.png) |
+| S5-03 | s5-principal | revisión | `hemeroteca-v2.pdf` | [S5-03](evidencia-s5-jhonatan/S5-03.png) |
+| S5-04 | s5-principal | revisión | `huerto.pdf` | [S5-04](evidencia-s5-jhonatan/S5-04.png) |
+| S5-05 | s5-auxiliar | revisión | `hemeroteca-auxiliar.pdf` | [S5-05](evidencia-s5-jhonatan/S5-05.png) |
+
+### Reemplazo de versión (antes y después)
+
+| Momento | documento_id | Versión (sha256, 8 primeros) | Fuente abierta | Caso |
+|---|---|---|---|---|
+| Antes | `s5-hemeroteca` | `3c21565a` | `hemeroteca-v1.pdf` | S5-01 |
+| Después | `s5-hemeroteca` | `1bfcc88f` | `hemeroteca-v2.pdf` | S5-03 |
+| Sin cambio | `s5-huerto` | `ca5373bd` | `huerto.pdf` | S5-02, S5-04 |
+
+Resultado completo con hashes y top-5 por caso: [resultado.json](evidencia-s5-jhonatan/resultado.json).
+
+**Límites:** ejecución local con corpus sintético (`example.org`), sin corpus institucional.
+El runner y los tests son los de `main` (PR #45); este registro acredita la ejecución en el equipo de
+Jhonatan, no una ejecución de CI en GitHub. La revisión conjunta se registra en EL2.
