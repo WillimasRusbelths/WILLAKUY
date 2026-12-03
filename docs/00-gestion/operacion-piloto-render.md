@@ -57,6 +57,12 @@ Variables del servicio:
 - RAG_CORPUS: piloto
 - WILLAKUY_LLM_ENABLED: true
 - GROQ_API_KEY: clave privada; no se incluye su valor.
+
+Cambio propuesto el 2026-12-03 (rama `feat/henry-llm-gpt`, pendiente de revisión
+y de despliegue): la generación pasa a GPT de OpenAI. Al desplegarlo, agregar
+`OPENAI_API_KEY` (y opcionalmente `OPENAI_MODEL`); `WILLAKUY_LLM_PROVIDER=groq`
+conserva el perfil anterior. Detalle en
+[cambio-proveedor-llm-gpt.md](cambio-proveedor-llm-gpt.md).
 - WILLAKUY_CORS_ORIGINS: https://willakuy-web.onrender.com
 
 El arranque utiliza PORT del entorno; si falta, utiliza 8000.
@@ -79,7 +85,7 @@ La presencia de dependencias en la imagen no implica cargar esos modelos.
 - API_BASE_URL: https://willakuy-api.onrender.com
 
 API_BASE_URL se incorpora al compilar; cambiarla requiere otra compilacion.
-No agregar secretos de PostgreSQL, Groq ni Mistral al frontend.
+No agregar secretos de PostgreSQL, Groq, OpenAI ni Mistral al frontend.
 
 El script descarga Flutter 3.35.7 y verifica el SHA-256 del manifiesto
 oficial. Requiere Linux x86_64, Python 3, curl, git, tar, xz y unzip.
@@ -111,7 +117,7 @@ Diagnostico:
   El arranque no imprime la salida detallada de Alembic.
 - Error CORS: comprobar el origen HTTPS exacto, sin barra final,
   y que el cambio este aplicado en el servicio API.
-- "No hay evidencia suficiente" no demuestra un fallo de Groq:
+- "No hay evidencia suficiente" no demuestra un fallo del proveedor LLM:
   puede corresponder a una consulta sin fuentes recuperadas.
 
 No imprimir secretos para diagnosticar ni deshabilitar TLS.
