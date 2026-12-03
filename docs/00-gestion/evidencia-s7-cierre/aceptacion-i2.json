@@ -1,0 +1,489 @@
+{
+  "commit": "2500b3e5782842c542ae36262eebe8d45c8fe4c0",
+  "proyecto": "willakuy-s7-piloto-742764f6",
+  "apto": true,
+  "origenes": {
+    "api": "http://127.0.0.1:18000",
+    "web": "http://127.0.0.1:18080",
+    "ajeno": "http://localhost:18081"
+  },
+  "versiones": {
+    "docker": "28.0.4",
+    "compose": "2.38.2",
+    "flutter": "3.35.7",
+    "postgresql": "16.12 (Debian 16.12-1.pgdg12+1)",
+    "pgvector": "0.8.1",
+    "alembic": "0002_corpus_rag"
+  },
+  "siembra": {
+    "fecha_lima": "2026-11-21",
+    "importacion": {
+      "simulacion": false,
+      "aceptadas": 4,
+      "existentes": 0,
+      "rechazadas": 1,
+      "filas": [
+        {
+          "fila": 2,
+          "resultado": "aceptada",
+          "id": "demo-001"
+        },
+        {
+          "fila": 3,
+          "resultado": "aceptada",
+          "id": "demo-002"
+        },
+        {
+          "fila": 4,
+          "resultado": "aceptada",
+          "id": "demo-vencida"
+        },
+        {
+          "fila": 5,
+          "resultado": "aceptada",
+          "id": "demo-privada"
+        },
+        {
+          "fila": 6,
+          "resultado": "rechazada",
+          "motivo": "Campos invalidos: fuente_url"
+        }
+      ]
+    },
+    "plaza_esperada": {
+      "id": "demo-001",
+      "codigo": "DEMO-001",
+      "institucion": "Institución SINTÉTICA de prueba",
+      "ugel": "UGEL-DEMO-A",
+      "cargo": "Cargo SINTÉTICO de demostración",
+      "fecha_publicacion": "2026-11-21",
+      "fecha_cierre": "2026-11-28",
+      "estado": "VIGENTE",
+      "fuente_url": "https://example.org/fixtures/plazas.csv"
+    }
+  },
+  "ingestas": {
+    "auxiliar": {
+      "corpus": "s5-auxiliar",
+      "inventario": "inventario-auxiliar.json",
+      "procesados": [
+        {
+          "documento_id": "s5-hemeroteca-auxiliar",
+          "version": "0a0638ebbb5cf0079f28f96d38bb872423b11ecd1acee712843893bb0688b00e",
+          "paginas": 1,
+          "estado": "indexado",
+          "fragmentos": 1
+        }
+      ],
+      "pendientes": []
+    },
+    "base": {
+      "corpus": "s5-principal",
+      "inventario": "inventario-base.json",
+      "procesados": [
+        {
+          "documento_id": "s5-hemeroteca",
+          "version": "3c21565a22b1e75419f27fc82ffeaa979e953304709b5be4c45c02d320da1789",
+          "paginas": 2,
+          "estado": "indexado",
+          "fragmentos": 2
+        },
+        {
+          "documento_id": "s5-huerto",
+          "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+          "paginas": 2,
+          "estado": "indexado",
+          "fragmentos": 2
+        }
+      ],
+      "pendientes": []
+    },
+    "revision": {
+      "corpus": "s5-principal",
+      "inventario": "inventario-revision.json",
+      "procesados": [
+        {
+          "documento_id": "s5-hemeroteca",
+          "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+          "paginas": 2,
+          "estado": "indexado",
+          "fragmentos": 2
+        }
+      ],
+      "pendientes": []
+    }
+  },
+  "web_http": 200,
+  "perfil_valido": {
+    "offline": {
+      "HF_HUB_OFFLINE": true,
+      "TRANSFORMERS_OFFLINE": true
+    },
+    "montaje_solo_lectura": true,
+    "apto": true,
+    "modelo": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "dimension": 384,
+    "manifiesto_sha256": "0fa3396210bbda6dc638d4b7a7e2124cccfc3c70f5c2e7b1073376c4ca1298d2",
+    "revision_fijada": true
+  },
+  "inicial": {
+    "salud_y_cors": {
+      "sql": {
+        "configurado": {
+          "http": 200,
+          "cors": "http://127.0.0.1:18080"
+        },
+        "ajeno": {
+          "http": 200,
+          "cors": null
+        }
+      },
+      "documental": {
+        "configurado": {
+          "http": 200,
+          "cors": "http://127.0.0.1:18080"
+        },
+        "ajeno": {
+          "http": 200,
+          "cors": null
+        }
+      }
+    },
+    "plaza": {
+      "detalle_http": 200,
+      "listado_http": 200,
+      "plaza": {
+        "id": "demo-001",
+        "codigo": "DEMO-001",
+        "institucion": "Institución SINTÉTICA de prueba",
+        "ugel": "UGEL-DEMO-A",
+        "cargo": "Cargo SINTÉTICO de demostración",
+        "fecha_publicacion": "2026-11-21",
+        "fecha_cierre": "2026-11-28",
+        "estado": "VIGENTE",
+        "fuente_url": "https://example.org/fixtures/plazas.csv"
+      }
+    },
+    "busqueda": {
+      "casos": [
+        {
+          "caso": "S5-03",
+          "corpus": "s5-principal",
+          "fase": "revision",
+          "posicion_esperada": 1,
+          "aprobado": true,
+          "top5": [
+            {
+              "documento_id": "s5-hemeroteca",
+              "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+              "pagina": 2,
+              "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-hemeroteca",
+              "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+              "pagina": 1,
+              "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-huerto",
+              "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+              "pagina": 1,
+              "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-huerto",
+              "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+              "pagina": 2,
+              "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+              "excluido": false
+            }
+          ],
+          "http": 200,
+          "consulta_correcta": true
+        },
+        {
+          "caso": "S5-04",
+          "corpus": "s5-principal",
+          "fase": "revision",
+          "posicion_esperada": 1,
+          "aprobado": true,
+          "top5": [
+            {
+              "documento_id": "s5-huerto",
+              "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+              "pagina": 2,
+              "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-huerto",
+              "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+              "pagina": 1,
+              "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-hemeroteca",
+              "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+              "pagina": 2,
+              "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-hemeroteca",
+              "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+              "pagina": 1,
+              "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+              "excluido": false
+            }
+          ],
+          "http": 200,
+          "consulta_correcta": true
+        }
+      ],
+      "apto": true
+    }
+  },
+  "flutter": {
+    "commit": "2500b3e5782842c542ae36262eebe8d45c8fe4c0",
+    "api_url": "http://127.0.0.1:18000",
+    "web_url": "http://127.0.0.1:18080",
+    "apto": true,
+    "plaza": {
+      "id": "demo-001",
+      "codigo": "DEMO-001",
+      "institucion": "Institución SINTÉTICA de prueba",
+      "ugel": "UGEL-DEMO-A",
+      "cargo": "Cargo SINTÉTICO de demostración",
+      "fecha_publicacion": "2026-11-21",
+      "fecha_cierre": "2026-11-28",
+      "estado": "VIGENTE",
+      "fuente_url": "https://example.org/fixtures/plazas.csv",
+      "fuente_abierta": "https://example.org/fixtures/plazas.csv",
+      "captura": "plaza-piloto.png",
+      "aprobado": true
+    },
+    "documento": {
+      "caso": "S5-03",
+      "corpus": "s5-principal",
+      "fase": "revision",
+      "posicion_esperada": 1,
+      "aprobado": true,
+      "top5": [
+        {
+          "documento_id": "s5-hemeroteca",
+          "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+          "pagina": 2,
+          "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+          "excluido": false
+        },
+        {
+          "documento_id": "s5-hemeroteca",
+          "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+          "pagina": 1,
+          "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+          "excluido": false
+        },
+        {
+          "documento_id": "s5-huerto",
+          "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+          "pagina": 1,
+          "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+          "excluido": false
+        },
+        {
+          "documento_id": "s5-huerto",
+          "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+          "pagina": 2,
+          "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+          "excluido": false
+        }
+      ],
+      "fuente_abierta": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+      "captura": "S5-03.png"
+    }
+  },
+  "perfil_invalido": {
+    "offline": {
+      "HF_HUB_OFFLINE": true,
+      "TRANSFORMERS_OFFLINE": true
+    },
+    "montaje_solo_lectura": true,
+    "apto": false,
+    "diagnostico": "manifiesto_invalido"
+  },
+  "fallo_e5": {
+    "salud_y_cors": {
+      "sql": {
+        "configurado": {
+          "http": 200,
+          "cors": "http://127.0.0.1:18080"
+        },
+        "ajeno": {
+          "http": 200,
+          "cors": null
+        }
+      },
+      "documental": {
+        "configurado": {
+          "http": 503,
+          "cors": "http://127.0.0.1:18080"
+        },
+        "ajeno": {
+          "http": 503,
+          "cors": null
+        }
+      }
+    },
+    "plaza": {
+      "detalle_http": 200,
+      "listado_http": 200,
+      "plaza": {
+        "id": "demo-001",
+        "codigo": "DEMO-001",
+        "institucion": "Institución SINTÉTICA de prueba",
+        "ugel": "UGEL-DEMO-A",
+        "cargo": "Cargo SINTÉTICO de demostración",
+        "fecha_publicacion": "2026-11-21",
+        "fecha_cierre": "2026-11-28",
+        "estado": "VIGENTE",
+        "fuente_url": "https://example.org/fixtures/plazas.csv"
+      }
+    },
+    "busqueda": {
+      "http": 503,
+      "codigo": "SERVICIO_NO_DISPONIBLE"
+    }
+  },
+  "recuperacion": {
+    "salud_y_cors": {
+      "sql": {
+        "configurado": {
+          "http": 200,
+          "cors": "http://127.0.0.1:18080"
+        },
+        "ajeno": {
+          "http": 200,
+          "cors": null
+        }
+      },
+      "documental": {
+        "configurado": {
+          "http": 200,
+          "cors": "http://127.0.0.1:18080"
+        },
+        "ajeno": {
+          "http": 200,
+          "cors": null
+        }
+      }
+    },
+    "plaza": {
+      "detalle_http": 200,
+      "listado_http": 200,
+      "plaza": {
+        "id": "demo-001",
+        "codigo": "DEMO-001",
+        "institucion": "Institución SINTÉTICA de prueba",
+        "ugel": "UGEL-DEMO-A",
+        "cargo": "Cargo SINTÉTICO de demostración",
+        "fecha_publicacion": "2026-11-21",
+        "fecha_cierre": "2026-11-28",
+        "estado": "VIGENTE",
+        "fuente_url": "https://example.org/fixtures/plazas.csv"
+      }
+    },
+    "busqueda": {
+      "casos": [
+        {
+          "caso": "S5-03",
+          "corpus": "s5-principal",
+          "fase": "revision",
+          "posicion_esperada": 1,
+          "aprobado": true,
+          "top5": [
+            {
+              "documento_id": "s5-hemeroteca",
+              "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+              "pagina": 2,
+              "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-hemeroteca",
+              "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+              "pagina": 1,
+              "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-huerto",
+              "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+              "pagina": 1,
+              "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-huerto",
+              "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+              "pagina": 2,
+              "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+              "excluido": false
+            }
+          ],
+          "http": 200,
+          "consulta_correcta": true
+        },
+        {
+          "caso": "S5-04",
+          "corpus": "s5-principal",
+          "fase": "revision",
+          "posicion_esperada": 1,
+          "aprobado": true,
+          "top5": [
+            {
+              "documento_id": "s5-huerto",
+              "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+              "pagina": 2,
+              "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-huerto",
+              "version": "ca5373bd7132e7f48219fafeeefa4fdc1373ad9345adee6c00acec0168dfd05d",
+              "pagina": 1,
+              "fuente_url": "https://example.org/fixtures/s5/huerto.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-hemeroteca",
+              "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+              "pagina": 2,
+              "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+              "excluido": false
+            },
+            {
+              "documento_id": "s5-hemeroteca",
+              "version": "1bfcc88f1da8d6ef2120d1054c05ad2a5fb84172b6a63a90f343eeec4f1268c1",
+              "pagina": 1,
+              "fuente_url": "https://example.org/fixtures/s5/hemeroteca-v2.pdf",
+              "excluido": false
+            }
+          ],
+          "http": 200,
+          "consulta_correcta": true
+        }
+      ],
+      "apto": true
+    }
+  },
+  "parada": {
+    "contenedores": 0,
+    "volumen_conservado": "willakuy-s7-piloto-742764f6_postgres_data"
+  }
+}
