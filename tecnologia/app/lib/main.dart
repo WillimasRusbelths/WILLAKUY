@@ -1,15 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'app.dart';
+import 'data/seguimientos_factory.dart';
 import 'core/app_config.dart';
 import 'data/http_consulta_repository.dart';
+import 'data/http_catalogo_repository.dart';
 
 void main() {
   const baseUrl = String.fromEnvironment('API_BASE_URL');
   AppConfig config;
   try {
-    config = AppConfig(baseUrl);
+    config = AppConfig(
+      baseUrl,
+      requireHttps:
+          kReleaseMode &&
+          !kIsWeb &&
+          defaultTargetPlatform == TargetPlatform.android,
+    );
   } on ArgumentError {
     runApp(
       const MaterialApp(
@@ -27,9 +36,12 @@ void main() {
     );
     return;
   }
+  final client = http.Client();
   runApp(
     WillakuyApp(
-      repository: HttpConsultaRepository(config: config, client: http.Client()),
+      seguimientos: crearSeguimientos(config),
+      repository: HttpConsultaRepository(config: config, client: client),
+      catalogo: HttpCatalogoRepository(config: config, client: client),
     ),
   );
 }

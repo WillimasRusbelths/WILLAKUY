@@ -225,7 +225,7 @@ void main() {
         'Plazas',
         'Seguimientos',
       ]);
-      expect(destinations.map((d) => d.enabled), [true, false, true, false]);
+      expect(destinations.map((d) => d.enabled), [true, true, true, true]);
       await tester.enterText(find.byType(TextFormField), 'mi pregunta');
       await tester.tap(find.byKey(const ValueKey('enviar-consulta')));
       await tester.pumpAndSettle();
@@ -312,3 +312,4 @@ void main() {
     },
   );
 }
+

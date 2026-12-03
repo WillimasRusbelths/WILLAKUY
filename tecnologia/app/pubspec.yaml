@@ -1,5 +1,5 @@
 name: willakuy_app
-description: Cliente web de plazas y evidencia documental de WILLAKUY.
+description: Cliente web y Android de plazas y evidencia documental de WILLAKUY.
 publish_to: none
 version: 0.1.0+1
 
@@ -31,3 +31,4 @@ flutter:
         - asset: assets/fonts/Roboto-Regular.ttf
         - asset: assets/fonts/Roboto-Bold.ttf
           weight: 700
+

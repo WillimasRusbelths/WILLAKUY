@@ -2,29 +2,70 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'domain/consulta_repository.dart';
+import 'domain/seguimientos_repository.dart';
+import 'presentation/seguimientos_controller.dart';
+import 'presentation/seguimientos_page.dart';
+import 'domain/catalogo_repository.dart';
+import 'presentation/explorar_page.dart';
+import 'presentation/publicacion_page.dart';
 import 'presentation/documentos_page.dart';
 import 'presentation/plazas_page.dart';
 import 'presentation/theme.dart';
 import 'presentation/widgets/brand.dart';
+import 'presentation/widgets/ultimas_publicaciones.dart';
 
-class WillakuyApp extends StatelessWidget {
-  const WillakuyApp({super.key, required this.repository});
+class WillakuyApp extends StatefulWidget {
+  const WillakuyApp({
+    super.key,
+    required this.repository,
+    this.catalogo = const CatalogoPendiente(),
+    this.seguimientos,
+  });
+  final SeguimientosRepository? seguimientos;
+  final CatalogoRepository catalogo;
   final ConsultaRepository repository;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'WILLAKUY',
-    debugShowCheckedModeBanner: false,
-    locale: const Locale('es'),
-    supportedLocales: const [Locale('es')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    theme: willakuyTheme(),
-    home: _Shell(repository: repository),
-  );
+  State<WillakuyApp> createState() => _WillakuyAppState();
+}
+
+class _WillakuyAppState extends State<WillakuyApp> {
+  SeguimientosController? _seguimientos;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.seguimientos != null) {
+      _seguimientos = SeguimientosController(widget.seguimientos!);
+      _seguimientos!.actualizar(pagina: 1);
+    }
+  }
+
+  @override
+  void dispose() {
+    _seguimientos?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final app = MaterialApp(
+      title: 'WILLAKUY',
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('es'),
+      supportedLocales: const [Locale('es')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      theme: willakuyTheme(),
+      home: _Shell(repository: widget.repository, catalogo: widget.catalogo),
+    );
+    return _seguimientos == null
+        ? app
+        : SeguimientosScope(controller: _seguimientos!, child: app);
+  }
 }
 
 class _Shell extends StatefulWidget {
-  const _Shell({required this.repository});
+  const _Shell({required this.repository, required this.catalogo});
+  final CatalogoRepository catalogo;
   final ConsultaRepository repository;
   @override
   State<_Shell> createState() => _ShellState();
@@ -41,7 +82,8 @@ class _ShellState extends State<_Shell> {
   }
 
   void _select(int index) {
-    if (index != 0 && index != 2) return;
+    if (index < 0 || index > 3) return;
+    if (index == 3) SeguimientosScope.maybeOf(context)?.actualizar();
     setState(() => _selected = index);
   }
 
@@ -100,30 +142,56 @@ class _ShellState extends State<_Shell> {
             actions: wide
                 ? null
                 : consulta
-                ? [_modoConsulta()]
+                ? [_modoConsulta(), _avisos()]
                 : [
                     if (_selected == 0) _modoConsulta(),
                     _avisos(),
                     const SizedBox(width: 8),
                   ],
           ),
-          body: IndexedStack(
-            index: _selected == 2 ? 1 : 0,
-            children: [
-              DocumentosPage(
-                repository: widget.repository,
-                controller: _documentos,
-                usarPortada: true,
-                respuestaInicial: true,
-                onPlazas: () => _select(2),
-              ),
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
-                  child: PlazasPage(repository: widget.repository),
+          body: SafeArea(
+            top: false,
+            child: IndexedStack(
+              index: _selected,
+              children: [
+                DocumentosPage(
+                  repository: widget.repository,
+                  controller: _documentos,
+                  usarPortada: true,
+                  respuestaInicial: true,
+                  recientes: widget.catalogo is CatalogoPendiente
+                      ? null
+                      : UltimasPublicaciones(
+                          repository: widget.catalogo,
+                          onAbrir: (id) => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PublicacionPage(
+                                repository: widget.catalogo,
+                                id: id,
+                              ),
+                            ),
+                          ),
+                        ),
+                  onPlazas: () => _select(2),
+                  onPublicacion: (cita) => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => PublicacionPage(
+                        repository: widget.catalogo,
+                        cita: cita,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                ExplorarPage(repository: widget.catalogo),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1200),
+                    child: PlazasPage(repository: widget.repository),
+                  ),
+                ),
+                SeguimientosPage(catalogo: widget.catalogo),
+              ],
+            ),
           ),
           bottomNavigationBar: wide || consulta
               ? null
@@ -150,13 +218,16 @@ class _ShellState extends State<_Shell> {
                       label: 'Consultar',
                     ),
                     NavigationDestination(
-                      enabled: false,
                       icon: Icon(
                         Icons.layers_outlined,
                         color: WillakuyColors.muted,
                       ),
                       label: 'Explorar',
-                      tooltip: 'Explorar · Próximamente',
+                      selectedIcon: Icon(
+                        Icons.layers_outlined,
+                        color: Colors.white,
+                      ),
+                      tooltip: 'Explorar',
                     ),
                     NavigationDestination(
                       icon: Icon(
@@ -170,13 +241,12 @@ class _ShellState extends State<_Shell> {
                       label: 'Plazas',
                     ),
                     NavigationDestination(
-                      enabled: false,
                       icon: Icon(
                         Icons.bookmark_border,
                         color: WillakuyColors.muted,
                       ),
                       label: 'Seguimientos',
-                      tooltip: 'Seguimientos · Próximamente',
+                      tooltip: 'Seguimientos',
                     ),
                   ],
                 ),
@@ -196,14 +266,33 @@ class _ShellState extends State<_Shell> {
     ],
   );
 
-  Widget _avisos() => const Tooltip(
-    message: 'Avisos · Próximamente',
-    child: IconButton(
-      onPressed: null,
-      disabledColor: WillakuyColors.navy,
-      icon: Icon(Icons.notifications_none_outlined),
-    ),
-  );
+  Widget _avisos() {
+    final c = SeguimientosScope.maybeOf(context);
+    return IconButton(
+      tooltip: c == null ? 'Avisos' : 'Avisos · ${c.pendientes} pendientes',
+      onPressed: () {
+        c?.actualizar(pagina: 1);
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => Scaffold(
+              appBar: AppBar(title: const Text('Avisos')),
+              body: SafeArea(
+                child: SeguimientosPage(
+                  catalogo: widget.catalogo,
+                  avisos: true,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      icon: Badge(
+        isLabelVisible: c != null && c.pendientes > 0,
+        label: Text('${c?.pendientes ?? 0}'),
+        child: const Icon(Icons.notifications_none_outlined),
+      ),
+    );
+  }
 
   Widget _navigation(String title, int index) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -211,7 +300,7 @@ class _ShellState extends State<_Shell> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Tooltip(
-          message: index == 1 || index == 3 ? '$title · Próximamente' : title,
+          message: title,
           child: TextButton(
             style: TextButton.styleFrom(
               foregroundColor: WillakuyColors.navy,
@@ -225,7 +314,7 @@ class _ShellState extends State<_Shell> {
               ),
               minimumSize: const Size(64, 42),
             ),
-            onPressed: index == 0 || index == 2 ? () => _select(index) : null,
+            onPressed: () => _select(index),
             child: Text(title),
           ),
         ),

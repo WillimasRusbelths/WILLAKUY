@@ -29,12 +29,16 @@ class DocumentosPage extends StatefulWidget {
     this.usarPortada = false,
     this.respuestaInicial = false,
     this.onPlazas,
+    this.onPublicacion,
+    this.recientes,
     this.controller,
   });
   final DocumentosController? controller;
+  final Widget? recientes;
   final bool usarPortada;
   final bool respuestaInicial;
   final VoidCallback? onPlazas;
+  final ValueChanged<FuenteRespuesta>? onPublicacion;
   final ConsultaRepository repository;
 
   @override
@@ -183,7 +187,10 @@ class _DocumentosPageState extends State<DocumentosPage> {
                 children: [
                   if (portada) ...[
                     HomeIntro(composer: _formulario()),
-                    RecentPublications(onPlazas: widget.onPlazas),
+                    RecentPublications(
+                      onPlazas: widget.onPlazas,
+                      listado: widget.recientes,
+                    ),
                   ] else ...[
                     Text(
                       'Consulta los documentos',
@@ -241,7 +248,10 @@ class _DocumentosPageState extends State<DocumentosPage> {
                       ],
                     ),
                   ),
-                  RecentPublications(onPlazas: widget.onPlazas),
+                  RecentPublications(
+                    onPlazas: widget.onPlazas,
+                    listado: widget.recientes,
+                  ),
                 ],
               ),
             ),
@@ -623,11 +633,13 @@ class _DocumentosPageState extends State<DocumentosPage> {
               ? EvidenciaDisponible(
                   fuentes: error.fuentes.values,
                   mostrarPasajes: widget.usarPortada,
+                  onPublicacion: widget.onPublicacion,
                 )
               : null,
           builder: (datos) => RespuestaDocumentalView(
             respuesta: datos,
             mostrarFuentes: widget.usarPortada,
+            onPublicacion: widget.onPublicacion,
           ),
         ),
     ];
