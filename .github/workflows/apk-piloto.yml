@@ -1,0 +1,137 @@
+name: APK firmado del piloto
+
+on:
+  push:
+    branches: [chore/jhonathan-2-4-apk]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-piloto-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    env:
+      API_BASE_URL: https://willakuy-api.onrender.com
+      FLUTTER_SUPPRESS_ANALYTICS: "true"
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Seleccionar Java 17
+        run: |
+          test -x "$JAVA_HOME_17_X64/bin/java"
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: 3.35.7
+          channel: stable
+          cache: true
+
+      - name: Preparar Android SDK
+        run: |
+          flutter config --jdk-dir "$JAVA_HOME"
+          flutter config --android-sdk "$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then
+            echo "::error::No se encontro sdkmanager dentro del Android SDK."
+            exit 1
+          fi
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;35.0.0" \
+            "build-tools;36.0.0" \
+            "ndk;27.0.12077973"
+          java -version
+          flutter --version
+
+      - name: Analizar y probar Flutter
+        working-directory: tecnologia/app
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub --reporter expanded
+
+      - name: Compilar y verificar APK firmado
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          for nombre in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD ANDROID_KEY_ALIAS; do
+            if [ -z "${!nombre}" ]; then
+              echo "::error::Falta el secreto $nombre"
+              exit 1
+            fi
+          done
+
+          umask 077
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/willakuy-piloto.jks"
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH" "$RUNNER_TEMP/willakuy-cert.der"' EXIT
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" |
+            base64 --decode > "$ANDROID_KEYSTORE_PATH"
+
+          keytool -exportcert \
+            -keystore "$ANDROID_KEYSTORE_PATH" \
+            -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            -alias "$ANDROID_KEY_ALIAS" \
+            -file "$RUNNER_TEMP/willakuy-cert.der"
+
+          cd tecnologia/app
+          flutter build apk --release --no-pub \
+            --dart-define="API_BASE_URL=$API_BASE_URL"
+          cd "$GITHUB_WORKSPACE"
+
+          mkdir -p .artifacts/apk
+          cp tecnologia/app/build/app/outputs/flutter-apk/app-release.apk \
+            .artifacts/apk/willakuy-piloto.apk
+
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify \
+            --verbose --print-certs \
+            .artifacts/apk/willakuy-piloto.apk |
+            tee .artifacts/apk/firma.txt
+
+          certificado_esperado="$(sha256sum "$RUNNER_TEMP/willakuy-cert.der" | cut -d ' ' -f1)"
+          certificado_apk="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' .artifacts/apk/firma.txt)"
+          if [ "$certificado_esperado" != "$certificado_apk" ]; then
+            echo "::error::El certificado del APK no coincide con la clave configurada."
+            exit 1
+          fi
+
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging \
+            .artifacts/apk/willakuy-piloto.apk \
+            > .artifacts/apk/manifest.txt
+
+          cd .artifacts/apk
+          sha256sum willakuy-piloto.apk > SHA256SUMS.txt
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Rama: $GITHUB_REF_NAME"
+            echo "API: $API_BASE_URL"
+            echo "Flutter: 3.35.7"
+            echo "Ejecucion: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "Instalacion en telefono: pendiente de verificar"
+          } > compilacion.txt
+
+      - name: Entregar APK y evidencia
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: willakuy-apk-${{ github.sha }}
+          path: .artifacts/apk/
+          if-no-files-found: error
+          retention-days: 7

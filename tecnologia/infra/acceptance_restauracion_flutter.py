@@ -44,6 +44,7 @@ def verificar_plaza(page, plaza, salida, *, web_url=WEB, api_url=API):
     assert indice is not None, f"La plaza {plaza_id} no está en la primera página."
 
     page.locator("flt-semantics-placeholder").evaluate("element => element.click()")
+    page.get_by_role("button", name="Plazas", exact=True).click()
     with page.expect_response(lambda r: r.url == f"{ruta}/{plaza_id}") as detalle:
         page.get_by_role("button", name="Ver detalle", exact=True).nth(indice).click()
     assert detalle.value.status == 200, f"El detalle devolvió HTTP {detalle.value.status}."
@@ -136,7 +137,10 @@ def main(argv=None):
     except FileExistsError:
         parser.error("--output debe apuntar a un directorio nuevo.")
 
-    reporte = {"commit": run(["git", "rev-parse", "HEAD"], os.environ).strip(), "apto": False}
+    reporte = {
+        "commit": run(["git", "rev-parse", "HEAD"], os.environ).strip(),
+        "apto": False,
+    }
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()

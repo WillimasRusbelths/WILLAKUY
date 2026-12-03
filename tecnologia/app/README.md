@@ -1,5 +1,24 @@
 # Cliente Flutter de WILLAKUY
 
+## Piloto en la nube · entrega 1.7 de Williams
+
+La portada usa azul medianoche, blanco y gris pizarra, con navegación adaptada
+al ancho. La aplicación abre **Consultar** con un buscador y una sola flecha de envío.
+El menú **Modo de consulta** de la cabecera permite seleccionar **Fragmentos**
+antes del primer envío, sin llamar al generador. Los clientes no acceden a
+Mistral o Groq directamente: se mantienen el repositorio HTTP y sus contratos.
+
+Incluye ejemplos que rellenan el borrador sin enviarlo, consulta con fuentes,
+fragmentos ante fallo de generación, reintento de la solicitud original,
+acceso a Plazas y enlace oficial a
+[SIDWARI](https://sidwari.dreayacucho.gob.pe/seguimiento).
+El bloque **Publicaciones recientes** muestra un estado vacío hasta incorporar
+el catálogo de 2.2. Explorar, Seguimientos y la campana aparecen deshabilitados
+con la indicación Próximamente. Android instalable corresponde a 2.3. No hay datos de demostración en producción.
+
+[Entrega, capturas del código y límites de verificación](../../docs/00-gestion/entrega-williams-piloto-1-7.md).
+
+
 Cliente web de plazas, búsqueda de evidencia y respuesta documental con citas.
 Las plazas proceden de SQL y los pasajes del recuperador documental. La opción
 **Responder** consume la API descrita en el
@@ -51,20 +70,20 @@ ni acredita que una URL de API esté disponible.
 
 ## Consulta documental e interacción
 
-1. En **Documentos**, elige **Fragmentos** (modo inicial) para **Buscar evidencia**,
-   o **Respuesta con citas** para **Responder**. El botón y Enter ejecutan el modo
-   elegido. El POST envía una pregunta normalizada de 1 a 500 puntos de código Unicode.
-2. Mientras se procesa, el campo, el selector y el botón quedan bloqueados.
+1. En **Consultar**, escribe la pregunta y pulsa la flecha o Enter. Tras el envío,
+   el menú **Opciones de consulta** permite buscar fragmentos de esa misma pregunta
+   o responder con citas. El POST envía una pregunta normalizada de 1 a 500 puntos de código Unicode.
+2. Mientras se procesa, el campo, el menú de opciones y el envío quedan bloqueados.
    Botón, Enter y Reintentar comparten una guarda, incluso entre dos eventos
    recibidos antes del siguiente frame. La etiqueta conserva la consulta enviada.
-3. Una respuesta con evidencia muestra afirmaciones. **Ver cita** abre el pasaje,
-   la página y el enlace de la fuente. Si la API devuelve `sin_evidencia`, se
+3. Una respuesta con evidencia muestra afirmaciones. La cita **[1]** desplaza
+   la vista hasta su fuente y la resalta. **Abrir PDF** abre el original. Si la API devuelve `sin_evidencia`, se
    muestra la abstención sin conservar la respuesta anterior.
 4. Si falla la generación y la API devuelve fuentes válidas, **Evidencia recuperada**
    permite revisarlas. La pantalla conserva el error y ofrece **Reintentar**.
    Reintentar vuelve a la pregunta y operación originales aunque se haya escrito
    un borrador o cambiado de modo. Para enviar el borrador se usa el botón o Enter.
-   Con la API anterior, se puede seguir usando **Buscar evidencia**.
+   La opción de buscar fragmentos permite continuar sin generación.
 
 El plazo del **GET es 15 s** y el del **POST es 30 s**. Al agotarse se habilita
 el reintento. Una respuesta tardía se descarta, incluso durante un reintento o

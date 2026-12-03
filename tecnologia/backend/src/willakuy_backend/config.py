@@ -12,6 +12,7 @@ class Settings:
     rag_factory: str | None = None
     cors_origins: tuple[str, ...] = ()
     llm_enabled: bool = False
+    rag_corpus: str = "piloto"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -32,11 +33,15 @@ class Settings:
         )
         if "*" in origins:
             raise RuntimeError("Configure origenes CORS explicitos, sin comodines.")
+        corpus = os.environ.get("RAG_CORPUS", "piloto")
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", corpus):
+            raise RuntimeError("RAG_CORPUS inválido.")
         return cls(
             raw_url,
             os.environ.get("WILLAKUY_RAG_FACTORY") or None,
             origins,
             os.environ.get("WILLAKUY_LLM_ENABLED", "false") == "true",
+            corpus,
         )
 
 
