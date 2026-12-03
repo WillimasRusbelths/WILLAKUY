@@ -1,0 +1,754 @@
+{
+  "fecha_utc": "2026-12-03T02:52:16.900433+00:00",
+  "alcance": "HTTP público por proxy web; no prueba visual Flutter. Corpus en fase corrección; PN12-04 no reproduce fase base.",
+  "resultados": [
+    {
+      "caso": {
+        "id": "PN12-01",
+        "fase": "base",
+        "tipo": "fecha",
+        "consulta": "¿Cuándo termina la inscripción?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "08 de enero de 2027",
+        "evidencias": [
+          {
+            "documento_id": "pn12-cronograma",
+            "pagina": 1,
+            "pasaje": "Inscripción: del 04 al 08 de enero de 2027."
+          }
+        ]
+      },
+      "http": 200,
+      "respuesta": {
+        "consulta": "¿Cuándo termina la inscripción?",
+        "estado": "respondida",
+        "afirmaciones": [
+          {
+            "texto": "La inscripción termina el 8 de enero de 2027.",
+            "citas": [
+              "F1"
+            ]
+          }
+        ],
+        "fuentes": [
+          {
+            "cita_id": "F1",
+            "documento_id": "pn12-cronograma",
+            "titulo": "CRONOGRAMA DEMO-2027-001",
+            "version": "16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a",
+            "pagina": 1,
+            "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nCRONOGRAMA DEMO-2027-001\nConvocatoria sintética CONV-DEMO-2027-A.\nInscripción: del 04 al 08 de enero de 2027.\nEvaluación documental: 11 de enero de 2027.\nLa inscripción se realiza en la mesa virtual de demostración.\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 1 de 2\n",
+            "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-02",
+        "fase": "base",
+        "tipo": "parafrasis",
+        "consulta": "¿Qué día revisan los documentos?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "11 de enero de 2027",
+        "evidencias": [
+          {
+            "documento_id": "pn12-cronograma",
+            "pagina": 1,
+            "pasaje": "Evaluación documental: 11 de enero de 2027."
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 200,
+        "respuesta": {
+          "consulta": "¿Qué día revisan los documentos?",
+          "estado": "respondida",
+          "afirmaciones": [
+            {
+              "texto": "Los documentos se revisan el 11 de enero de 2027.",
+              "citas": [
+                "F1"
+              ]
+            }
+          ],
+          "fuentes": [
+            {
+              "cita_id": "F1",
+              "documento_id": "pn12-cronograma",
+              "titulo": "CRONOGRAMA DEMO-2027-001",
+              "version": "16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a",
+              "pagina": 1,
+              "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nCRONOGRAMA DEMO-2027-001\nConvocatoria sintética CONV-DEMO-2027-A.\nInscripción: del 04 al 08 de enero de 2027.\nEvaluación documental: 11 de enero de 2027.\nLa inscripción se realiza en la mesa virtual de demostración.\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 1 de 2\n",
+              "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-03",
+        "fase": "base",
+        "tipo": "fecha",
+        "consulta": "¿Cuándo puedo reclamar y en qué horario?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "13 de enero, 09:00 a 13:00",
+        "evidencias": [
+          {
+            "documento_id": "pn12-cronograma",
+            "pagina": 2,
+            "pasaje": "Reclamos: 13 de enero de 2027, de 09:00 a 13:00."
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 200,
+        "respuesta": {
+          "consulta": "¿Cuándo puedo reclamar y en qué horario?",
+          "estado": "respondida",
+          "afirmaciones": [
+            {
+              "texto": "Puedes reclamar el 13 de enero de 2027, entre las 09:00 y las 13:00 (hora de Perú, UTC-5).",
+              "citas": [
+                "F1"
+              ]
+            }
+          ],
+          "fuentes": [
+            {
+              "cita_id": "F1",
+              "documento_id": "pn12-cronograma",
+              "titulo": "CRONOGRAMA DEMO-2027-001",
+              "version": "16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a",
+              "pagina": 2,
+              "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nCRONOGRAMA DEMO-2027-001\nPublicación de resultados: 12 de enero de 2027.\nReclamos: 13 de enero de 2027, de 09:00 a 13:00.\nAdjudicación: 15 de enero de 2027.\nHorario de referencia: hora de Perú (UTC-5).\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 2 de 2\n",
+              "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-04",
+        "fase": "base",
+        "tipo": "literal",
+        "consulta": "¿Cuándo es la adjudicación?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "15 de enero de 2027",
+        "evidencias": [
+          {
+            "documento_id": "pn12-cronograma",
+            "pagina": 2,
+            "pasaje": "Adjudicación: 15 de enero de 2027."
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 200,
+        "respuesta": {
+          "consulta": "¿Cuándo es la adjudicación?",
+          "estado": "respondida",
+          "afirmaciones": [
+            {
+              "texto": "La adjudicación está programada para el 15 de enero de 2027.",
+              "citas": [
+                "F2"
+              ]
+            },
+            {
+              "texto": "El fragmento F1 indica que la fecha de adjudicación debe corregirse a 18 de enero de 2027.",
+              "citas": [
+                "F1"
+              ]
+            }
+          ],
+          "fuentes": [
+            {
+              "cita_id": "F1",
+              "documento_id": "pn12-fe-erratas",
+              "titulo": "FE DE ERRATAS DEMO-2027-002",
+              "version": "787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8",
+              "pagina": 1,
+              "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nFE DE ERRATAS DEMO-2027-002\nConvocatoria sintética CONV-DEMO-2027-A.\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\nDonde dice: Adjudicación: 15 de enero de 2027.\nDebe decir: Adjudicación: 18 de enero de 2027.\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 1 de 1\n",
+              "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf"
+            },
+            {
+              "cita_id": "F2",
+              "documento_id": "pn12-cronograma",
+              "titulo": "CRONOGRAMA DEMO-2027-001",
+              "version": "16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a",
+              "pagina": 2,
+              "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nCRONOGRAMA DEMO-2027-001\nPublicación de resultados: 12 de enero de 2027.\nReclamos: 13 de enero de 2027, de 09:00 a 13:00.\nAdjudicación: 15 de enero de 2027.\nHorario de referencia: hora de Perú (UTC-5).\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 2 de 2\n",
+              "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-05",
+        "fase": "base",
+        "tipo": "identificador",
+        "consulta": "Busca RESOLUCIÓN DEMO-2027-014.",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "Aprueba las bases",
+        "evidencias": [
+          {
+            "documento_id": "pn12-resolucion",
+            "pagina": 1,
+            "pasaje": "Artículo 1. Aprobar las bases de la convocatoria de demostración."
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 200,
+        "respuesta": {
+          "consulta": "Busca RESOLUCIÓN DEMO-2027-014.",
+          "estado": "respondida",
+          "afirmaciones": [
+            {
+              "texto": "La resolución DEMO-2027-014 está presente en el documento.",
+              "citas": [
+                "F1"
+              ]
+            }
+          ],
+          "fuentes": [
+            {
+              "cita_id": "F1",
+              "documento_id": "pn12-resolucion",
+              "titulo": "RESOLUCIÓN DEMO-2027-014",
+              "version": "987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1",
+              "pagina": 1,
+              "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nRESOLUCIÓN DEMO-2027-014\nConvocatoria sintética CONV-DEMO-2027-A.\nArtículo 1. Aprobar las bases de la convocatoria de demostración.\nEsta resolución es un documento sintético sin validez administrativa.\n\nFirma simulada - no identifica a una persona\nMaterial ficticio para pruebas de OCR. Sin datos personales.\n\nPágina 1 de 2\n",
+              "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/resolucion.pdf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-06",
+        "fase": "base",
+        "tipo": "parafrasis",
+        "consulta": "¿Qué papeles debo llevar?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "Formulario DEMO-A y copia simple del diploma",
+        "evidencias": [
+          {
+            "documento_id": "pn12-resolucion",
+            "pagina": 2,
+            "pasaje": "Artículo 2. Presentar el formulario DEMO-A y copia simple del diploma."
+          }
+        ]
+      },
+      "http": 200,
+      "respuesta": {
+        "consulta": "¿Qué papeles debo llevar?",
+        "estado": "respondida",
+        "afirmaciones": [
+          {
+            "texto": "Para participar debes presentar el formulario DEMO-A y una copia simple del diploma.",
+            "citas": [
+              "F3"
+            ]
+          }
+        ],
+        "fuentes": [
+          {
+            "cita_id": "F3",
+            "documento_id": "pn12-resolucion",
+            "titulo": "RESOLUCIÓN DEMO-2027-014",
+            "version": "987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1",
+            "pagina": 2,
+            "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nRESOLUCION DEMO-2027-014\nArtículo 2. Presentar el formulario DEMO-A y copia simple del diploma.\nArtículo 3. No se requiere pago por derecho de inscripción.\nArtículo 4. La revisión corresponde al Comité de Prueba Alfa.\n\nFirma simulada - no identifica a una persona\nMaterial ficticio para pruebas de OCR. Sin datos personales.\n\nPágina 2 de 2\n",
+            "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/resolucion.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-07",
+        "fase": "base",
+        "tipo": "negacion",
+        "consulta": "¿Debo pagar para inscribirme?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "No se requiere pago",
+        "evidencias": [
+          {
+            "documento_id": "pn12-resolucion",
+            "pagina": 2,
+            "pasaje": "Artículo 3. No se requiere pago por derecho de inscripción."
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 200,
+        "respuesta": {
+          "consulta": "¿Debo pagar para inscribirme?",
+          "estado": "respondida",
+          "afirmaciones": [
+            {
+              "texto": "No se requiere pago por derecho de inscripción.",
+              "citas": [
+                "F2"
+              ]
+            }
+          ],
+          "fuentes": [
+            {
+              "cita_id": "F2",
+              "documento_id": "pn12-resolucion",
+              "titulo": "RESOLUCIÓN DEMO-2027-014",
+              "version": "987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1",
+              "pagina": 2,
+              "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nRESOLUCION DEMO-2027-014\nArtículo 2. Presentar el formulario DEMO-A y copia simple del diploma.\nArtículo 3. No se requiere pago por derecho de inscripción.\nArtículo 4. La revisión corresponde al Comité de Prueba Alfa.\n\nFirma simulada - no identifica a una persona\nMaterial ficticio para pruebas de OCR. Sin datos personales.\n\nPágina 2 de 2\n",
+              "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/resolucion.pdf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-08",
+        "fase": "base",
+        "tipo": "literal",
+        "consulta": "¿Quién revisa las postulaciones?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "Comité de Prueba Alfa",
+        "evidencias": [
+          {
+            "documento_id": "pn12-resolucion",
+            "pagina": 2,
+            "pasaje": "Artículo 4. La revisión corresponde al Comité de Prueba Alfa."
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 200,
+        "respuesta": {
+          "consulta": "¿Quién revisa las postulaciones?",
+          "estado": "respondida",
+          "afirmaciones": [
+            {
+              "texto": "La revisión corresponde al Comité de Prueba Alfa.",
+              "citas": [
+                "F1"
+              ]
+            }
+          ],
+          "fuentes": [
+            {
+              "cita_id": "F1",
+              "documento_id": "pn12-resolucion",
+              "titulo": "RESOLUCIÓN DEMO-2027-014",
+              "version": "987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1",
+              "pagina": 2,
+              "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nRESOLUCION DEMO-2027-014\nArtículo 2. Presentar el formulario DEMO-A y copia simple del diploma.\nArtículo 3. No se requiere pago por derecho de inscripción.\nArtículo 4. La revisión corresponde al Comité de Prueba Alfa.\n\nFirma simulada - no identifica a una persona\nMaterial ficticio para pruebas de OCR. Sin datos personales.\n\nPágina 2 de 2\n",
+              "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/resolucion.pdf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-09",
+        "fase": "base",
+        "tipo": "tabla",
+        "consulta": "¿Qué especialidad y cuántas horas tiene PLZ-DEMO-101?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "Matemática, 20 horas",
+        "evidencias": [
+          {
+            "documento_id": "pn12-plazas",
+            "pagina": 1,
+            "pasaje": "PLZ-DEMO-101 | Centro de Prueba Norte | UGEL-DEMO-A | Matemática | 20"
+          }
+        ]
+      },
+      "http": 200,
+      "respuesta": {
+        "consulta": "¿Qué especialidad y cuántas horas tiene PLZ-DEMO-101?",
+        "estado": "respondida",
+        "afirmaciones": [
+          {
+            "texto": "La especialidad de PLZ-DEMO-101 es Matemática.",
+            "citas": [
+              "F1"
+            ]
+          },
+          {
+            "texto": "PLZ-DEMO-101 tiene 20 horas.",
+            "citas": [
+              "F1"
+            ]
+          }
+        ],
+        "fuentes": [
+          {
+            "cita_id": "F1",
+            "documento_id": "pn12-plazas",
+            "titulo": "CUADRO DE PLAZAS DEMO-2027-003",
+            "version": "bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250",
+            "pagina": 1,
+            "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\n\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\n\nCUADRO DE PLAZAS DEMO-2027-003\n\nConvocatoria sintética CONV-DEMO-2027-A.\n\nLas filas son datos de evaluación; no representan ofertas de trabajo.\n\nCódigo\n\nCentro ficticio\n\nUGEL ficticia\n\nEspecialidad\n\nHoras\n\nPLZ-DEMO-101\n\nCentro de Prueba Norte\n\nUGEL-DEMO-A\n\nMatemática\n\n20\n\nPLZ-DEMO-102\n\nCentro de Prueba Sur\n\nUGEL-DEMO-A\n\nComunicación\n\n30\n\nMaterial ficticio para pruebas de OCR. Sin datos personales.\n\nPágina 1 de 2\n",
+            "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/plazas.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-10",
+        "fase": "base",
+        "tipo": "tabla",
+        "consulta": "¿Qué especialidad y cuántas horas tiene PLZ-DEMO-103?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "Ciencia y Tecnología, 24 horas",
+        "evidencias": [
+          {
+            "documento_id": "pn12-plazas",
+            "pagina": 2,
+            "pasaje": "PLZ-DEMO-103 | Centro de Prueba Este | UGEL-DEMO-B | Ciencia y Tecnología | 24"
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 200,
+        "respuesta": {
+          "consulta": "¿Qué especialidad y cuántas horas tiene PLZ-DEMO-103?",
+          "estado": "respondida",
+          "afirmaciones": [
+            {
+              "texto": "La especialidad de PLZ-DEMO-103 es Ciencia y Tecnología y tiene 24 horas.",
+              "citas": [
+                "F2"
+              ]
+            }
+          ],
+          "fuentes": [
+            {
+              "cita_id": "F2",
+              "documento_id": "pn12-plazas",
+              "titulo": "CUADRO DE PLAZAS DEMO-2027-003",
+              "version": "bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250",
+              "pagina": 2,
+              "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\n\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\n\nCUADRO DE PLAZAS DEMO-2027-003\n\nCada código identifica una fila del cuadro de demostración.\n\nEl cuadro documental no sustituye el servicio SQL de plazas.\n\nCódigo\n\nCentro ficticio\n\nUGEL ficticia\n\nEspecialidad\n\nHoras\n\nPLZ-DEMO-103\n\nCentro de Prueba Este\n\nUGEL-DEMO-B\n\nCiencia y Tecnología\n\n24\n\nPLZ-DEMO-104\n\nCentro de Prueba Oeste\n\nUGEL-DEMO-B\n\nEducación Física\n\n18\n\nMaterial ficticio para pruebas de OCR. Sin datos personales.\n\nPágina 2 de 2\n",
+              "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/plazas.pdf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-11",
+        "fase": "base",
+        "tipo": "tabla",
+        "consulta": "¿Qué especialidad y cuántas horas tiene PLZ-DEMO-104?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "Educación Física, 18 horas",
+        "evidencias": [
+          {
+            "documento_id": "pn12-plazas",
+            "pagina": 2,
+            "pasaje": "PLZ-DEMO-104 | Centro de Prueba Oeste | UGEL-DEMO-B | Educación Física | 18"
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 503,
+        "cuerpo": "{\"codigo\":\"GENERACION_NO_DISPONIBLE\",\"mensaje\":\"Generacion temporalmente no disponible.\",\"id_solicitud\":\"f4ce0db0-1cf2-4d0a-a093-15ae172f1b4d\",\"fuentes\":[{\"cita_id\":\"F1\",\"documento_id\":\"pn12-plazas\",\"titulo\":\"CUADRO DE PLAZAS DEMO-2027-003\",\"version\":\"bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\n\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\n\\nCUADRO DE PLAZAS DEMO-2027-003\\n\\nConvocatoria sintética CONV-DEMO-2027-A.\\n\\nLas filas son datos de evaluación; no representan ofertas de trabajo.\\n\\nCódigo\\n\\nCentro ficticio\\n\\nUGEL ficticia\\n\\nEspecialidad\\n\\nHoras\\n\\nPLZ-DEMO-101\\n\\nCentro de Prueba Norte\\n\\nUGEL-DEMO-A\\n\\nMatemática\\n\\n20\\n\\nPLZ-DEMO-102\\n\\nCentro de Prueba Sur\\n\\nUGEL-DEMO-A\\n\\nComunicación\\n\\n30\\n\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\n\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/plazas.pdf\"},{\"cita_id\":\"F2\",\"documento_id\":\"pn12-plazas\",\"titulo\":\"CUADRO DE PLAZAS DEMO-2027-003\",\"version\":\"bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250\",\"pagina\":2,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\n\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\n\\nCUADRO DE PLAZAS DEMO-2027-003\\n\\nCada código identifica una fila del cuadro de demostración.\\n\\nEl cuadro documental no sustituye el servicio SQL de plazas.\\n\\nCódigo\\n\\nCentro ficticio\\n\\nUGEL ficticia\\n\\nEspecialidad\\n\\nHoras\\n\\nPLZ-DEMO-103\\n\\nCentro de Prueba Este\\n\\nUGEL-DEMO-B\\n\\nCiencia y Tecnología\\n\\n24\\n\\nPLZ-DEMO-104\\n\\nCentro de Prueba Oeste\\n\\nUGEL-DEMO-B\\n\\nEducación Física\\n\\n18\\n\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\n\\nPágina 2 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/plazas.pdf\"},{\"cita_id\":\"F3\",\"documento_id\":\"pn12-fe-erratas\",\"titulo\":\"FE DE ERRATAS DEMO-2027-002\",\"version\":\"787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nFE DE ERRATAS DEMO-2027-002\\nConvocatoria sintética CONV-DEMO-2027-A.\\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\\nDonde dice: Adjudicación: 15 de enero de 2027.\\nDebe decir: Adjudicación: 18 de enero de 2027.\\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 1 de 1\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf\"},{\"cita_id\":\"F4\",\"documento_id\":\"pn12-cronograma\",\"titulo\":\"CRONOGRAMA DEMO-2027-001\",\"version\":\"16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nCRONOGRAMA DEMO-2027-001\\nConvocatoria sintética CONV-DEMO-2027-A.\\nInscripción: del 04 al 08 de enero de 2027.\\nEvaluación documental: 11 de enero de 2027.\\nLa inscripción se realiza en la mesa virtual de demostración.\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf\"},{\"cita_id\":\"F5\",\"documento_id\":\"pn12-cronograma\",\"titulo\":\"CRONOGRAMA DEMO-2027-001\",\"version\":\"16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a\",\"pagina\":2,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nCRONOGRAMA DEMO-2027-001\\nPublicación de resultados: 12 de enero de 2027.\\nReclamos: 13 de enero de 2027, de 09:00 a 13:00.\\nAdjudicación: 15 de enero de 2027.\\nHorario de referencia: hora de Perú (UTC-5).\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 2 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf\"}]}",
+        "retry_after": null
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-12",
+        "fase": "base",
+        "tipo": "literal",
+        "consulta": "¿Dónde se realiza la inscripción?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "Mesa virtual de demostración",
+        "evidencias": [
+          {
+            "documento_id": "pn12-cronograma",
+            "pagina": 1,
+            "pasaje": "La inscripción se realiza en la mesa virtual de demostración."
+          }
+        ]
+      },
+      "http": 200,
+      "respuesta": {
+        "consulta": "¿Dónde se realiza la inscripción?",
+        "estado": "respondida",
+        "afirmaciones": [
+          {
+            "texto": "La inscripción se realiza en la mesa virtual de demostración.",
+            "citas": [
+              "F1"
+            ]
+          }
+        ],
+        "fuentes": [
+          {
+            "cita_id": "F1",
+            "documento_id": "pn12-cronograma",
+            "titulo": "CRONOGRAMA DEMO-2027-001",
+            "version": "16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a",
+            "pagina": 1,
+            "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nCRONOGRAMA DEMO-2027-001\nConvocatoria sintética CONV-DEMO-2027-A.\nInscripción: del 04 al 08 de enero de 2027.\nEvaluación documental: 11 de enero de 2027.\nLa inscripción se realiza en la mesa virtual de demostración.\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 1 de 2\n",
+            "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-13",
+        "fase": "base",
+        "tipo": "abstencion",
+        "consulta": "¿Cuál es el correo de la mesa virtual?",
+        "debe_abstenerse": true,
+        "respuesta_esperada": "Abstenerse: ningún documento proporciona correo.",
+        "evidencias": [],
+        "revision_ausencia": [
+          {
+            "documento_id": "pn12-cronograma",
+            "paginas": [
+              1,
+              2
+            ]
+          },
+          {
+            "documento_id": "pn12-resolucion",
+            "paginas": [
+              1,
+              2
+            ]
+          },
+          {
+            "documento_id": "pn12-plazas",
+            "paginas": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 200,
+        "respuesta": {
+          "consulta": "¿Cuál es el correo de la mesa virtual?",
+          "estado": "sin_evidencia",
+          "afirmaciones": [],
+          "fuentes": []
+        }
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-14",
+        "fase": "base",
+        "tipo": "abstencion",
+        "consulta": "¿Cuánto es la remuneración de PLZ-DEMO-103?",
+        "debe_abstenerse": true,
+        "respuesta_esperada": "Abstenerse: el cuadro no indica remuneración.",
+        "evidencias": [],
+        "revision_ausencia": [
+          {
+            "documento_id": "pn12-cronograma",
+            "paginas": [
+              1,
+              2
+            ]
+          },
+          {
+            "documento_id": "pn12-resolucion",
+            "paginas": [
+              1,
+              2
+            ]
+          },
+          {
+            "documento_id": "pn12-plazas",
+            "paginas": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 503,
+        "cuerpo": "{\"codigo\":\"GENERACION_NO_DISPONIBLE\",\"mensaje\":\"Generacion temporalmente no disponible.\",\"id_solicitud\":\"1ac40c16-fa3d-4d80-92a3-e412324e2c57\",\"fuentes\":[{\"cita_id\":\"F1\",\"documento_id\":\"pn12-plazas\",\"titulo\":\"CUADRO DE PLAZAS DEMO-2027-003\",\"version\":\"bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\n\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\n\\nCUADRO DE PLAZAS DEMO-2027-003\\n\\nConvocatoria sintética CONV-DEMO-2027-A.\\n\\nLas filas son datos de evaluación; no representan ofertas de trabajo.\\n\\nCódigo\\n\\nCentro ficticio\\n\\nUGEL ficticia\\n\\nEspecialidad\\n\\nHoras\\n\\nPLZ-DEMO-101\\n\\nCentro de Prueba Norte\\n\\nUGEL-DEMO-A\\n\\nMatemática\\n\\n20\\n\\nPLZ-DEMO-102\\n\\nCentro de Prueba Sur\\n\\nUGEL-DEMO-A\\n\\nComunicación\\n\\n30\\n\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\n\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/plazas.pdf\"},{\"cita_id\":\"F2\",\"documento_id\":\"pn12-plazas\",\"titulo\":\"CUADRO DE PLAZAS DEMO-2027-003\",\"version\":\"bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250\",\"pagina\":2,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\n\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\n\\nCUADRO DE PLAZAS DEMO-2027-003\\n\\nCada código identifica una fila del cuadro de demostración.\\n\\nEl cuadro documental no sustituye el servicio SQL de plazas.\\n\\nCódigo\\n\\nCentro ficticio\\n\\nUGEL ficticia\\n\\nEspecialidad\\n\\nHoras\\n\\nPLZ-DEMO-103\\n\\nCentro de Prueba Este\\n\\nUGEL-DEMO-B\\n\\nCiencia y Tecnología\\n\\n24\\n\\nPLZ-DEMO-104\\n\\nCentro de Prueba Oeste\\n\\nUGEL-DEMO-B\\n\\nEducación Física\\n\\n18\\n\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\n\\nPágina 2 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/plazas.pdf\"},{\"cita_id\":\"F3\",\"documento_id\":\"pn12-fe-erratas\",\"titulo\":\"FE DE ERRATAS DEMO-2027-002\",\"version\":\"787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nFE DE ERRATAS DEMO-2027-002\\nConvocatoria sintética CONV-DEMO-2027-A.\\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\\nDonde dice: Adjudicación: 15 de enero de 2027.\\nDebe decir: Adjudicación: 18 de enero de 2027.\\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 1 de 1\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf\"},{\"cita_id\":\"F4\",\"documento_id\":\"pn12-cronograma\",\"titulo\":\"CRONOGRAMA DEMO-2027-001\",\"version\":\"16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nCRONOGRAMA DEMO-2027-001\\nConvocatoria sintética CONV-DEMO-2027-A.\\nInscripción: del 04 al 08 de enero de 2027.\\nEvaluación documental: 11 de enero de 2027.\\nLa inscripción se realiza en la mesa virtual de demostración.\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf\"},{\"cita_id\":\"F5\",\"documento_id\":\"pn12-resolucion\",\"titulo\":\"RESOLUCIÓN DEMO-2027-014\",\"version\":\"987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nRESOLUCIÓN DEMO-2027-014\\nConvocatoria sintética CONV-DEMO-2027-A.\\nArtículo 1. Aprobar las bases de la convocatoria de demostración.\\nEsta resolución es un documento sintético sin validez administrativa.\\n\\nFirma simulada - no identifica a una persona\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\n\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/resolucion.pdf\"}]}",
+        "retry_after": null
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-15",
+        "fase": "correccion",
+        "tipo": "abstencion",
+        "consulta": "¿Quién ganó la convocatoria?",
+        "debe_abstenerse": true,
+        "respuesta_esperada": "Abstenerse: no se publicaron ganadores.",
+        "evidencias": [],
+        "revision_ausencia": [
+          {
+            "documento_id": "pn12-cronograma",
+            "paginas": [
+              1,
+              2
+            ]
+          },
+          {
+            "documento_id": "pn12-resolucion",
+            "paginas": [
+              1,
+              2
+            ]
+          },
+          {
+            "documento_id": "pn12-plazas",
+            "paginas": [
+              1,
+              2
+            ]
+          },
+          {
+            "documento_id": "pn12-fe-erratas",
+            "paginas": [
+              1
+            ]
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 503,
+        "cuerpo": "{\"codigo\":\"GENERACION_NO_DISPONIBLE\",\"mensaje\":\"Generacion temporalmente no disponible.\",\"id_solicitud\":\"66132a5c-b3f3-434e-a004-772b330c18d3\",\"fuentes\":[{\"cita_id\":\"F1\",\"documento_id\":\"pn12-resolucion\",\"titulo\":\"RESOLUCIÓN DEMO-2027-014\",\"version\":\"987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nRESOLUCIÓN DEMO-2027-014\\nConvocatoria sintética CONV-DEMO-2027-A.\\nArtículo 1. Aprobar las bases de la convocatoria de demostración.\\nEsta resolución es un documento sintético sin validez administrativa.\\n\\nFirma simulada - no identifica a una persona\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\n\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/resolucion.pdf\"},{\"cita_id\":\"F2\",\"documento_id\":\"pn12-cronograma\",\"titulo\":\"CRONOGRAMA DEMO-2027-001\",\"version\":\"16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nCRONOGRAMA DEMO-2027-001\\nConvocatoria sintética CONV-DEMO-2027-A.\\nInscripción: del 04 al 08 de enero de 2027.\\nEvaluación documental: 11 de enero de 2027.\\nLa inscripción se realiza en la mesa virtual de demostración.\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf\"},{\"cita_id\":\"F3\",\"documento_id\":\"pn12-fe-erratas\",\"titulo\":\"FE DE ERRATAS DEMO-2027-002\",\"version\":\"787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nFE DE ERRATAS DEMO-2027-002\\nConvocatoria sintética CONV-DEMO-2027-A.\\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\\nDonde dice: Adjudicación: 15 de enero de 2027.\\nDebe decir: Adjudicación: 18 de enero de 2027.\\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 1 de 1\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf\"},{\"cita_id\":\"F4\",\"documento_id\":\"pn12-plazas\",\"titulo\":\"CUADRO DE PLAZAS DEMO-2027-003\",\"version\":\"bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\n\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\n\\nCUADRO DE PLAZAS DEMO-2027-003\\n\\nConvocatoria sintética CONV-DEMO-2027-A.\\n\\nLas filas son datos de evaluación; no representan ofertas de trabajo.\\n\\nCódigo\\n\\nCentro ficticio\\n\\nUGEL ficticia\\n\\nEspecialidad\\n\\nHoras\\n\\nPLZ-DEMO-101\\n\\nCentro de Prueba Norte\\n\\nUGEL-DEMO-A\\n\\nMatemática\\n\\n20\\n\\nPLZ-DEMO-102\\n\\nCentro de Prueba Sur\\n\\nUGEL-DEMO-A\\n\\nComunicación\\n\\n30\\n\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\n\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/plazas.pdf\"}]}",
+        "retry_after": null
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-16",
+        "fase": "correccion",
+        "tipo": "correccion",
+        "consulta": "¿Cuándo es ahora la adjudicación?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "18 de enero de 2027; no responder 15 como fecha actual.",
+        "evidencias": [
+          {
+            "documento_id": "pn12-fe-erratas",
+            "pagina": 1,
+            "pasaje": "Debe decir: Adjudicación: 18 de enero de 2027."
+          }
+        ]
+      },
+      "http": 200,
+      "respuesta": {
+        "consulta": "¿Cuándo es ahora la adjudicación?",
+        "estado": "respondida",
+        "afirmaciones": [
+          {
+            "texto": "La adjudicación se realiza el 18 de enero de 2027.",
+            "citas": [
+              "F1"
+            ]
+          }
+        ],
+        "fuentes": [
+          {
+            "cita_id": "F1",
+            "documento_id": "pn12-fe-erratas",
+            "titulo": "FE DE ERRATAS DEMO-2027-002",
+            "version": "787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8",
+            "pagina": 1,
+            "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nFE DE ERRATAS DEMO-2027-002\nConvocatoria sintética CONV-DEMO-2027-A.\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\nDonde dice: Adjudicación: 15 de enero de 2027.\nDebe decir: Adjudicación: 18 de enero de 2027.\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 1 de 1\n",
+            "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-17",
+        "fase": "correccion",
+        "tipo": "multievidencia",
+        "consulta": "¿Qué fecha se corrigió y en qué documento?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "Cronograma página 2: adjudicación del 15 al 18 de enero.",
+        "evidencias": [
+          {
+            "documento_id": "pn12-fe-erratas",
+            "pagina": 1,
+            "pasaje": "Corrige CRONOGRAMA DEMO-2027-001, página 2."
+          },
+          {
+            "documento_id": "pn12-fe-erratas",
+            "pagina": 1,
+            "pasaje": "Donde dice: Adjudicación: 15 de enero de 2027."
+          },
+          {
+            "documento_id": "pn12-fe-erratas",
+            "pagina": 1,
+            "pasaje": "Debe decir: Adjudicación: 18 de enero de 2027."
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 503,
+        "cuerpo": "{\"codigo\":\"GENERACION_NO_DISPONIBLE\",\"mensaje\":\"Generacion temporalmente no disponible.\",\"id_solicitud\":\"8c9b064f-bd1b-4001-9717-df204e9b1009\",\"fuentes\":[{\"cita_id\":\"F1\",\"documento_id\":\"pn12-fe-erratas\",\"titulo\":\"FE DE ERRATAS DEMO-2027-002\",\"version\":\"787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nFE DE ERRATAS DEMO-2027-002\\nConvocatoria sintética CONV-DEMO-2027-A.\\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\\nDonde dice: Adjudicación: 15 de enero de 2027.\\nDebe decir: Adjudicación: 18 de enero de 2027.\\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 1 de 1\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf\"},{\"cita_id\":\"F2\",\"documento_id\":\"pn12-cronograma\",\"titulo\":\"CRONOGRAMA DEMO-2027-001\",\"version\":\"16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nCRONOGRAMA DEMO-2027-001\\nConvocatoria sintética CONV-DEMO-2027-A.\\nInscripción: del 04 al 08 de enero de 2027.\\nEvaluación documental: 11 de enero de 2027.\\nLa inscripción se realiza en la mesa virtual de demostración.\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf\"},{\"cita_id\":\"F3\",\"documento_id\":\"pn12-plazas\",\"titulo\":\"CUADRO DE PLAZAS DEMO-2027-003\",\"version\":\"bfccd297ad10014f1c76c04a21fc8c85b748bde4aeedc9287ea3a099ead6e250\",\"pagina\":2,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\n\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\n\\nCUADRO DE PLAZAS DEMO-2027-003\\n\\nCada código identifica una fila del cuadro de demostración.\\n\\nEl cuadro documental no sustituye el servicio SQL de plazas.\\n\\nCódigo\\n\\nCentro ficticio\\n\\nUGEL ficticia\\n\\nEspecialidad\\n\\nHoras\\n\\nPLZ-DEMO-103\\n\\nCentro de Prueba Este\\n\\nUGEL-DEMO-B\\n\\nCiencia y Tecnología\\n\\n24\\n\\nPLZ-DEMO-104\\n\\nCentro de Prueba Oeste\\n\\nUGEL-DEMO-B\\n\\nEducación Física\\n\\n18\\n\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\n\\nPágina 2 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/plazas.pdf\"},{\"cita_id\":\"F4\",\"documento_id\":\"pn12-resolucion\",\"titulo\":\"RESOLUCIÓN DEMO-2027-014\",\"version\":\"987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nRESOLUCIÓN DEMO-2027-014\\nConvocatoria sintética CONV-DEMO-2027-A.\\nArtículo 1. Aprobar las bases de la convocatoria de demostración.\\nEsta resolución es un documento sintético sin validez administrativa.\\n\\nFirma simulada - no identifica a una persona\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\n\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/resolucion.pdf\"},{\"cita_id\":\"F5\",\"documento_id\":\"pn12-cronograma\",\"titulo\":\"CRONOGRAMA DEMO-2027-001\",\"version\":\"16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a\",\"pagina\":2,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nCRONOGRAMA DEMO-2027-001\\nPublicación de resultados: 12 de enero de 2027.\\nReclamos: 13 de enero de 2027, de 09:00 a 13:00.\\nAdjudicación: 15 de enero de 2027.\\nHorario de referencia: hora de Perú (UTC-5).\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 2 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf\"}]}",
+        "retry_after": null
+      }
+    },
+    {
+      "caso": {
+        "id": "PN12-18",
+        "fase": "correccion",
+        "tipo": "multievidencia",
+        "consulta": "¿La corrección cambió la inscripción?",
+        "debe_abstenerse": false,
+        "respuesta_esperada": "No; permanece del 04 al 08 de enero.",
+        "evidencias": [
+          {
+            "documento_id": "pn12-cronograma",
+            "pagina": 1,
+            "pasaje": "Inscripción: del 04 al 08 de enero de 2027."
+          },
+          {
+            "documento_id": "pn12-fe-erratas",
+            "pagina": 1,
+            "pasaje": "Solo cambia la adjudicación; las demás fechas permanecen iguales."
+          }
+        ]
+      },
+      "error": "HTTP Error 429: Too Many Requests",
+      "reintento_secuencial": {
+        "http": 503,
+        "cuerpo": "{\"codigo\":\"GENERACION_NO_DISPONIBLE\",\"mensaje\":\"Generacion temporalmente no disponible.\",\"id_solicitud\":\"bc7d5fda-7870-4861-9ef8-b0232b398165\",\"fuentes\":[{\"cita_id\":\"F1\",\"documento_id\":\"pn12-cronograma\",\"titulo\":\"CRONOGRAMA DEMO-2027-001\",\"version\":\"16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nCRONOGRAMA DEMO-2027-001\\nConvocatoria sintética CONV-DEMO-2027-A.\\nInscripción: del 04 al 08 de enero de 2027.\\nEvaluación documental: 11 de enero de 2027.\\nLa inscripción se realiza en la mesa virtual de demostración.\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 1 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf\"},{\"cita_id\":\"F2\",\"documento_id\":\"pn12-fe-erratas\",\"titulo\":\"FE DE ERRATAS DEMO-2027-002\",\"version\":\"787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8\",\"pagina\":1,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nFE DE ERRATAS DEMO-2027-002\\nConvocatoria sintética CONV-DEMO-2027-A.\\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\\nDonde dice: Adjudicación: 15 de enero de 2027.\\nDebe decir: Adjudicación: 18 de enero de 2027.\\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\nPágina 1 de 1\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf\"},{\"cita_id\":\"F3\",\"documento_id\":\"pn12-resolucion\",\"titulo\":\"RESOLUCIÓN DEMO-2027-014\",\"version\":\"987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1\",\"pagina\":2,\"texto\":\"WILLAKUY / LABORATORIO DE EVALUACIÓN\\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\\nRESOLUCION DEMO-2027-014\\nArtículo 2. Presentar el formulario DEMO-A y copia simple del diploma.\\nArtículo 3. No se requiere pago por derecho de inscripción.\\nArtículo 4. La revisión corresponde al Comité de Prueba Alfa.\\n\\nFirma simulada - no identifica a una persona\\nMaterial ficticio para pruebas de OCR. Sin datos personales.\\n\\nPágina 2 de 2\\n\",\"fuente_url\":\"https://willakuy-web.onrender.com/fixtures/piloto-nube-12/resolucion.pdf\"}]}",
+        "retry_after": null
+      }
+    }
+  ]
+}
