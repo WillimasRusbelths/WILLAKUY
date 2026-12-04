@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "alcance": "convocatoria",
+      "creado_en": "2026-12-04T13:27:13.573615Z",
+      "publicacion": {
+        "id": "ensayo-avisos-willakuy",
+        "titulo": "Ensayo sintético de avisos de WILLAKUY",
+        "tipo": "Ensayo sintético",
+        "fecha_publicacion": "2026-11-28",
+        "ugel": null,
+        "fuente_url": "https://willakuy-web.onrender.com/fixtures/ensayo-avisos/actualizacion.pdf",
+        "version": "a881c2ac3ff02cc84384df83b032135395eaa98d407ce64ff068883aa051921e"
+      }
+    },
+    {
+      "alcance": "documento",
+      "creado_en": "2026-12-04T13:27:12.067454Z",
+      "publicacion": {
+        "id": "ensayo-avisos-willakuy",
+        "titulo": "Ensayo sintético de avisos de WILLAKUY",
+        "tipo": "Ensayo sintético",
+        "fecha_publicacion": "2026-11-28",
+        "ugel": null,
+        "fuente_url": "https://willakuy-web.onrender.com/fixtures/ensayo-avisos/actualizacion.pdf",
+        "version": "a881c2ac3ff02cc84384df83b032135395eaa98d407ce64ff068883aa051921e"
+      }
+    }
+  ]
+}
