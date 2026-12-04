@@ -27,7 +27,11 @@ Los tres hitos se ejecutan en orden sobre el proyecto existente. Las estimacione
 - [ ] 3.2 **Juanjo · 4 h · depende de 3.1.** Guardar eventos al publicar, deduplicar avisos y exponer listado y lectura. Rutas `tecnologia/backend/`, `docs/api/openapi.yaml`. Evidencia: publicar dos veces una actualización con seguimiento doble genera un solo aviso y la baja anterior bloquea futuros avisos.
 - [ ] 3.3 **Williams · 4 h · depende de 2.2 y los contratos de 3.1–3.2.** Implementar Seguir, Mis seguimientos y la campana que consulta al iniciar o regresar a primer plano. Rutas `tecnologia/app/lib/`, `tecnologia/app/test/`. Evidencia: prueba de ciclo de vida, lectura y navegación a ficha, con reintento ante pérdida de conexión.
 - [ ] 3.4 **Jhonathan · 4 h · depende de 1.8, 2.4 y 3.2.** Probar respaldo y restauración en una base aislada y preparar recuperación de la demo tras expiración de Render Free. Rutas `tecnologia/infra/`, `docs/00-gestion/`. Evidencia: restauración funcional de PDF indexado, plazas, seguimientos y avisos sin facturación habilitada.
-- [ ] 3.5 **Elio · 4 h · depende de 1.9 y 3.2–3.4.** Ejecutar la aceptación conjunta web/Android. Rutas `tecnologia/rag/tests/evaluation_respuestas/`, `docs/00-gestion/`. Evidencia: consulta citada desde Android, publicación verificada de una segunda versión, un aviso al abrir la app, lectura persistente y baja. Registrar resultados por caso, revisión conjunta y alcance habilitado.
+- [x] 3.5 **Elio · cierre administrativo de entrega, 2026-12-04.** Evidencia parcial consolidada en [PR #96](https://github.com/WillimasRusbelths/WILLAKUY/pull/96), por solicitud expresa del usuario de cerrar esta entrega. **La aceptación técnica web/Android no está completada**; conserva todos sus criterios y dependencias en [pendientes técnicos #97](https://github.com/WillimasRusbelths/WILLAKUY/issues/97). No acredita revisión conjunta ni aprobación institucional.
+
+  Alcance técnico original conservado: Ejecutar la aceptación conjunta web/Android. Rutas `tecnologia/rag/tests/evaluation_respuestas/`, `docs/00-gestion/`. Evidencia: consulta citada desde Android, publicación verificada de una segunda versión, un aviso al abrir la app, lectura persistente y baja. Registrar resultados por caso, revisión conjunta y alcance habilitado.
+
+  Este checkbox registra el cierre administrativo de la entrega de evidencia. El cumplimiento técnico original se controla por separado en #97 y permanece pendiente.
 
 ## Workflow follow-up
 
