@@ -1,7 +1,7 @@
 # Avance de aceptación 3.5 — Elio
 
 Fecha de comprobación: 2026-12-04, America/Lima.
-Estado: aceptación parcial; no acredita revisión conjunta ni cierre de 3.5.
+Estado: entrega cerrada administrativamente el 2026-12-04 por solicitud expresa del usuario. Aceptación técnica parcial; pendientes conservados en [#97](https://github.com/WillimasRusbelths/WILLAKUY/issues/97). No acredita revisión conjunta.
 
 ## Alcance y procedencia
 
@@ -54,7 +54,7 @@ Se buscaron PR relacionados con Android y se revisaron #68, #77 y #81, junto con
 1. Localizar la evidencia de Android indicada por el usuario y contrastar APK/commit, dispositivo, origen, consulta citada, PDF, aviso, lectura persistente y baja. Si no existe completa, ejecutar los pasos faltantes en el teléfono con Williams.
 2. Para la campana real, continuar con una instalación que ya recibió el evento (su titular realiza las acciones, sin compartir credenciales), o coordinar otro documento/versión sintética con el operador y activar los seguimientos antes de publicar. No volver a la base ni modificar PN12 para fabricar el evento. El script actual impide retroceder la versión activa y repetirla no genera un aviso para una instalación nueva.
 3. Registrar apertura de la ficha desde el aviso, marcar leído, reabrir y confirmar persistencia; registrar baja y que una actualización posterior no genera un nuevo aviso para esa instalación.
-4. Completar dependencias 1.9 y 3.4 y registrar revisión conjunta con evidencia. El checklist de 3.5 permanece abierto.
+4. Completar dependencias 1.9 y 3.4 y registrar revisión conjunta con evidencia. El checklist registra solo el cierre administrativo; la aceptación técnica original permanece abierta en #97.
 
 No se contactó a integrantes ni se atribuyó conformidad humana. Las observaciones del ensayo anterior 1.9 conservan su informe en #94.
 
@@ -64,3 +64,7 @@ No se contactó a integrantes ni se atribuyó conformidad humana. Las observacio
 - [Persistencia tras recargar](evidencia-elio-3-5/persistencia.png).
 - [Baja de ambos alcances](evidencia-elio-3-5/bajas.png).
 - Resultados HTTP públicos y traza de estados: `tecnologia/rag/tests/evaluation_respuestas/piloto_35/`. No incluye credenciales.
+
+## Registro del cierre administrativo
+
+El usuario solicitó «cierralo ya» tras recibir el informe de pendientes. Se registra su instrucción como cierre administrativo de la entrega de evidencia de Elio, con los pendientes técnicos separados en [#97](https://github.com/WillimasRusbelths/WILLAKUY/issues/97). No se atribuye conformidad del equipo ni ejecución de pruebas faltantes. La aceptación completa conserva sus criterios originales y depende de resolver ese seguimiento.
