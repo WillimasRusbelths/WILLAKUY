@@ -1,0 +1,101 @@
+[
+  {
+    "caso": "vigente",
+    "consulta": "¿Cuándo es la adjudicación?",
+    "aprobacion_automatica": true,
+    "http": 200,
+    "respuesta": {
+      "consulta": "¿Cuándo es la adjudicación?",
+      "estado": "respondida",
+      "afirmaciones": [
+        {
+          "texto": "La adjudicación se realizará el 18 de enero de 2027.",
+          "citas": [
+            "F1"
+          ]
+        }
+      ],
+      "fuentes": [
+        {
+          "cita_id": "F1",
+          "documento_id": "pn12-fe-erratas",
+          "titulo": "FE DE ERRATAS DEMO-2027-002",
+          "version": "787be3db6b283506caf14d3c2082a5d310bb569f305f810c66b531010d24f5b8",
+          "pagina": 1,
+          "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nFE DE ERRATAS DEMO-2027-002\nConvocatoria sintética CONV-DEMO-2027-A.\nCorrige CRONOGRAMA DEMO-2027-001, página 2.\nDonde dice: Adjudicación: 15 de enero de 2027.\nDebe decir: Adjudicación: 18 de enero de 2027.\nSolo cambia la adjudicación; las demás fechas permanecen iguales.\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 1 de 1\n",
+          "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/fe-erratas.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "caso": "resolucion",
+    "consulta": "Busca RESOLUCIÓN DEMO-2027-014.",
+    "aprobacion_automatica": false,
+    "http": 200,
+    "respuesta": {
+      "consulta": "Busca RESOLUCIÓN DEMO-2027-014.",
+      "estado": "respondida",
+      "afirmaciones": [
+        {
+          "texto": "La resolución DEMO-2027-014 está presente en el documento.",
+          "citas": [
+            "F1"
+          ]
+        }
+      ],
+      "fuentes": [
+        {
+          "cita_id": "F1",
+          "documento_id": "pn12-resolucion",
+          "titulo": "RESOLUCIÓN DEMO-2027-014",
+          "version": "987f03465a69916381c42ba36ab2ddeb0f54e89586fd13646aa3eaf38b6ac7e1",
+          "pagina": 1,
+          "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nRESOLUCIÓN DEMO-2027-014\nConvocatoria sintética CONV-DEMO-2027-A.\nArtículo 1. Aprobar las bases de la convocatoria de demostración.\nEsta resolución es un documento sintético sin validez administrativa.\n\nFirma simulada - no identifica a una persona\nMaterial ficticio para pruebas de OCR. Sin datos personales.\n\nPágina 1 de 2\n",
+          "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/resolucion.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "caso": "historica",
+    "consulta": "¿Qué fecha de adjudicación figuraba originalmente en el cronograma?",
+    "aprobacion_automatica": true,
+    "http": 200,
+    "respuesta": {
+      "consulta": "¿Qué fecha de adjudicación figuraba originalmente en el cronograma?",
+      "estado": "respondida",
+      "afirmaciones": [
+        {
+          "texto": "La fecha de adjudicación originalmente figuraba el 15 de enero de 2027.",
+          "citas": [
+            "F2"
+          ]
+        }
+      ],
+      "fuentes": [
+        {
+          "cita_id": "F2",
+          "documento_id": "pn12-cronograma",
+          "titulo": "CRONOGRAMA DEMO-2027-001",
+          "version": "16507b73dafa7450dd162193ede5c3aa45d919c61efef958e6be2cb08e9c621a",
+          "pagina": 2,
+          "texto": "WILLAKUY / LABORATORIO DE EVALUACIÓN\nDOCUMENTO SINTÉTICO - SIN VALIDEZ OFICIAL\nCRONOGRAMA DEMO-2027-001\nPublicación de resultados: 12 de enero de 2027.\nReclamos: 13 de enero de 2027, de 09:00 a 13:00.\nAdjudicación: 15 de enero de 2027.\nHorario de referencia: hora de Perú (UTC-5).\nMaterial ficticio para pruebas de OCR. Sin datos personales.\nPágina 2 de 2\n",
+          "fuente_url": "https://willakuy-web.onrender.com/fixtures/piloto-nube-12/cronograma.pdf"
+        }
+      ]
+    }
+  },
+  {
+    "caso": "abstencion",
+    "consulta": "¿Cuál es el correo de la mesa virtual?",
+    "aprobacion_automatica": true,
+    "http": 200,
+    "respuesta": {
+      "consulta": "¿Cuál es el correo de la mesa virtual?",
+      "estado": "sin_evidencia",
+      "afirmaciones": [],
+      "fuentes": []
+    }
+  }
+]
