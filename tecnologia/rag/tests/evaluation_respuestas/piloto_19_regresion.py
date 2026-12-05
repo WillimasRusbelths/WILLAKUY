@@ -15,6 +15,7 @@ import httpx
 CASOS = (
     ("vigente", "¿Cuándo es la adjudicación?", "pn12-fe-erratas", 1),
     ("resolucion", "Busca RESOLUCIÓN DEMO-2027-014.", "pn12-resolucion", 1),
+    ("correccion", "¿Qué fecha se corrigió y en qué documento?", "pn12-fe-erratas", 1),
     (
         "historica",
         "¿Qué fecha de adjudicación figuraba originalmente en el cronograma?",
@@ -47,6 +48,26 @@ def evaluar(caso, respuesta):
         return False
     documento, pagina = next((d, p) for c, _, d, p in CASOS if c == caso)
     fuentes = {f["cita_id"]: f for f in respuesta.get("fuentes", [])}
+    if caso == "correccion":
+        respaldadas = [
+            a["texto"]
+            for a in respuesta.get("afirmaciones", [])
+            if any(
+                (f := fuentes.get(cita)) is not None
+                and f["documento_id"] == documento
+                and f["pagina"] == pagina
+                for cita in a["citas"]
+            )
+        ]
+        texto = _normalizar(" ".join(respaldadas))
+        return bool(
+            "cronograma" in texto
+            and re.search(r"\b(?:pagina|p\.)\s*2\b", texto)
+            and re.search(r"\b15\b", texto)
+            and re.search(r"\b18\b", texto)
+            and "enero" in texto
+            and "2027" in texto
+        )
     if caso == "vigente" and any(
         re.search(r"\b15\b", a["texto"]) for a in respuesta.get("afirmaciones", [])
     ):
@@ -58,6 +79,7 @@ def evaluar(caso, respuesta):
             contenido = bool(re.search(rf"\b{dia} de enero de 2027\b", texto))
         else:
             contenido = bool(re.search(r"\bapr(?:ob|ueb)\w*\b.*\bbases\b", texto))
+            contenido = contenido and not re.search(r"\bno\s+(?:se\s+)?apr", texto)
         if contenido and any(
             (f := fuentes.get(cita)) is not None
             and f["documento_id"] == documento

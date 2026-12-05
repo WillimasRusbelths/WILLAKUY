@@ -46,3 +46,13 @@ uv run --no-sync python -m tecnologia.rag.tests.evaluation_respuestas.piloto_19_
 Crear `work/` si falta. El comando devuelve código 1 si hay un error o un resultado no cumple el filtro; no reintenta automáticamente, no envía respuestas esperadas al generador y no imprime secretos. Para un candidato local ya configurado, usar su origen HTTP local mediante `--origen`.
 
 Después revisar las afirmaciones y sus pasajes manualmente, repetir los 18 casos con el corpus en fase de corrección y comprobar en Flutter las citas y los PDF. Confirmar revisión efectiva de API/web y proveedor/modelo, y adjuntar el resultado de revisión conjunta. La 1.9 sigue abierta hasta acreditar esos pasos. No modifica el cierre administrativo de 3.5 ni elimina los pendientes de #97. El corpus institucional sigue requiriendo autorización antes de enviarlo a proveedores.
+
+## Ampliación: respuesta completa sobre correcciones (PN12-17)
+
+Se extiende la regla común: al explicar una corrección, distinguir el documento afectado del que publica la errata, identificar la página afectada y explicar el dato anterior y el nuevo si constan en las fuentes. La regla no incorpora fechas ni nombres PN12 al prompt de producción. La corrección de PN12-05 sigue pidiendo contenido sustantivo, no solo existencia del documento.
+
+El evaluador HTTP ahora incluye también la pregunta PN12-17 (cinco casos en total). Para este caso exige documento corregido, página y cambio de fecha en afirmaciones citadas a la errata; rechaza la respuesta real incompleta del reensayo. También rechaza una negación del contenido de la resolución. Son filtros mínimos sujetos a revisión humana, no un verificador semántico general.
+
+Verificación de esta ampliación: 181 pruebas aprobadas y Ruff check/formato correctos. Incluye cinco regresiones adicionales (respuesta incompleta, cita a otro documento, ausencia de documento/página/fecha anterior, negación). Las pruebas de transporte permanecen controladas y no acreditan salida de un modelo real. La validación de presupuesto de contexto conserva sus resultados.
+
+El código candidato sigue pendiente de publicación y verificación real en Render. El reensayo público del informe separado conserva sus resultados anteriores; no se reescribe como si hubiera probado esta versión nueva.

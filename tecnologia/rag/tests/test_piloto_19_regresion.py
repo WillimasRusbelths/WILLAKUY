@@ -41,3 +41,34 @@ def test_exige_contenido_y_fuente_en_la_misma_afirmacion():
 def test_error_o_fuentes_no_son_abstencion(estado):
     assert not evaluar("abstencion", {"estado": estado, "afirmaciones": [], "fuentes": []})
     assert evaluar("abstencion", {"estado": "sin_evidencia", "afirmaciones": [], "fuentes": []})
+
+
+def test_rechaza_respuesta_incompleta_de_pn12_17_del_reensayo_publico():
+    incompleta = respuesta(
+        "Se corrigió la fecha de adjudicación a 18 de enero de 2027. "
+        "El documento que contiene la corrección es la FE DE ERRATAS."
+    )
+    assert not evaluar("correccion", incompleta)
+    completa = respuesta(
+        "La errata corrige el cronograma, página 2: "
+        "la adjudicación cambia del 15 al 18 de enero de 2027."
+    )
+    assert evaluar("correccion", completa)
+    completa["fuentes"][0]["documento_id"] = "pn12-resolucion"
+    assert not evaluar("correccion", completa)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "El cronograma, página 2, fija el 18 de enero de 2027.",
+        "El cronograma cambia del 15 al 18 de enero de 2027.",
+        "La errata, página 2, cambia del 15 al 18 de enero de 2027.",
+    ],
+)
+def test_correccion_no_aprueba_sin_documento_pagina_o_fecha_anterior(texto):
+    assert not evaluar("correccion", respuesta(texto))
+
+
+def test_no_aprueba_la_negacion_del_contenido_de_la_resolucion():
+    assert not evaluar("resolucion", respuesta("No aprueba las bases.", "pn12-resolucion"))
